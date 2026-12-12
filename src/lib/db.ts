@@ -191,6 +191,7 @@ export const DEFAULT_SETTINGS: Settings = {
   notifications: false,
   demoLoaded: false,
   onboarded: false,
+  unboxed: false,
 }
 
 export function readSettings(): Settings {

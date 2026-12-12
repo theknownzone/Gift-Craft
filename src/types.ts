@@ -157,4 +157,5 @@ export type Settings = {
   notifications: boolean
   demoLoaded?: boolean
   onboarded?: boolean
+  unboxed?: boolean
 }

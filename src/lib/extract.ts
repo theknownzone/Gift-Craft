@@ -79,6 +79,9 @@ function editDistance(a: string, b: string): number {
 const PROMO_CONTEXT =
   /(cashback|offer|discount|coupon|redeem\s*now|create\s*a\s*custom|sponsored|advert|flat\s*₹|%\s*off|save\s*₹|terms|tnc|reward|scratch)|(\buse\s*(?:code|promo))/i
 
+/** "Use code SAVE20" is an advert, so the word after it is never a voucher code. */
+const PROMO_CODE_CONTEXT = /\b(?:use|using|apply|enter)\s+(?:a\s+|this\s+|promo\s*)?(?:code|promo|voucher)?\s*[:#.\-]?\s*$/i
+
 /** A line that belongs to the voucher itself: it carries the face value, the
  *  expiry or the code/PIN labels. */
 const PANEL_CUE = /(voucher|gift\s*card|worth|code|pin\b|pincode|expir|valid\s*(?:till|upto)|₹)/i
@@ -393,6 +396,7 @@ export function detectCode(text: string): Field | null {
       if (/(order|ref|invoice|txn|transaction)\s*(no\.?|number|#|id)?\s*:?\s*$/i.test(before.trimEnd())) {
         confidence -= 0.3
       }
+      if (PROMO_CODE_CONTEXT.test(before)) continue
 
       candidates.push({ code, confidence: clamp01(confidence) })
     }
@@ -726,7 +730,10 @@ export function detectPin(text: string, code: Field | null = null): Field | null
     let score = confidence
     if (EXPIRY_HINT.test(line)) score -= 0.2
     if (MONEY_HINT.test(line)) score -= 0.2
-    found.push({ value: digits, confidence: clamp01(score) })
+    // 0.9 - 0.2 - 0.2 lands on 0.49999999999999994, a hair under the 0.5 floor,
+    // so a PIN printed beside "worth" and an expiry was read as absent while the
+    // row still said Ready. Score in hundredths so the label's own value survives.
+    found.push({ value: digits, confidence: clamp01(Math.round(score * 100) / 100) })
     return true
   }
 
@@ -892,6 +899,13 @@ function conflictsFor(text: string, code: Field | null, pin: Field | null): Fiel
       conflicts.push({
         field: 'pin',
         note: 'Code and PIN read as the same number, so one of them is wrong.',
+      })
+    } else if (!pin) {
+      // The label and its number are both printed, so a row with no PIN is
+      // incomplete however confident the rest of the panel looked.
+      conflicts.push({
+        field: 'pin',
+        note: 'The “PIN” printed with this voucher was not read — type the 15 digits before saving.',
       })
     } else if (pin && clean(pinClaim.value) !== clean(pin.value)) {
       conflicts.push({
@@ -1167,23 +1181,54 @@ const panelField = (amount: number): Field => ({
   note: 'Read from this voucher’s own panel, above its code.',
 })
 
+/** The top line of the block that owns the code label at `anchor`. */
+function panelTop(rows: { line: string; start: number }[], anchor: number): number {
+  const index = rows.findIndex((row) => anchor >= row.start && anchor <= row.start + row.line.length)
+  if (index <= 0) return 0
+  let top = index
+  for (let step = index - 1; step >= 0 && index - step <= 6; step -= 1) {
+    const line = rows[step].line
+    const text = line.trim()
+    if (!text) break
+    // A label, a bare code/PIN value or a payment line closes the panel above it.
+    if (line.match(CODE_LABEL) || line.match(PIN_LABEL)) break
+    if (PIN_LINE.test(line) || /^[A-Z0-9][A-Z0-9 -]{5,}$/.test(text)) break
+    if (TXN_NOISE.test(line) && !FACE_VALUE.test(line)) break
+    top = step
+  }
+  return rows[top].start
+}
+
 /**
  * When the reader returns one column after the other (rather than interleaved),
  * every "Code" label still starts a voucher. Cutting at those labels recovers
  * the second voucher without inventing anything for the first.
+ *
+ * The cut is taken at the top of the block the label sits in, not at the label:
+ * merchant, face value and expiry are printed ABOVE their code, so a cut at the
+ * label hands the second voucher's heading and expiry to the first and leaves
+ * the second without a date. "Use code X" promotions never open a block, so an
+ * advert cannot become a voucher of its own.
  */
 function labelSegments(text: string): string[] | null {
-  const starts: number[] = []
-  const pattern = /(?:\bvoucher\s*)?\bcode\b\s*[:#.\-]?\s*/gi
-  for (const match of text.matchAll(pattern)) starts.push(match.index ?? 0)
-  if (starts.length < 2) return null
-  const segments: string[] = []
-  for (let index = 0; index < starts.length; index += 1) {
-    const from = index === 0 ? 0 : starts[index]
-    const to = index === starts.length - 1 ? text.length : starts[index + 1]
-    segments.push(text.slice(from, to))
+  const rows: { line: string; start: number }[] = []
+  let offset = 0
+  for (const line of text.split('\n')) {
+    rows.push({ line, start: offset })
+    offset += line.length + 1
   }
-  return segments
+  const claims = labelClaims(text)
+  const anchors = [...new Set(claims.codeAt)].sort((a, b) => a - b)
+  if (anchors.length < 2) return null
+  const starts: number[] = []
+  anchors.forEach((anchor, index) => {
+    const start = index === 0 ? 0 : panelTop(rows, anchor)
+    if (!starts.length || start > starts[starts.length - 1]) starts.push(start)
+  })
+  if (starts.length < 2) return null
+  return starts.map((from, index) =>
+    text.slice(from, index === starts.length - 1 ? text.length : starts[index + 1]),
+  )
 }
 
 /**

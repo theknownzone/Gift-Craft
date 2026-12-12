@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react'
 import type { GiftCard } from '../types'
 import type { Translate } from '../lib/i18n'
 import { daysUntil, groupCode, money, urgencyOf } from '../lib/cards'
+import { paletteStyle } from '../lib/brandPalette'
 import { BrandLogo } from './BrandLogo'
 import { TearReveal } from './TearReveal'
 
@@ -33,7 +35,11 @@ export function ShelfPane({ card, t, onOpen, onCopyCode, onCopyPin }: Props) {
   const recent = (card.spends ?? []).slice(-3).reverse()
 
   return (
-    <aside className={`pane pane--${urgency}`} aria-label={`${card.brand} ${t('pane.voucher')}`}>
+    <aside
+      className={`pane pane--${urgency}`}
+      style={paletteStyle(card.brand) as CSSProperties}
+      aria-label={`${card.brand} ${t('pane.voucher')}`}
+    >
       <header className="pane__head">
         <BrandLogo brand={card.brand} size={36} />
         <div className="pane__titleWrap">

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { feedback, zipFinish, zipHold, zipMove, zipStart, zipStop } from '../lib/feedback'
+import { groupCode } from '../lib/cards'
+import { claimReveal, registerReveal } from '../lib/revealGuard'
 import type { Translate } from '../lib/i18n'
 
 type Props = {
@@ -11,6 +13,8 @@ type Props = {
   t?: Translate
   onCopy?: () => void
   onCopyPin?: () => void
+  /** Replaces the built-in code/PIN block once open; receives the hide action. */
+  details?: (hide: () => void) => ReactNode
 }
 
 const OPEN_AT = 0.82
@@ -34,7 +38,7 @@ function reduceMotion(): boolean {
  * labelled "Reveal code", so no gesture is required. The rasp follows movement
  * only: still finger, quiet strip.
  */
-export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCopyPin }: Props) {
+export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCopyPin, details }: Props) {
   const [open, setOpen] = useState(false)
   const [progress, setProgress] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -123,6 +127,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
 
   const reveal = useCallback(() => {
     if (open || busyRef.current) return
+    claimReveal(uid)
     sparkle()
     const from = progressRef.current
     if (reduceMotion() || from >= 0.999) {
@@ -169,6 +174,24 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       zipStop()
     }
   }, [stopQuietTimer, stopRun])
+
+  /* Another ticket opening, a screen change or the app going to the background
+     masks this one immediately, with no closing animation to wait for. */
+  const openRef = useRef(open)
+  openRef.current = open
+  useEffect(
+    () =>
+      registerReveal(uid, () => {
+        if (!openRef.current && progressRef.current === 0) return
+        stopRun()
+        busyRef.current = false
+        setAnimating(null)
+        setOpen(false)
+        setZip(0)
+        zipStop()
+      }),
+    [setZip, stopRun, uid],
+  )
 
   const down = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -263,6 +286,17 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
   }
 
   const name = brand ? `${brand} ` : ''
+  /**
+   * Two vouchers from one merchant share a brand, so the label carries the
+   * masked tail to keep every reveal button unique on a screen. It still opens
+   * with the visible words ("Reveal code"), so voice control hits it by name
+   * (WCAG 2.5.3), and never shows the secret before the user asks for it.
+   */
+  const tail = code.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase()
+  const revealAria = (t ? t(pin ? 'zip.revealPinAria' : 'zip.revealAria') : 'Reveal code {tail} — {name}')
+    .replace('{tail}', tail)
+    .replace('{name}', brand ?? '')
+    .replace(/\s*—\s*$/, '')
   const cls = [
     'zip',
     open ? 'is-open' : '',
@@ -283,28 +317,34 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     >
       {open ? (
         <div className="zip__inside">
-          <p className="zip__code">{code}</p>
-          {pin && (
-            <p className="zip__pin">
-              <span className="zip__pin-label">PIN</span>
-              <span className="zip__pin-value">{pin}</span>
-            </p>
+          {details ? (
+            details(hide)
+          ) : (
+            <>
+              <p className="zip__code">{groupCode(code)}</p>
+              {pin && (
+                <p className="zip__pin">
+                  <span className="zip__pin-label">PIN</span>
+                  <span className="zip__pin-value">{pin}</span>
+                </p>
+              )}
+              <div className="zip__actions">
+                {onCopy && (
+                  <button type="button" className="zip__copy" onClick={onCopy}>
+                    Copy code
+                  </button>
+                )}
+                {onCopyPin && pin && (
+                  <button type="button" className="zip__copy zip__copy--pin" onClick={onCopyPin}>
+                    Copy PIN
+                  </button>
+                )}
+                <button type="button" className="zip__hide" onClick={hide}>
+                  Hide
+                </button>
+              </div>
+            </>
           )}
-          <div className="zip__actions">
-            {onCopy && (
-              <button type="button" className="zip__copy" onClick={onCopy}>
-                Copy code
-              </button>
-            )}
-            {onCopyPin && pin && (
-              <button type="button" className="zip__copy zip__copy--pin" onClick={onCopyPin}>
-                Copy PIN
-              </button>
-            )}
-            <button type="button" className="zip__hide" onClick={hide}>
-              Hide
-            </button>
-          </div>
         </div>
       ) : (
         <>
@@ -340,8 +380,10 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
                 onPointerCancel={cancel}
                 aria-label={(t
                   ? t(pin ? 'zip.unzipPinAria' : 'zip.unzipAria')
-                  : 'Unzip the {name}secret: drag the pull across, or press Enter to reveal'
-                ).replace('{name}', name)}
+                  : 'Unzip the {name}secret {tail}: drag the pull across, or press Enter to reveal'
+                )
+                  .replace('{name}', name)
+                  .replace('{tail}', tail)}
                 aria-expanded={open}
               >
                 <span className="zip__pull" aria-hidden="true">
@@ -393,10 +435,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
                 event.stopPropagation()
                 reveal()
               }}
-              aria-label={(t ? t(pin ? 'zip.revealPinAria' : 'zip.revealAria') : 'Reveal the {name}code').replace(
-                '{name}',
-                name,
-              )}
+              aria-label={revealAria}
             >
               {compact ? t?.('zip.revealShort') ?? 'Reveal' : t?.('zip.reveal') ?? 'Reveal code'}
             </button>

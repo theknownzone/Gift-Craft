@@ -10,6 +10,9 @@ import { checkScanFields, pinLength, scanNote, scanVerdict, stateMark } from '..
 import type { FieldKey } from '../lib/scanCheck'
 import { extractCards, type FieldConflict, type OffscreenHint, type ScanResult } from '../lib/extract'
 import { feedback } from '../lib/feedback.ts'
+import { FlipDotDisplay } from './FlipDotDisplay'
+import { Crato } from './Crato'
+import { mascotEvent } from '../lib/mascotState'
 import { useFocusTrap } from '../lib/useFocusTrap'
 import { BrandLogo } from './BrandLogo'
 import { CloseIcon, ImageIcon, PlusIcon, ScanIcon } from './Icons'
@@ -396,6 +399,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
       .filter((file) => file.type.startsWith('image/') || IMAGE_NAME.test(file.name))
       .slice(0, 20)
     if (images.length === 0) return
+    mascotEvent({ type: 'file-picked' })
     const fresh = images.map(draftFromFile)
     const pickedAt = performance.now()
     fresh.forEach((draft, index) => {
@@ -499,9 +503,52 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
   }
 
   const ready = drafts.filter((draft) => draft.status === 'ready')
+
+  /* The LED face follows the reader itself: reading, found, unsure, duplicate,
+     failed. Each value comes from the real drafts, never from a timer. */
+  const foundDrafts = ready.length
+  const reviewDrafts = ready.filter(
+    (draft) => !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
+  ).length
+  const duplicateDrafts = drafts.filter((draft) => draft.duplicate).length
+  /* A cancellation is not a failure: it puts the face back on the wallet. */
+  const failedDrafts = drafts.filter(
+    (draft) => draft.status === 'error' && !/^cancelled/i.test(draft.error ?? ''),
+  ).length
+  const cancelled = drafts.some(
+    (draft) => draft.status === 'error' && /^cancelled/i.test(draft.error ?? ''),
+  )
+  const reading = drafts.some((draft) => draft.status === 'scanning')
+
+  useEffect(() => {
+    if (reading) {
+      mascotEvent({ type: 'scan-start' })
+      return
+    }
+    if (cancelled) {
+      mascotEvent({ type: 'cleared' })
+      return
+    }
+    if (failedDrafts > 0) mascotEvent({ type: 'failed' })
+    else if (duplicateDrafts > 0 && foundDrafts === 0) mascotEvent({ type: 'duplicate' })
+    else if (foundDrafts > 0) mascotEvent({ type: 'detected', count: foundDrafts })
+    if (reviewDrafts > 0) mascotEvent({ type: 'uncertain' })
+  }, [reading, cancelled, failedDrafts, duplicateDrafts, foundDrafts, reviewDrafts])
   const chosen = ready.filter((draft) => draft.include && isComplete(draft))
   /** "Voucher 1/2" on the page, when only one panel made it into the picture. */
   const offscreenGap = drafts.find((draft) => draft.offscreen)?.offscreen
+  const needsReview = ready.some(
+    (draft) => !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
+  )
+  // DONE only after the reader has actually returned a voucher; while it is
+  // still reading the board says SCAN, and an empty finish is an error.
+  const board = busy
+    ? { text: 'SCAN', tone: 'scan' as const, label: 'Scanning the screenshot' }
+    : ready.length === 0
+      ? { text: 'ERR', tone: 'error' as const, label: 'Nothing found in that file' }
+      : needsReview
+        ? { text: 'CHECK', tone: 'review' as const, label: 'Scan finished, some fields need review' }
+        : { text: 'DONE', tone: 'done' as const, label: 'Scan finished, vouchers ready' }
 
   function commit() {
     const cards: GiftCard[] = chosen.map((draft) =>
@@ -531,11 +578,14 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="dialog__head" role="presentation">
-          <div>
-            <p className="eyebrow eyebrow--sm">Read the screenshot</p>
-            <h2 id="scan-title" className="dialog__title">
-              Scan cards
-            </h2>
+          <div className="dialog__headMain">
+            <Crato size="xxs" className="dialog__mascot" />
+            <div>
+              <p className="eyebrow eyebrow--sm">Read the screenshot</p>
+              <h2 id="scan-title" className="dialog__title">
+                Scan cards
+              </h2>
+            </div>
           </div>
           <button
             type="button"
@@ -601,6 +651,9 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
           </div>
         ) : (
           <>
+            <div className="scan-board">
+              <FlipDotDisplay text={board.text} tone={board.tone} label={board.label} />
+            </div>
             <div className="scan-summary" role="status">
               <span>
                 {busy

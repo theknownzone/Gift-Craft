@@ -1,49 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A cream suitcase on wheels with a boarding pass sticking out of its side pocket">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A sky-blue cabin case in three-quarter view with a chrome handle, a mint luggage tag, a dotted flight path with a plane and a boarding pass tucked into the front pocket">
   <defs>
-    <linearGradient id="mm-bg" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#FFD7A8"/>
-      <stop offset="1" stop-color="#FF9F5A"/>
+    <linearGradient id="mm-bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#CDEBFF"/>
+      <stop offset="0.55" stop-color="#8CCBF0"/>
+      <stop offset="1" stop-color="#4FAFD9"/>
+    </linearGradient>
+    <radialGradient id="mm-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mm-cyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6FF0EA" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#6FF0EA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mm-front" x1="0" y1="0" x2="0.22" y2="1">
+      <stop offset="0" stop-color="#EAF6FF"/>
+      <stop offset="0.42" stop-color="#C6E3F7"/>
+      <stop offset="1" stop-color="#8FBEDC"/>
+    </linearGradient>
+    <linearGradient id="mm-top" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#F7FCFF"/>
+      <stop offset="1" stop-color="#CFE8F9"/>
+    </linearGradient>
+    <linearGradient id="mm-side" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#7FA9C6"/>
+      <stop offset="1" stop-color="#4E7894"/>
+    </linearGradient>
+    <linearGradient id="mm-chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.38" stop-color="#C9D6DD"/>
+      <stop offset="0.52" stop-color="#FDFEFF"/>
+      <stop offset="1" stop-color="#8B9BA4"/>
+    </linearGradient>
+    <linearGradient id="mm-gloss" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="mm-shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1D4C68" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1D4C68" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mm-reflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
     <pattern id="mm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+      <circle cx="3" cy="3" r="2" fill="#0F3A54" opacity="0.1"/>
     </pattern>
     <clipPath id="mm-frame"><rect width="390" height="220"/></clipPath>
+    <clipPath id="mm-frontclip"><path d="M86 78h150v106H86z"/></clipPath>
+    <clipPath id="mm-topclip"><path d="M86 78l34-26h150l-34 26z"/></clipPath>
+    <mask id="mm-refmask"><rect x="0" y="192" width="390" height="28" fill="url(#mm-reflect)"/></mask>
   </defs>
   <g clip-path="url(#mm-frame)">
     <rect width="390" height="220" fill="url(#mm-bg)"/>
     <rect width="390" height="220" fill="url(#mm-dots)"/>
-    <circle cx="60" cy="42" r="50" fill="#FFF0DA" opacity="0.55"/>
-    <ellipse cx="184" cy="214" rx="112" ry="11" fill="#1A1512" opacity="0.2"/>
+    <circle cx="70" cy="34" r="82" fill="url(#mm-glow)"/>
+    <circle cx="364" cy="198" r="96" fill="url(#mm-cyan)"/>
 
-    <!-- suitcase handle -->
-    <path d="M156 82V58c0-6 4-10 10-10h48c6 0 10 4 10 10v24" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
-
-    <!-- suitcase body -->
-    <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
-      <rect x="92" y="82" width="176" height="112" rx="20" fill="#FFF6E6"/>
-      <rect x="104" y="94" width="152" height="88" rx="14" fill="#FFE7C2" stroke-width="3.5"/>
-      <path d="M150 94v88M210 94v88" stroke-width="3.5" opacity="0.55"/>
-      <path d="M104 128h44" stroke-width="4" stroke-linecap="round"/>
-      <path d="M104 140h30" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
-    </g>
-    <!-- wheels -->
-    <g stroke="#1A1512" stroke-width="4">
-      <circle cx="118" cy="200" r="9" fill="#2B2320"/>
-      <circle cx="242" cy="200" r="9" fill="#2B2320"/>
+    <!-- dotted flight path with a stop and a small plane, drawn behind the case -->
+    <path d="M18 172c46-6 70-40 108-44 44-5 62-38 96-42 30-4 48 6 72 2"
+      fill="none" stroke="#0E3B57" stroke-width="3.2" stroke-dasharray="1 9" stroke-linecap="round" opacity="0.5"/>
+    <circle cx="126" cy="128" r="5" fill="#FFFCF2" stroke="#0E3B57" stroke-width="3"/>
+    <g transform="rotate(28 330 78)">
+      <path d="M318 78l26-9-8 9 8 9z" fill="#FFFCF2" stroke="#0E3B57" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M334 78h8" stroke="#0E3B57" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
     </g>
 
-    <!-- boarding pass projecting from the side pocket -->
-    <g transform="rotate(-12 268 128)">
-      <path d="M252 104h84v50h-84z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
-      <path d="M312 104v50" stroke="#1A1512" stroke-width="3" stroke-dasharray="6 6"/>
-      <path d="M262 118h40M262 130h30" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
-      <path d="M324 126l14-6-6 14-4-5z" fill="#FF7A59" stroke="#1A1512" stroke-width="3" stroke-linejoin="round"/>
+    <!-- the case's own light, thrown back by the shelf under it -->
+    <g mask="url(#mm-refmask)">
+      <g transform="translate(0 392) scale(1 -1)" opacity="0.18">
+        <path d="M86 78l34-26h150l-34 26z" fill="#EAF6FF"/>
+        <path d="M86 78h150v106H86z" fill="#CFE8F9"/>
+        <path d="M236 78h34v80l-34 26z" fill="#7FA9C6"/>
+      </g>
     </g>
 
-    <!-- cabin tag on the handle -->
+    <!-- contact shadow: tight core, wide pool -->
+    <ellipse cx="182" cy="196" rx="130" ry="19" fill="url(#mm-shadow)"/>
+    <ellipse cx="176" cy="192" rx="88" ry="8" fill="#1D4C68" opacity="0.24"/>
+
+    <!-- telescopic handle -->
+    <g stroke="#0E3B57" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M148 52V28M214 52V28" fill="none"/>
+      <rect x="140" y="16" width="82" height="15" rx="7.5" fill="url(#mm-chrome)"/>
+    </g>
+
+    <!-- case: top, front, side -->
+    <path d="M86 78l34-26h150l-34 26z" fill="url(#mm-top)" stroke="#0E3B57" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M86 78l34-26h150l-34 26z" fill="url(#mm-gloss)" opacity="0.42" clip-path="url(#mm-topclip)"/>
+    <path d="M86 78h150v106H86z" fill="url(#mm-front)" stroke="#0E3B57" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M236 78h34v80l-34 26z" fill="url(#mm-side)" stroke="#0E3B57" stroke-width="4.6" stroke-linejoin="round"/>
+
+    <!-- recessed front shell: an inner lip plus a soft inner shadow -->
+    <path d="M99 92h124v80H99z" rx="10" fill="#DCF0FF" stroke="#0E3B57" stroke-width="3" opacity="0.75"/>
+    <path d="M99 92h124v80H99z" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.6"/>
+    <g clip-path="url(#mm-frontclip)">
+      <ellipse cx="126" cy="112" rx="24" ry="62" fill="url(#mm-gloss)" opacity="0.5" transform="rotate(-12 126 112)"/>
+    </g>
+
+    <!-- corner guards and ribbing -->
+    <g stroke="#0E3B57" stroke-width="3.4" stroke-linecap="round" fill="none" opacity="0.65">
+      <path d="M96 168h14M86 156v-12M226 168h-14M236 156v-12"/>
+      <path d="M150 100v64M176 100v64" stroke-width="2.6" opacity="0.35"/>
+    </g>
+
+    <!-- chrome bumpers and the brand wing emblem -->
+    <rect x="94" y="122" width="18" height="20" rx="5" fill="url(#mm-chrome)" stroke="#0E3B57" stroke-width="3.2"/>
+    <g transform="translate(112 112)">
+      <path d="M0 8c12-10 30-12 44-6-12 4-22 10-30 18z" fill="#2FBFE0" stroke="#0E3B57" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M6 9c9-4 20-5 28-3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    </g>
+
+    <!-- boarding pass tucked into the front pocket, perforated and barcoded -->
+    <g transform="rotate(-9 300 150)">
+      <path d="M262 118h94v62h-94z" fill="#FFFCF2" stroke="#0E3B57" stroke-width="4.4" stroke-linejoin="round"/>
+      <path d="M328 118v62" stroke="#0E3B57" stroke-width="2.6" stroke-dasharray="5 6" opacity="0.8"/>
+      <path d="M272 132h42M272 144h28" stroke="#0E3B57" stroke-width="3.4" stroke-linecap="round" opacity="0.6"/>
+      <g stroke="#0E3B57" stroke-width="2.6" stroke-linecap="round" opacity="0.75">
+        <path d="M272 162v10M278 162v10M282 162v10M290 162v10M296 162v10M300 162v10M306 162v10"/>
+      </g>
+      <path d="M338 140l16-7-7 16-4-6z" fill="#2FBFE0" stroke="#0E3B57" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+
+    <!-- luggage tag on the handle, swinging off the right post -->
     <g>
-      <path d="M170 58c-8-12-2-22 8-20" fill="none" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M178 40h26l6 16-19 12-13-12z" fill="#7FE3B2" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M220 26c16 2 24 12 22 26" fill="none" stroke="#0E3B57" stroke-width="3.4" stroke-linecap="round"/>
+      <g transform="rotate(14 248 74)">
+        <path d="M236 56h26l8 20-21 14-15-14z" fill="#7FE3B2" stroke="#0E3B57" stroke-width="4.2" stroke-linejoin="round"/>
+        <path d="M240 62l20 14" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
+        <circle cx="248" cy="64" r="4.6" fill="#FFFCF2" stroke="#0E3B57" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- wheels -->
+    <g stroke="#0E3B57" stroke-width="4">
+      <circle cx="108" cy="188" r="9" fill="#22333D"/>
+      <circle cx="214" cy="188" r="9" fill="#22333D"/>
+      <circle cx="108" cy="185" r="3" fill="#FFFFFF" opacity="0.5" stroke="none"/>
+    </g>
+
+    <!-- lit edges: top-left rim continues around the silhouette -->
+    <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+      <path d="M87 79l33-25" stroke-width="2.6" opacity="0.85"/>
+      <path d="M88 80v102" stroke-width="2.4" opacity="0.6"/>
+      <path d="M154 53h112" stroke-width="2.2" opacity="0.55"/>
+      <path d="M237 80h32" stroke-width="2" opacity="0.28"/>
     </g>
   </g>
 </svg>

@@ -5,20 +5,13 @@ import type { Translate } from '../lib/i18n'
 import { daysUntil, expiryLabel, money } from '../lib/cards'
 import { nextToSpend, type Totals } from '../lib/insights'
 import { buildIndex, searchCards } from '../lib/search'
-import { recentActivity } from '../lib/activity'
-import { vaultHealth } from '../lib/health'
-import { CrateScene, PouchScene } from './Doodles'
-import type { CrateState } from './Doodles'
-import { Gift3D, HomeHeadProps } from './Props3D'
-import { ReceiptCard } from './ReceiptCard'
+import { Crate, Crato } from './Crato'
 import { CategoryArt } from './CategoryArt'
 import type { Band } from '../lib/categories'
 import type { Category } from '../types'
 import { WeekStrip } from './WeekStrip'
-import { ActivityFeed } from './ActivityFeed'
-import { VaultHealthStrip } from './VaultHealth'
 import { NextTicket } from './NextTicket'
-import { CardTile } from './CardTile'
+import { VoucherTicket } from './VoucherTicket'
 import { BrandLogo } from './BrandLogo'
 import { CountUp } from './Charts'
 import { ArrowIcon, PasteIcon, PlusIcon, ScanIcon, SearchIcon, VaultIcon } from './Icons'
@@ -106,8 +99,6 @@ export function HomePage({
     if (days === 1) return t('next.tomorrow')
     return `${days} ${t('pane.daysLeft')}`
   }, [next, t])
-  const health = useMemo(() => vaultHealth(cards), [cards])
-  const activity = useMemo(() => recentActivity(cards, 5), [cards])
   const stillToUse = useMemo(
     () =>
       cards
@@ -122,20 +113,6 @@ export function HomePage({
         .slice(0, 3),
     [cards, next],
   )
-
-  // The mascot wears the wallet's own mood: a fresh import cheers, a voucher
-  // about to lapse worries, an empty wallet is drawn empty and a spent-out one
-  // carries the stamp.
-  const crateState: CrateState = useMemo(() => {
-    if (batchPulse > 0) return 'cheer'
-    if (cards.length === 0) return 'empty'
-    const live = cards.filter(
-      (card) => card.status === 'active' && card.value > 0 && daysUntil(card.expiry) >= 0,
-    )
-    if (live.length === 0) return 'done'
-    if (live.some((card) => daysUntil(card.expiry) <= 3)) return 'worried'
-    return 'open'
-  }, [cards, batchPulse])
 
   if (loading) {
     return (
@@ -163,9 +140,6 @@ export function HomePage({
             <span className="home__dot">.</span>
           </h1>
         </div>
-        <span className="home-head__art" aria-hidden="true">
-          <HomeHeadProps className="home-head__props" />
-        </span>
       </header>
 
       <section className="counter lit" data-cat="shopping" aria-labelledby="counter-balance">
@@ -190,9 +164,11 @@ export function HomePage({
               )}
             </p>
           </div>
-          <span className="counter__crate" aria-hidden="true">
-            <CrateScene
-              state={crateState}
+          <span className="counter__crate">
+            <Crate
+              size="md"
+              plate="CARD CRATE"
+              face={<Crato chrome="bare" label={t('home.usable')} />}
               className={batchPulse > 0 ? 'crate--pulse' : undefined}
             />
           </span>
@@ -344,20 +320,7 @@ export function HomePage({
           <h2 className="next-up__title" id="next-up-title">
             {t('home.nextUp')}
           </h2>
-          <button type="button" className="link" onClick={() => onGoShelf('soon')}>
-            {t('home.seeAll')} <ArrowIcon size={14} />
-          </button>
         </div>
-        <p className="next-up__why">
-          {next && nextReason ? (
-            <>
-              <span className="next-up__reason">{nextReason}</span>
-              <span>{t('home.nextUpWhy')}</span>
-            </>
-          ) : (
-            t('home.nextUpWhy')
-          )}
-        </p>
         {next ? (
           <NextTicket
             card={next}
@@ -368,8 +331,7 @@ export function HomePage({
         ) : (
           <article className="next-up__empty">
             <span className="next-up__emptyArt" aria-hidden="true">
-              <PouchScene state="empty" />
-              <Gift3D className="next-up__emptyGift" />
+              <Crato size="sm" expression="empty" chrome="bare" decorative className="next-up__emptyFace" />
             </span>
             <div>
               {cards.length === 0 ? (
@@ -414,9 +376,6 @@ export function HomePage({
             <h2 className="panel__title" id="home-bands-title">
               {t('shelf.bands')}
             </h2>
-            <button type="button" className="link" onClick={() => onGoShelf('all')}>
-              {t('home.wholeShelf')} <ArrowIcon size={14} />
-            </button>
           </div>
           <div
             className="home__bandRow"
@@ -468,10 +427,11 @@ export function HomePage({
           </div>
           <div className="home__covers">
             {stillToUse.map((card, index) => (
-              <CardTile
+              <VoucherTicket
                 key={card.id}
                 card={card}
                 index={index}
+                variant="compact"
                 t={t}
                 onOpen={() => onOpenCard(card.id)}
                 onCopy={() => onCopy(card)}
@@ -482,32 +442,11 @@ export function HomePage({
         </section>
       )}
 
-      <section className="home__grid">
-        <div className="home__col">
-          <div className="panel">
-            <div className="panel__head">
-              <h2 className="panel__title">{t('home.activity')}</h2>
-              <button
-                type="button"
-                className="link"
-                onClick={onGoInsights}
-                aria-label={t('home.activityReport')}
-              >
-                {t('insights.eyebrow')} <ArrowIcon size={14} />
-              </button>
-            </div>
-            <ActivityFeed items={activity} t={t} />
-          </div>
-        </div>
-
-        <aside className="home__aside">
-          {cards.length > 0 && (
-            <VaultHealthStrip health={health} loading={false} onReview={() => onGoShelf('soon')} t={t} />
-          )}
-        </aside>
-      </section>
-
-      <ReceiptCard totals={totals} next={next} t={t} />
+      <button type="button" className="home__toInsights" onClick={onGoInsights}>
+        <VaultIcon size={16} />
+        <span>{t('home.movedToInsights')}</span>
+        <ArrowIcon size={14} />
+      </button>
     </section>
   )
 }

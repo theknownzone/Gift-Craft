@@ -51,6 +51,9 @@ public class MainActivity extends Activity {
     settings.setSupportZoom(false);
     settings.setBuiltInZoomControls(false);
 
+    // Release downloads and installs run natively; see UpdateBridge.
+    web.addJavascriptInterface(new UpdateBridge(this, web), "CardCrateUpdates");
+
     // Screenshot, recording, TXT/CSV import and backup restore are all file
     // inputs; without a chooser they silently do nothing inside the APK.
     web.setWebChromeClient(new WebChromeClient() {
@@ -90,8 +93,21 @@ public class MainActivity extends Activity {
 
       @Override
       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-        // Everything lives in the bundle; never hand a URL to another app.
-        return !HOST.equals(request.getUrl().getHost());
+        Uri url = request.getUrl();
+        if (HOST.equals(url.getHost())) {
+          return false;
+        }
+        // Release notes and the update source live outside the bundle; hand
+        // those to the browser so the links are not dead taps in the APK.
+        String scheme = url.getScheme();
+        if ("https".equals(scheme) || "http".equals(scheme)) {
+          try {
+            startActivity(new Intent(Intent.ACTION_VIEW, url));
+          } catch (ActivityNotFoundException missing) {
+            return true;
+          }
+        }
+        return true;
       }
     });
 

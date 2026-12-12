@@ -336,6 +336,11 @@ type Parsed = {
   /** The code came from a "Code:" label, not a guessed token — it outranks guesses. */
   codeLabelled?: boolean
   pin?: string
+  /** A "Pin" label was printed, whether or not its number could be read. */
+  pinLabelSeen?: boolean
+  /** A label stood alone on its line; the value is the next line down. */
+  pending?: Field
+  pendingLabel?: string
   value?: number
   valueRaw?: string
   balance?: number
@@ -372,7 +377,10 @@ function applyLabel(fields: Parsed, label: string, rawValue: string) {
       }
       return
     case 'pin':
-      if (!fields.pin) fields.pin = value.replace(/[^\w]/g, '').slice(0, 12)
+      fields.pinLabelSeen = true
+      // A BookMyShow PIN is fifteen digits, so the cap has to clear it: cutting
+      // at twelve quietly turned 001234567890123 into a different PIN.
+      if (!fields.pin) fields.pin = value.replace(/[^\w]/g, '').slice(0, 20)
       return
     case 'value':
       if (!fields.valueRaw) {
@@ -405,6 +413,18 @@ const labelPattern = /^\s*([A-Za-z][A-Za-z ./&_-]{0,28}?)\s*(?::|=|\t|\s{2,}|–
  * single-line entries still read correctly.
  */
 function parseLineInto(fields: Parsed, line: string): boolean {
+  /* A label alone on its line ("Code", "Pin", "Expires on") owns the line under
+     it. Without this the number below was harvested as an anonymous token and
+     the PIN vanished while the row still read Ready. */
+  const lone = line.trim().replace(/[\s:=\-–—.]+$/, '')
+  const loneField = lone && !/\s/.test(lone) ? LABELS[labelKey(lone)] : undefined
+  if (loneField && loneField !== 'ignore') {
+    if (loneField === 'pin') fields.pinLabelSeen = true
+    fields.pending = loneField
+    fields.pendingLabel = lone
+    return true
+  }
+
   const inline = /([A-Za-z][A-Za-z ./&_-]{0,28}?)\s*[:=]\s*/g
   const found: { label: string; from: number; to: number }[] = []
   let match: RegExpExecArray | null
@@ -440,6 +460,26 @@ function parseLineInto(fields: Parsed, line: string): boolean {
   if (!field) return false
   applyLabel(fields, bare[1], bare[2])
   return true
+}
+
+/**
+ * True when the line is a labelled field of its own, so a label left empty on
+ * the line above ("Amount:") must not swallow it as its value: that read
+ * "Valid till: 31 Dec 2027" as ₹31 and sent a blank-amount row out as Ready.
+ */
+function lineIsLabelled(line: string): boolean {
+  const lone = line.trim().replace(/[\s:=\-–—.]+$/, '')
+  if (lone && !/\s/.test(lone) && LABELS[labelKey(lone)]) return true
+  const inline = /([A-Za-z][A-Za-z ./&_-]{0,28}?)\s*[:=]\s*/g
+  let match: RegExpExecArray | null
+  while ((match = inline.exec(line)) !== null) {
+    if (LABELS[labelKey(match[1])]) return true
+    inline.lastIndex = match.index + 1
+  }
+  const spaced = line.match(labelPattern)
+  if (spaced && LABELS[labelKey(spaced[1])]) return true
+  const bare = line.match(/^\s*([A-Za-z][A-Za-z ./&_-]{0,28}?)\s+(\S.*)$/)
+  return Boolean(bare && LABELS[labelKey(bare[1])])
 }
 
 function harvest(fields: Parsed, line: string) {
@@ -512,7 +552,7 @@ function splitBlocks(lines: string[]): { line: number; text: string }[][] {
   return blocks
 }
 
-function rowFromBlock(block: { line: number; text: string }[], entryNo: number, text: string): Draft {
+function rowFromBlock(block: { line: number; text: string }[], entryNo: number, text: string): Draft | null {
   const draft = empty()
   draft.entryNo = entryNo
   draft.line = block[0]?.line ?? entryNo
@@ -523,6 +563,14 @@ function rowFromBlock(block: { line: number; text: string }[], entryNo: number, 
     const line = rawLine.trim()
     if (!line) continue
     const withoutNumber = line.replace(NUMBERED, '')
+    if (fields.pending) {
+      // The value belongs to the label on the line above, not to the guesser.
+      const label = fields.pendingLabel ?? ''
+      fields.pending = undefined
+      fields.pendingLabel = undefined
+      applyLabel(fields, label, withoutNumber)
+      continue
+    }
     if (!parseLineInto(fields, withoutNumber)) harvest(fields, withoutNumber)
   }
 
@@ -567,7 +615,7 @@ function rowFromBlock(block: { line: number; text: string }[], entryNo: number, 
     if (draft.code) draft.codeNormalized = normalizeCode(draft.code)
   }
 
-  if (draft.pin && !/^[A-Za-z0-9]{4,12}$/.test(draft.pin)) {
+  if (draft.pin && !/^[A-Za-z0-9]{4,20}$/.test(draft.pin)) {
     draft.problems.push(`Check the PIN — “${draft.pin}” looks odd`)
   }
 
@@ -593,8 +641,30 @@ function rowFromBlock(block: { line: number; text: string }[], entryNo: number, 
   }
   if (draft.itemType === 'giftcard' && /gift\s*card/i.test(combined)) draft.itemType = 'giftcard'
 
+  if (fields.pinLabelSeen && !draft.pin) {
+    draft.problems.push('Check the PIN — the label is printed but its number was not read')
+  }
+
+  if (isChatter(fields, combined)) return null
+
   draft.status = draft.problems.length > 0 ? 'review' : 'ready'
   return draft
+}
+
+/**
+ * Transaction headings, payment confirmations and advert banners are printed
+ * around vouchers, not instead of them. A block with no merchant, no labelled
+ * code and no voucher wording is chatter: keeping it produced a phantom card
+ * whose "code" was the word "Payment" or a promo code worth the order total.
+ */
+const CHATTER =
+  /(payment|paid|transaction|txn|order\s*(?:id|no|number|placed)|successfully|processed|debited|credited|thank\s*you|invoice|receipt|cashback|%\s*off|use\s*code|apply\s*code|promo\s*code|terms|tnc|valid\s*on\s*selected)/i
+const VOUCHER_CUE = /(gift\s*(?:voucher|card)|voucher\s*worth|worth\s*(?:rs|₹|inr))/i
+
+function isChatter(fields: Parsed, combined: string): boolean {
+  if (fields.brand || fields.codeLabelled || fields.pinLabelSeen) return false
+  if (VOUCHER_CUE.test(combined)) return false
+  return CHATTER.test(combined)
 }
 
 function parseDelimited(text: string): Draft[] | null {
@@ -680,6 +750,7 @@ export function parseVoucherText(text: string): Batch {
   const rows = blocks
     .filter((block) => block.some((entry) => entry.text.trim().length > 0))
     .map((block, index) => rowFromBlock(block, index + 1, block.map((entry) => entry.text).join('\n')))
+    .filter((row): row is Draft => row !== null)
 
   const usable = rows.filter((row) => row.code || row.brand || row.value || row.pin)
   const dropped = rows.length - usable.length

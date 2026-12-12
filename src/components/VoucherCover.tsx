@@ -102,6 +102,9 @@ type Props = {
   /** Cover is a way to open the card: renders as a button. */
   onOpen?: () => void
   openLabel?: string
+  /** Art only: no seal and no paper plate, for a card whose own panel carries
+      the one brand badge and the merchant name. */
+  bare?: boolean
   children?: ReactNode
   className?: string
 }
@@ -110,7 +113,7 @@ type Props = {
  * The top half of a voucher: merchant art, then the name on a paper plate.
  * The plate is always cream stock with ink type, so it reads on every tint.
  */
-export function VoucherCover({ brand, category, suffix, onOpen, openLabel, children, className }: Props) {
+export function VoucherCover({ brand, category, suffix, onOpen, openLabel, bare = false, children, className }: Props) {
   const art = coverFor(brand, category)
   const entry = findBrand(brand)
   const tint = entry?.color ?? brandColor(brand)
@@ -128,22 +131,24 @@ export function VoucherCover({ brand, category, suffix, onOpen, openLabel, child
           decoding="async"
         />
         <CardStock tint={tint} />
-        {entry && (
+        {entry && !bare && (
           <BrandSeal label={brand} className="cover__seal">
             <BrandLogo brand={brand} size={26} />
           </BrandSeal>
         )}
       </span>
-      <span className="cover__plate">
-        <span
-          className={`cover__mark${isWordmark(brand) ? ' cover__mark--word' : ''}`}
-          style={{ '--mark-tint': tint } as React.CSSProperties}
-        >
-          <BrandLogo brand={brand} size={24} />
+      {!bare && (
+        <span className="cover__plate">
+          <span
+            className={`cover__mark${isWordmark(brand) ? ' cover__mark--word' : ''}`}
+            style={{ '--mark-tint': tint } as React.CSSProperties}
+          >
+            <BrandLogo brand={brand} size={24} />
+          </span>
+          <span className="cover__name">{brand}</span>
+          {suffix ? <span className="cover__suffix">{suffix}</span> : null}
         </span>
-        <span className="cover__name">{brand}</span>
-        {suffix ? <span className="cover__suffix">{suffix}</span> : null}
-      </span>
+      )}
       {children}
     </>
   )

@@ -15,6 +15,7 @@ import {
   STORAGE_KEY,
   urgencyOf,
 } from '../src/lib/cards.ts'
+import { brandPalette, paletteStyle } from '../src/lib/brandPalette.ts'
 import type { GiftCard } from '../src/types.ts'
 
 function card(overrides: Partial<GiftCard> = {}): GiftCard {
@@ -134,4 +135,43 @@ test('a vault that is not a list is refused instead of blanking the app', () => 
   store.set(STORAGE_KEY, '{"cards": "nope"}')
 
   assert.throws(() => loadCards(), /not a list/)
+})
+
+test('every merchant gets one deterministic two-corner light palette', () => {
+  const named = [
+    'MakeMyTrip',
+    'Amazon',
+    'Flipkart',
+    'Zomato',
+    'Swiggy',
+    'Nykaa',
+    'Myntra',
+    'Croma',
+    'BookMyShow',
+    'Zepto',
+    'Starbucks',
+    'Blinkit',
+  ]
+  const signatures = named.map((brand) => {
+    const pair = brandPalette(brand)
+    assert.match(pair.a, /^(#[0-9a-f]{6}|hsl\()/i, `${brand} corner A must be a colour`)
+    assert.match(pair.b, /^(#[0-9a-f]{6}|hsl\()/i, `${brand} corner B must be a colour`)
+    assert.notEqual(pair.a, pair.b, `${brand} needs two different lights`)
+    return `${pair.a}/${pair.b}`
+  })
+  assert.equal(new Set(signatures).size, named.length, 'no two merchants may share a pair')
+
+  const sky = brandPalette('MakeMyTrip')
+  assert.equal(sky.a, '#3aa4ec')
+  assert.equal(sky.b, '#31d6e6')
+})
+
+test('an unknown merchant gets a stable palette of its own', () => {
+  const first = brandPalette('Local Sweet Shop')
+  assert.deepEqual(brandPalette('Local Sweet Shop'), first, 'same name, same lights')
+  assert.notDeepEqual(brandPalette('Corner Chemist'), first, 'different names must differ')
+  assert.deepEqual(brandPalette('  '), brandPalette(''), 'blank brands share the safe default')
+  const styles = paletteStyle('Zepto') as Record<string, string>
+  assert.equal(styles['--corner-a'], brandPalette('Zepto').a)
+  assert.equal(styles['--corner-b'], brandPalette('Zepto').b)
 })

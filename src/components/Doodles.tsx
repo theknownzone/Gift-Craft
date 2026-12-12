@@ -235,7 +235,7 @@ type PouchState = 'open' | 'full' | 'empty'
  * drawn from the same light direction as the pouch so the two read as one set.
  * Sized to be the dashboard's artwork, not a decoration in its corner.
  */
-export type CrateState = 'open' | 'cheer' | 'empty' | 'worried' | 'done'
+export type CrateState = 'open' | 'cheer' | 'empty' | 'worried' | 'done' | 'rest'
 
 /**
  * The crate mascot. One body, one lid, one pair of eyes — only the face and the
@@ -330,12 +330,21 @@ export function CrateScene({ className, state = 'open' }: { className?: string; 
       {/* Face */}
       <g className="crate__face">
         <path className="crate__brow" d="M73 95l21 7M147 95l-21 7" />
-        <ellipse className="crate__eye" cx="84" cy="110" rx="11" ry="12" />
-        <ellipse className="crate__eye" cx="136" cy="110" rx="11" ry="12" />
-        <circle className="crate__pupil" cx="86.5" cy="112" r="5.6" />
-        <circle className="crate__pupil" cx="138.5" cy="112" r="5.6" />
-        <circle className="crate__glint" cx="83.4" cy="108.4" r="2.1" />
-        <circle className="crate__glint" cx="135.4" cy="108.4" r="2.1" />
+        {state === 'rest' ? (
+          <>
+            <path className="crate__lid-eye" d="M74 110c4.6-5.6 13.4-5.6 18 0" />
+            <path className="crate__lid-eye" d="M128 110c4.6-5.6 13.4-5.6 18 0" />
+          </>
+        ) : (
+          <>
+            <ellipse className="crate__eye" cx="84" cy="110" rx="11" ry="12" />
+            <ellipse className="crate__eye" cx="136" cy="110" rx="11" ry="12" />
+            <circle className="crate__pupil" cx="86.5" cy="112" r="5.6" />
+            <circle className="crate__pupil" cx="138.5" cy="112" r="5.6" />
+            <circle className="crate__glint" cx="83.4" cy="108.4" r="2.1" />
+            <circle className="crate__glint" cx="135.4" cy="108.4" r="2.1" />
+          </>
+        )}
         {state === 'cheer' ? (
           <path className="crate__smile crate__smile--open" d="M91 121c6.4 16 31.2 16 38 0z" />
         ) : state === 'empty' ? (

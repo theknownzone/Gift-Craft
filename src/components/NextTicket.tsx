@@ -4,6 +4,7 @@ import type { GiftCard, Category } from '../types'
 import type { Translate } from '../lib/i18n'
 import { daysUntil, money } from '../lib/cards'
 import { brandColor, findBrand } from '../lib/brands'
+import { paletteStyle } from '../lib/brandPalette'
 import { BrandLogo } from './BrandLogo'
 import { ArrowIcon } from './Icons'
 
@@ -260,7 +261,7 @@ type Props = {
 export function NextTicket({ card, t, due, onReveal }: Props) {
   const entry = findBrand(card.brand)
   const tint = entry?.color ?? brandColor(card.brand)
-  const style = { '--ticket-tint': tint } as CSSProperties
+  const style = { '--ticket-tint': tint, ...paletteStyle(card.brand) } as CSSProperties
   return (
     <article className="giftticket" style={style} title={due} aria-label={`${card.brand} ${money(card.value)}`}>
       <div className="giftticket__body">

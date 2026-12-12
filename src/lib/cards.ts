@@ -224,6 +224,7 @@ const SEEDS: Seed[] = [
     value: 1000,
     days: 12,
     category: 'Entertainment',
+    pin: '4821',
   },
   {
     brand: 'Swiggy',

@@ -144,3 +144,99 @@ test('06/06/27 is not reported as an ambiguous date', () => {
   const clear = readDate('Expires on 13/10/27')
   assert.equal(clear?.ambiguous, '')
 })
+
+/**
+ * Pasted Magicpin-style text prints each field on its own line and repeats the
+ * merchant, so a cut at the "Code" word used to hand the second voucher's
+ * expiry to the first and turn a "Use code …" advert into a third voucher.
+ */
+const panel = (code: string, pin: string, worth = '750') =>
+  `BookMyShow
+Gift Voucher worth Rs. ${worth}
+Expires on 06/06/27
+Code
+${code}
+Pin
+${pin}`
+
+test('separate-line codes and PINs under a payment header give exactly two ₹750 vouchers', () => {
+  const text = `Payment of ₹1500 has been successfully processed
+Transaction ID: TXN9821SUCCESSFULLY
+
+${panel('TESTAA1234', '001234567890123')}
+
+${panel('TESTBB5678', '009876543210987')}
+`
+  const cards = extractCards(text)
+  assert.equal(cards.length, 2, 'a payment header is not a voucher')
+  assert.deepEqual(
+    cards.map((card) => card.code?.value),
+    ['TESTAA1234', 'TESTBB5678'],
+  )
+  assert.deepEqual(
+    cards.map((card) => card.pin?.value),
+    ['001234567890123', '009876543210987'],
+    'PINs keep their leading zeros and their own panel',
+  )
+  assert.deepEqual(
+    cards.map((card) => card.value?.value),
+    ['750', '750'],
+  )
+  assert.equal(cards.reduce((sum, card) => sum + Number(card.value?.value), 0), 1500)
+  assert.deepEqual(
+    cards.map((card) => card.expiry?.value),
+    ['2027-06-06', '2027-06-06'],
+    'the second voucher keeps the expiry printed above its own code',
+  )
+  for (const card of cards) {
+    assert.equal(Boolean(card.conflicts?.some((conflict) => conflict.field === 'pin')), false)
+  }
+})
+
+test('a "Use code" promotion never becomes a voucher', () => {
+  const text = `${panel('TESTAA1234', '001234567890123')}
+
+${panel('TESTBB5678', '009876543210987')}
+
+Use code SUCCESSFULLY20 to get 20% cashback on your next order`
+  const cards = extractCards(text)
+  assert.equal(cards.length, 2)
+  assert.equal(
+    cards.some((card) => /success/i.test(card.code?.value ?? '')),
+    false,
+    'the advert word is not a code',
+  )
+  assert.deepEqual(
+    cards.map((card) => card.value?.value),
+    ['750', '750'],
+  )
+})
+
+test('two ₹3,750 vouchers stay ₹3,750 each and ₹7,500 in total', () => {
+  const text = `${panel('BMSAA3750', '001111111111111', '3750')}
+
+${panel('BMSBB3750', '002222222222222', '3750')}
+`
+  const cards = extractCards(text)
+  assert.equal(cards.length, 2)
+  assert.deepEqual(
+    cards.map((card) => card.value?.value),
+    ['3750', '3750'],
+  )
+  assert.equal(cards.reduce((sum, card) => sum + Number(card.value?.value), 0), 7500)
+})
+
+test('a visible "Pin" label with no number is flagged for review, not saved as Ready', () => {
+  const card = extractCards(`BookMyShow
+Gift Voucher worth Rs. 750
+Expires on 06/06/27
+Code
+TESTAA1234
+Pin
+`)[0]
+  assert.equal(card.pin, null)
+  assert.ok(
+    card.conflicts?.some((conflict) => conflict.field === 'pin'),
+    'the unresolved explicit PIN is reported',
+  )
+})

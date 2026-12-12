@@ -12,6 +12,10 @@ import {
   type Totals,
 } from '../lib/insights'
 import { CategoryDonut, CountUp, MonthlyBars, Ring } from './Charts'
+import { ActivityFeed } from './ActivityFeed'
+import { VaultHealthStrip } from './VaultHealth'
+import { recentActivity } from '../lib/activity'
+import { vaultHealth } from '../lib/health'
 
 type Props = {
   cards: GiftCard[]
@@ -27,6 +31,8 @@ export function InsightsPage({ cards, t, loading, onOpenShelf, onOpenPlan }: Pro
   const months = useMemo(() => monthlySeries(cards, 6), [cards])
   const slices = useMemo(() => categoryBreakdown(cards), [cards])
   const brands = useMemo(() => topBrands(cards, 5), [cards])
+  const health = useMemo(() => vaultHealth(cards), [cards])
+  const activity = useMemo(() => recentActivity(cards, 6), [cards])
   const rescueShare = totals.received > 0 ? (totals.rescued / totals.received) * 100 : 0
 
   if (loading) {
@@ -214,6 +220,18 @@ export function InsightsPage({ cards, t, loading, onOpenShelf, onOpenPlan }: Pro
             <p className="panel__empty">{t('insights.emptyBrands')}</p>
           )}
         </div>
+      </div>
+
+      <div className="insights__grid">
+        <div className="panel">
+          <div className="panel__head">
+            <h2 className="panel__title">{t('home.activity')}</h2>
+          </div>
+          <ActivityFeed items={activity} t={t} />
+        </div>
+        <aside className="home__aside">
+          <VaultHealthStrip health={health} loading={false} onReview={onOpenShelf} t={t} />
+        </aside>
       </div>
     </section>
   )

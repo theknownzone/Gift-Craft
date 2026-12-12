@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { GiftCard, Language } from '../types'
 import { CATEGORIES } from '../types'
@@ -12,6 +12,8 @@ import { EXAMPLE_TEXT, classify, parseVoucherText } from '../lib/voucherImport'
 import { readHistory } from '../lib/importHistory'
 import { GiftTagDoodle, StampDoodle } from './Doodles'
 import { ImportArt } from './ImportArt'
+import { Crato } from './Crato'
+import { mascotEvent } from '../lib/mascotState'
 import type { ImportRecord } from '../lib/importHistory'
 import type { Translate } from '../lib/i18n'
 import { UploadCard } from './UploadCard'
@@ -136,6 +138,25 @@ export function ImportVouchers({
   )
   const [text, setText] = useState('')
   const [rows, setRows] = useState<Draft[]>(initialDrafts ?? [])
+
+  /* The import sheet's face reads the parsed rows themselves: found, unsure,
+     duplicate. Nothing here fires until a real row exists. */
+  useEffect(() => {
+    if (step !== 'review' || rows.length === 0) return
+    const readyRows = rows.filter((row) => row.status === 'ready')
+    if (readyRows.length > 0) mascotEvent({ type: 'detected', count: readyRows.length })
+    if (rows.some((row) => row.dupKind)) mascotEvent({ type: 'duplicate' })
+    if (readyRows.some((row) => !row.confirmed && row.problems.length > 0)) {
+      mascotEvent({ type: 'uncertain' })
+    }
+  }, [rows, step])
+
+  /* Leaving without saving is not an outcome: the face goes back to the wallet
+     it is actually looking at instead of holding "found". */
+  const dismiss = useCallback(() => {
+    mascotEvent({ type: 'cleared' })
+    onClose()
+  }, [onClose])
   const [error, setError] = useState('')
   const [pickedFile, setPickedFile] = useState<{ name: string; size: number } | null>(null)
   const [readingFile, setReadingFile] = useState(false)
@@ -351,12 +372,15 @@ export function ImportVouchers({
     <div className="import" role="dialog" aria-modal="true" aria-label={c.title}>
       <div className="import__stage" ref={dialog} onMouseDown={(event) => event.stopPropagation()}>
         <header className="import__head">
-          <div>
-            <p className="import__eyebrow">{language === 'hi' ? 'स्टिकर एल्बम' : 'Sticker album'}</p>
-            <h2 className="import__title">{c.title}</h2>
-            <p className="import__sub">{c.sub}</p>
+          <div className="import__headMain">
+            <Crato size="xxs" className="import__mascot" />
+            <div>
+              <p className="import__eyebrow">{language === 'hi' ? 'स्टिकर एल्बम' : 'Sticker album'}</p>
+              <h2 className="import__title">{c.title}</h2>
+              <p className="import__sub">{c.sub}</p>
+            </div>
           </div>
-          <button type="button" className="iconbtn" onClick={onClose} aria-label={c.close}>
+          <button type="button" className="iconbtn" onClick={dismiss} aria-label={c.close}>
             ✕
           </button>
         </header>

@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GiftCard, Language } from '../types'
 import { money } from '../lib/cards'
 import type { Translate } from '../lib/i18n'
 import { weekAhead } from '../lib/week'
 import { BrandLogo } from './BrandLogo'
+import { Crato } from './Crato'
+import { weekMood } from '../lib/mascotState'
 
 type Props = {
   cards: GiftCard[]
@@ -30,7 +32,17 @@ const WHOLE = 7
  */
 export function WeekStrip({ cards, t, lang, onOpenDay }: Props) {
   const week = useMemo(() => weekAhead(cards), [cards])
+  const mood = useMemo(() => weekMood(cards), [cards])
   const [pos, setPos] = useState(WHOLE)
+  /* The meter fills once on mount and again whenever the week's numbers move:
+     a short width transition, no drag handle and no looping motion. */
+  const [filled, setFilled] = useState(false)
+  const share = week.share
+  useEffect(() => {
+    setFilled(false)
+    const id = window.setTimeout(() => setFilled(true), 60)
+    return () => window.clearTimeout(id)
+  }, [share])
 
   if (cards.length === 0) return null
 
@@ -58,7 +70,7 @@ export function WeekStrip({ cards, t, lang, onOpenDay }: Props) {
   const caption = day
     ? `${longDate(day.key)}${day.today ? ` · ${t('week.today')}` : ''}`
     : `${t('week.remaining')} ${money(week.usableBalance)}`
-  const countText = `${dueCount} ${dueCount === 1 ? t('home.liveCard') : t('home.liveCards')}`
+  const countText = `${dueCount} ${dueCount === 1 ? t('week.cardExpiring') : t('week.cardsExpiring')}`
   const nextText = day
     ? `${money(day.value)} ${t('week.combined')}`
     : nextDue
@@ -71,7 +83,8 @@ export function WeekStrip({ cards, t, lang, onOpenDay }: Props) {
   const choose = (next: number) => setPos(next)
 
   return (
-    <aside className="week" aria-label={t('week.title')}>
+    <aside className={`week${filled ? ' is-filled' : ''}`} aria-label={t('week.title')}>
+      <span className="week__glow" aria-hidden="true" />
       <div className="week__top">
         <p className="week__big">{money(bigValue)}</p>
         <p className="week__caption">{caption}</p>
@@ -81,13 +94,36 @@ export function WeekStrip({ cards, t, lang, onOpenDay }: Props) {
       </div>
 
       <div className="week__meter" role="img" aria-label={meterLabel}>
-        <span className="week__meterFill" style={{ width: `${sharePct}%` }} aria-hidden="true" />
+        <span
+          className="week__meterFill"
+          style={{ width: filled ? `${sharePct}%` : '0%' }}
+          aria-hidden="true"
+        />
       </div>
 
-      <p className="week__meta">
-        <span className="week__metaCount">{countText}</span>
-        <span className="week__metaNext">{nextText}</span>
-      </p>
+      {week.due === 0 ? (
+        <div className="week__safe">
+          <Crato
+            size="xxs"
+            expression={mood}
+            chrome="bare"
+            decorative
+            className="week__safeCrate"
+          />
+          <span>
+            <strong>{t('week.allSafe')}</strong>
+            <em>{t('week.allSafeSub')}</em>
+          </span>
+        </div>
+      ) : (
+        <div className="week__meta">
+          <Crato size="xxs" expression={mood} chrome="bare" decorative className="week__metaFace" />
+          <span className="week__metaText">
+            <span className="week__metaCount">{countText}</span>
+            <span className="week__metaNext">{nextText}</span>
+          </span>
+        </div>
+      )}
 
       <ol className="week__ticks">
         {week.days.map((entry, index) => {
@@ -121,7 +157,12 @@ export function WeekStrip({ cards, t, lang, onOpenDay }: Props) {
                   {entry.date}
                 </span>
                 <span className="week__due" aria-hidden="true">
-                  {due ? entry.cards.length : ''}
+                  {due &&
+                    entry.cards.slice(0, 2).map((card) => (
+                      <span className="week__dueMark" key={card.id}>
+                        <BrandLogo brand={card.brand} size={11} />
+                      </span>
+                    ))}
                 </span>
               </button>
             </li>

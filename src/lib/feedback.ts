@@ -59,7 +59,6 @@ export function setSenses(patch: Partial<Senses>): Senses {
   } catch {
     // Private mode: the choice holds for this visit only.
   }
-  silenceSpringAir()
   return senses
 }
 
@@ -363,139 +362,338 @@ export function springChime(): void {
   })
 }
 
-type Air = { ctx: AudioContext; master: GainNode; drone: OscillatorNode[]; timer: number; step: number }
-let air: Air | null = null
-let armed = false
+/* --- Unboxing, import, stamp: short original cues ------------------------- */
 
-/* The line itself, written out: [scale degree, seconds until the next note].
-   A fixed sixteen-note phrase over a fixed rhythm is what makes it hum-able;
-   a random walk was just noise that never came back around. */
-const PHRASE: [number, number][] = [
-  [0, 2.4], [2, 1.9], [3, 3.1], [2, 2.2], [4, 2.8], [3, 1.7], [2, 3.4], [0, 2.6],
-  [1, 2.1], [2, 2.9], [4, 2.3], [5, 3.6], [4, 2.0], [3, 2.7], [2, 3.2], [1, 2.4],
-]
-
-/** Seconds into the phrase where note `index` starts, for a single seek. */
-
-/** A slow drift: a drone with a wide, breathing filter, and one koto note every
- *  few seconds walking the scale. Quiet enough to live under a conversation. */
-export function startSpringAir(): void {
-  if (air || !senses.sound) return
+/** Paper rustle: a band of noise that opens and closes in a breath. */
+export function paperFlutter(seconds = 0.5): void {
+  if (!senses.sound) return
   const ctx = context()
   if (!ctx) return
-  const master = ctx.createGain()
-  master.gain.setValueAtTime(0.0001, ctx.currentTime)
-  master.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 4)
-  master.connect(ctx.destination)
-
-  const room = ctx.createGain()
-  room.gain.value = 0.55
-  const delay = ctx.createDelay(1.2)
-  delay.delayTime.value = 0.42
-  const feedback = ctx.createGain()
-  feedback.gain.value = 0.34
-  const roomTone = ctx.createBiquadFilter()
-  roomTone.type = 'lowpass'
-  roomTone.frequency.value = 1900
-  room.connect(master)
-  delay.connect(roomTone)
-  roomTone.connect(feedback)
-  feedback.connect(delay)
-  delay.connect(room)
-
-  // Drone: a fifth, low and slow, with a filter that opens and closes over 19 s.
-  const drone: OscillatorNode[] = []
-  const droneGain = ctx.createGain()
-  droneGain.gain.value = 0.028
-  const droneFilter = ctx.createBiquadFilter()
-  droneFilter.type = 'lowpass'
-  droneFilter.frequency.value = 640
-  const swell = ctx.createOscillator()
-  const swellGain = ctx.createGain()
-  swell.frequency.value = 0.052
-  swellGain.gain.value = 180
-  swell.connect(swellGain)
-  swellGain.connect(droneFilter.frequency)
-  swell.start()
-  drone.push(swell)
-  for (const freq of [146.83, 220.0, 293.66]) {
-    const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.value = freq
-    osc.detune.value = freq > 200 ? 3 : -3
-    osc.connect(droneFilter)
-    osc.start()
-    drone.push(osc)
+  const at = ctx.currentTime
+  const frames = Math.floor(ctx.sampleRate * seconds)
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  let brown = 0
+  for (let i = 0; i < frames; i += 1) {
+    const white = Math.random() * 2 - 1
+    brown = (brown + 0.02 * white) / 1.02
+    data[i] = (brown * 2.2 + white * 0.5) * (1 - i / frames) ** 1.6
   }
-  droneFilter.connect(droneGain)
-  droneGain.connect(master)
-  droneGain.connect(room)
-
-  const play = () => {
-    if (!air) return
-    const index = air.step % PHRASE.length
-    const [degree, wait] = PHRASE[index]
-    koto(air.ctx, YO[degree], air.ctx.currentTime + 0.02, 0.085, 1.5 + wait / 3, room)
-    air.step = index + 1
-    air.timer = window.setTimeout(play, wait * 1000)
-  }
-  const timer = window.setTimeout(play, 1200)
-
-  air = { ctx, master, drone, timer, step: 0 }
-  document.addEventListener('visibilitychange', onVisibility)
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  const band = ctx.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.setValueAtTime(900, at)
+  band.frequency.exponentialRampToValueAtTime(3400, at + seconds * 0.55)
+  band.frequency.exponentialRampToValueAtTime(1200, at + seconds)
+  band.Q.value = 0.8
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.075, at + seconds * 0.18)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
+  source.connect(band)
+  band.connect(gain)
+  gain.connect(ctx.destination)
+  source.start(at)
 }
 
-function onVisibility(): void {
-  if (!air) return
-  if (document.hidden) {
-    air.master.gain.setTargetAtTime(0.0001, air.ctx.currentTime, 0.4)
-    window.clearTimeout(air.timer)
-  } else {
-    air.master.gain.setTargetAtTime(0.5, air.ctx.currentTime, 1.2)
-    const resume = air
-    const [degree, wait] = PHRASE[resume.step % PHRASE.length]
-    air.timer = window.setTimeout(() => {
-      if (!air) return
-      koto(air.ctx, YO[degree], air.ctx.currentTime + 0.05, 0.085, 1.5 + wait / 3, air.master)
-    }, 1500)
-  }
-}
-
-export function stopSpringAir(): void {
-  if (!air) return
-  const run = air
-  air = null
-  window.clearTimeout(run.timer)
-  document.removeEventListener('visibilitychange', onVisibility)
-  const at = run.ctx.currentTime
-  try {
-    run.master.gain.cancelScheduledValues(at)
-    run.master.gain.setTargetAtTime(0.0001, at, 0.25)
-    for (const osc of run.drone) osc.stop(at + 1.6)
-  } catch {
-    // Already torn down by the browser.
-  }
-}
-
-/** Browsers keep audio asleep until a gesture, so wait for the first touch or
- *  key, then let the spring air in. Silent when sound is switched off. */
-export function armSpringAir(): void {
-  if (armed || typeof window === 'undefined') return
-  armed = true
+/** The crate landing: a soft low thump, no click, gone in a third of a second. */
+export function crateLand(): void {
   if (!senses.sound) return
-  const begin = () => {
-    window.removeEventListener('pointerdown', begin)
-    window.removeEventListener('keydown', begin)
-    window.setTimeout(() => {
-      if (senses.sound) startSpringAir()
-    }, 350)
-  }
-  window.addEventListener('pointerdown', begin, { once: true })
-  window.addEventListener('keydown', begin, { once: true })
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  const low = ctx.createBiquadFilter()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(96, at)
+  osc.frequency.exponentialRampToValueAtTime(44, at + 0.26)
+  low.type = 'lowpass'
+  low.frequency.value = 240
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.22, at + 0.012)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3)
+  osc.connect(low)
+  low.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.32)
 }
 
-/** Sound switched off mid-visit: the room goes quiet with it. */
-export function silenceSpringAir(): void {
-  if (!senses.sound) stopSpringAir()
-  else if (armed) startSpringAir()
+/** Two teeth letting go, 60 ms apart, then the metal stop. */
+export function zipClick(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const buffer = fabricNoise(ctx)
+  toothChatter(ctx, buffer, 1, 0.06)
+  window.setTimeout(() => toothChatter(ctx, buffer, 0.82, 0.075), 62)
+  window.setTimeout(() => toothChatter(ctx, buffer, 0.7, 0.05), 120)
+}
+
+/** The magnetic snap of a card meeting its slot: a dry click with a body under it. */
+export function magneticSnap(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  toothChatter(ctx, fabricNoise(ctx), 1.25, 0.05)
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(220, at)
+  osc.frequency.exponentialRampToValueAtTime(96, at + 0.1)
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.09, at + 0.006)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14)
+  osc.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.16)
+}
+
+/** The vault arriving: one low swell that feels like air moving, not a drum. */
+export function vaultThump(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  const low = ctx.createBiquadFilter()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(72, at)
+  osc.frequency.exponentialRampToValueAtTime(38, at + 0.55)
+  low.type = 'lowpass'
+  low.frequency.value = 180
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.16, at + 0.06)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.7)
+  osc.connect(low)
+  low.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.72)
+}
+
+/** A metal catch settling, higher and drier than the zip. */
+export function metalClack(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const buffer = fabricNoise(ctx)
+  toothChatter(ctx, buffer, 1.6, 0.05)
+  window.setTimeout(() => toothChatter(ctx, buffer, 1.15, 0.04), 44)
+}
+
+/** A crystal chime: six koto notes up the yo scale, wide and clean. */
+export function crystalChime(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  const room = ctx.createGain()
+  room.gain.value = 0.42
+  room.connect(ctx.destination)
+  const delay = ctx.createDelay(0.8)
+  delay.delayTime.value = 0.22
+  const tail = ctx.createGain()
+  tail.gain.value = 0.34
+  const tone = ctx.createBiquadFilter()
+  tone.type = 'lowpass'
+  tone.frequency.value = 4200
+  delay.connect(tone)
+  tone.connect(tail)
+  tail.connect(delay)
+  delay.connect(room)
+  room.connect(delay)
+  ;[0, 2, 3, 4, 5, 6].forEach((step, index) => {
+    koto(ctx, YO[step % YO.length] * 2, at + index * 0.075, 0.11, 1.1, room)
+  })
+}
+
+
+/* --- The opening film: one short cue per beat, nothing that loops --------- */
+
+/** Power reaching the LED panel: two dry relays, then a warm hum. */
+export function ledStartup(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  toothChatter(ctx, fabricNoise(ctx), 1.9, 0.035)
+  ;[0, 0.07].forEach((offset, index) => {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'square'
+    osc.frequency.setValueAtTime(index === 0 ? 1180 : 880, at + offset)
+    gain.gain.setValueAtTime(0.0001, at + offset)
+    gain.gain.exponentialRampToValueAtTime(0.045, at + offset + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + offset + 0.05)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(at + offset)
+    osc.stop(at + offset + 0.06)
+  })
+  const hum = ctx.createOscillator()
+  const humGain = ctx.createGain()
+  const low = ctx.createBiquadFilter()
+  hum.type = 'sine'
+  hum.frequency.value = 132
+  low.type = 'lowpass'
+  low.frequency.value = 420
+  humGain.gain.setValueAtTime(0.0001, at)
+  humGain.gain.exponentialRampToValueAtTime(0.03, at + 0.3)
+  humGain.gain.exponentialRampToValueAtTime(0.0001, at + 1.1)
+  hum.connect(low)
+  low.connect(humGain)
+  humGain.connect(ctx.destination)
+  hum.start(at)
+  hum.stop(at + 1.2)
+}
+
+/** A screenshot sliding in: paper, but a shorter breath than a flutter. */
+export function paperSlide(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const seconds = 0.34
+  const at = ctx.currentTime
+  const frames = Math.floor(ctx.sampleRate * seconds)
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  let brown = 0
+  for (let i = 0; i < frames; i += 1) {
+    const white = Math.random() * 2 - 1
+    brown = (brown + 0.04 * white) / 1.04
+    const swell = Math.sin((i / frames) * Math.PI) ** 0.8
+    data[i] = (brown * 1.8 + white * 0.32) * swell
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  const band = ctx.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.setValueAtTime(1500, at)
+  band.frequency.exponentialRampToValueAtTime(4200, at + seconds)
+  band.Q.value = 0.7
+  const gain = ctx.createGain()
+  gain.gain.value = 0.06
+  source.connect(band)
+  band.connect(gain)
+  gain.connect(ctx.destination)
+  source.start(at)
+}
+
+/** The scanning beam: a thin rising whistle with a dry tick under it. */
+export function scanBeam(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  const band = ctx.createBiquadFilter()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(760, at)
+  osc.frequency.exponentialRampToValueAtTime(2400, at + 0.42)
+  osc.frequency.exponentialRampToValueAtTime(1100, at + 0.66)
+  band.type = 'bandpass'
+  band.frequency.value = 1800
+  band.Q.value = 1.4
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.05, at + 0.08)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.7)
+  osc.connect(band)
+  band.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.72)
+}
+
+/** A card meeting the crate: a wooden tick, a soft body, nothing sharp. */
+export function cardLand(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  toothChatter(ctx, fabricNoise(ctx), 0.95, 0.055)
+  const osc = ctx.createOscillator()
+  const gain = ctx.createGain()
+  const low = ctx.createBiquadFilter()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(180, at)
+  osc.frequency.exponentialRampToValueAtTime(74, at + 0.18)
+  low.type = 'lowpass'
+  low.frequency.value = 320
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.13, at + 0.01)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22)
+  osc.connect(low)
+  low.connect(gain)
+  gain.connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.24)
+}
+
+/** Lids shutting: two metal catches and a body that settles. */
+export function mechanicalClose(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const buffer = fabricNoise(ctx)
+  toothChatter(ctx, buffer, 1.35, 0.05)
+  window.setTimeout(() => toothChatter(ctx, buffer, 0.8, 0.06), 58)
+  cardLand()
+}
+
+/** The golden sweep: air moving over the lid, no melody. */
+export function goldenSweep(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const seconds = 0.8
+  const at = ctx.currentTime
+  const frames = Math.floor(ctx.sampleRate * seconds)
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < frames; i += 1) {
+    const white = Math.random() * 2 - 1
+    const swell = Math.sin((i / frames) * Math.PI) ** 1.4
+    data[i] = white * swell * 0.5
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  const high = ctx.createBiquadFilter()
+  high.type = 'highpass'
+  high.frequency.setValueAtTime(2600, at)
+  high.frequency.exponentialRampToValueAtTime(7200, at + seconds)
+  const gain = ctx.createGain()
+  gain.gain.setValueAtTime(0.0001, at)
+  gain.gain.exponentialRampToValueAtTime(0.035, at + seconds * 0.5)
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
+  source.connect(high)
+  high.connect(gain)
+  gain.connect(ctx.destination)
+  source.start(at)
+}
+
+/** The mark arriving: one clean koto chord, left to ring, then nothing. */
+export function logoReveal(): void {
+  if (!senses.sound) return
+  const ctx = context()
+  if (!ctx) return
+  const at = ctx.currentTime
+  const room = ctx.createGain()
+  room.gain.value = 0.36
+  room.connect(ctx.destination)
+  const delay = ctx.createDelay(0.9)
+  delay.delayTime.value = 0.24
+  const tail = ctx.createGain()
+  tail.gain.value = 0.28
+  delay.connect(room)
+  room.connect(delay)
+  ;[0, 2, 4].forEach((step, index) => {
+    koto(ctx, YO[step] * 2, at + index * 0.02, 0.13, 1.6, room)
+  })
 }

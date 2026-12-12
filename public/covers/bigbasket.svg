@@ -38,12 +38,11 @@
     </g>
     <path d="M96 88h198a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10H96a10 10 0 0 1-10-10v-6a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
 
-    <!-- face on the basket front -->
-    <g fill="#1A1512">
-      <circle cx="176" cy="150" r="3.8"/>
-      <circle cx="204" cy="150" r="3.8"/>
+    <!-- basket weave band instead of a face -->
+    <path d="M140 148c30 6 66 5 96-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.26"/>
+    <g stroke="#1A1512" stroke-width="2.6" stroke-linecap="round" opacity="0.34">
+      <path d="M156 160h44M156 172h30"/>
     </g>
-    <path d="M178 162c5 5 14 5 19 0" fill="none" stroke="#1A1512" stroke-width="3.4" stroke-linecap="round"/>
 
     <!-- carrot poking over the edge -->
     <g transform="rotate(24 300 96)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round">

@@ -18,8 +18,8 @@ android {
     applicationId = "app.mlai.cardcrate"
     minSdk = 26
     targetSdk = 34
-    versionCode = 14
-    versionName = "1.3.10"
+    versionCode = 16
+    versionName = "1.3.12"
   }
 
   signingConfigs {

@@ -2,13 +2,13 @@ import type { CSSProperties } from 'react'
 import type { GiftCard } from '../types'
 import type { BrandFolder } from '../lib/folders'
 import type { Translate } from '../lib/i18n'
-import { PeekDoodle, peekPose } from './PeekDoodles'
+import { PeekDoodle } from './PeekDoodles'
 import { folderClock } from '../lib/folders'
 import { BAND_META, CATEGORY_LIT, folderCategory } from '../lib/categories'
 import { brandColor, daysUntil, money } from '../lib/cards'
 import { BrandLogo, isWordmark } from './BrandLogo'
 import { CardStock } from './CardStock'
-import { CardTile } from './CardTile'
+import { VoucherTicket } from './VoucherTicket'
 import { ArrowIcon } from './Icons'
 import { COVER_H, COVER_W, coverFor } from './VoucherCover'
 
@@ -130,14 +130,13 @@ export function BrandFolders({
                 card.status === 'active' && daysUntil(card.expiry) >= 0 && card.value > 0
               const useFirst = index === 0 && usable
               return (
-                <CardTile
+                <VoucherTicket
                   key={card.id}
                   card={card}
                   index={index}
                   copied={copiedId === card.id}
                   fresh={freshId === card.id}
                   useFirst={useFirst}
-                  ticket
                   onOpen={() => onCardOpen(card.id)}
                   onCopy={() => onCardCopy(card)}
                   onCopyPin={() => onCardCopyPin(card)}
@@ -216,9 +215,6 @@ export function BrandFolders({
                     className={`folder__mark${isWordmark(folder.brand) ? ' folder__mark--word' : ''}`}
                   >
                     <BrandLogo brand={folder.brand} size={34} />
-                  </span>
-                  <span className="folder__peek">
-                    <PeekDoodle pose={peekPose(folder.key)} />
                   </span>
                 </span>
                 <span className="folder__body">

@@ -89,6 +89,16 @@ export function CloseIcon({ size = 18, className }: IconProps) {
   )
 }
 
+export function DotsIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <circle cx="12" cy="5.5" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="18.5" r="1.35" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 export function PinIcon({ size = 16, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>
@@ -154,6 +164,14 @@ export function DownloadIcon({ size = 16, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>
       <path d="M12 3v11M7.5 10.5 12 15l4.5-4.5M4 19h16" />
+    </svg>
+  )
+}
+
+export function RefreshIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.6h-4.6" />
     </svg>
   )
 }

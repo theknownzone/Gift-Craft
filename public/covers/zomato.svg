@@ -22,16 +22,8 @@
       <path d="M140 92h118l10 120H130z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M132 84h134a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H132a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M152 130c30 6 66 5 96-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.25"/>
-      <!-- face -->
-      <g fill="#1A1512">
-        <circle cx="176" cy="164" r="4.2"/>
-        <circle cx="212" cy="164" r="4.2"/>
-      </g>
-      <path d="M180 182c9 9 20 9 28 0" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
-      <g fill="#FF7A59" opacity="0.55">
-        <ellipse cx="160" cy="180" rx="8" ry="5"/>
-        <ellipse cx="228" cy="180" rx="8" ry="5"/>
-      </g>
+      <!-- printed order line instead of a face: the bag is a bag -->
+      <path d="M158 158h76M158 172h52" stroke="#1A1512" stroke-width="3.4" stroke-linecap="round" opacity="0.3"/>
     </g>
 
     <!-- curling receipt rising from the bag edge -->

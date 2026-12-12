@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import type { GiftCard } from '../types'
-import { CATEGORY_LIT } from '../lib/categories'
 import { ITEM_TYPES } from '../types'
+import { CATEGORY_LIT } from '../lib/categories'
 import {
   brandColor,
   categoryColor,
@@ -13,31 +13,36 @@ import {
   urgencyOf,
 } from '../lib/cards'
 import { spendsOf } from '../lib/spend'
-import { maskedCode, redemptionLink } from '../lib/redeem'
+import { redemptionLink } from '../lib/redeem'
 import { parseAmount, shareText } from '../lib/money'
 import { fromPaise, limitDecimals } from '../lib/money'
 import type { Translate } from '../lib/i18n'
 import { templateFor } from '../lib/brandTemplates'
 import { useFocusTrap } from '../lib/useFocusTrap'
+import { paletteStyle } from '../lib/brandPalette'
 import { BrandLogo } from './BrandLogo'
 import { TearReveal } from './TearReveal'
+import { VoucherCover } from './VoucherCover'
 import {
   ArchiveIcon,
+  ArrowIcon,
   CheckIcon,
   CloseIcon,
   CopyIcon,
+  DotsIcon,
   EditIcon,
   GiftHeartIcon,
+  LockIcon,
   PinIcon,
   ShareIcon,
   TrashIcon,
 } from './Icons'
 
 /**
- * The card's own page: what is left and how much is gone, the code and PIN
- * behind the zipper, the redemption link when one is known, the spend log, every
- * detail, and the actions that change the card — claim, close, edit, archive,
- * delete, gift forward, extension request.
+ * The card's own page: one collectible ticket with the balance and the time
+ * left, the code and PIN in two matte panels behind the zipper, then exactly
+ * three things to do — open the merchant, mark it used, or look at the log.
+ * Edit, pin, archive and delete live in the three-dot menu.
  */
 export type DrawerProps = {
   card: GiftCard
@@ -57,8 +62,30 @@ export type DrawerProps = {
   t?: Translate
 }
 
+function shortDate(iso: string): string {
+  if (!iso) return 'no date'
+  const date = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return iso
+  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' }).toUpperCase()
+}
+
 export function CardDrawer(props: DrawerProps) {
-  const { card, onClose, onCopy, onCopyPin, onSpend, onUndoSpend, onMarkUsed, onCloseUnknown, onEdit, onArchive, onDelete, onGiveAway, onPin, t } = props
+  const {
+    card,
+    onClose,
+    onCopy,
+    onCopyPin,
+    onSpend,
+    onUndoSpend,
+    onMarkUsed,
+    onCloseUnknown,
+    onEdit,
+    onArchive,
+    onDelete,
+    onGiveAway,
+    onPin,
+    t,
+  } = props
   const panelRef = useRef<HTMLDivElement>(null)
   useFocusTrap(panelRef)
 
@@ -69,14 +96,13 @@ export function CardDrawer(props: DrawerProps) {
   const [recipient, setRecipient] = useState('')
   const [giving, setGiving] = useState(false)
   const [copiedMail, setCopiedMail] = useState(false)
-  async function copyField(field: 'code' | 'pin') {
-    try {
-      if (field === 'code') await onCopy(card)
-      else await onCopyPin?.(card)
-    } catch {
-      return
-    }
-  }
+  const [menu, setMenu] = useState(false)
+  const [flash, setFlash] = useState<'code' | 'pin' | null>(null)
+  const [confirmUsed, setConfirmUsed] = useState(false)
+  const [stamping, setStamping] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const flashTimer = useRef<number | null>(null)
+  const stampTimer = useRef<number | null>(null)
 
   const spends = useMemo(() => spendsOf(card), [card])
   const spentSoFar = spends.reduce((sum, entry) => sum + entry.amount, 0)
@@ -84,28 +110,79 @@ export function CardDrawer(props: DrawerProps) {
   const usedShare = shareText(Math.min(spentSoFar, card.originalValue), card.originalValue)
   const link = redemptionLink(card)
   const left = daysUntil(card.expiry)
-  const shortExpiry = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })
-    .format(new Date(`${card.expiry}T00:00:00`))
-    .toUpperCase()
+  const shortExpiry = shortDate(card.expiry)
   const urgency = urgencyOf(card)
   const meta = ITEM_TYPES[card.itemType ?? 'giftcard']
   const template = templateFor(card.brand)
   const isLapsed = card.status === 'active' && left < 0 && card.value > 0
+  const canMarkUsed = card.status === 'active' && card.value > 0
+
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    panel.scrollTop = 0
+    const frame = window.requestAnimationFrame(() => {
+      panel.scrollTop = 0
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [card.id])
 
   useEffect(() => {
     setAmount('')
     setNote('')
     setDate(isoToday())
     setError('')
+    setMenu(false)
+    setConfirmUsed(false)
+    setStamping(false)
   }, [card.id])
 
   useEffect(() => {
+    return () => {
+      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
+      if (stampTimer.current !== null) window.clearTimeout(stampTimer.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!menu) return
+    function onDoc(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenu(false)
+    }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [menu])
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Escape') return
+      if (menu) {
+        event.stopPropagation()
+        setMenu(false)
+        return
+      }
+      if (confirmUsed) {
+        event.stopPropagation()
+        setConfirmUsed(false)
+        return
+      }
+      onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [menu, confirmUsed, onClose])
+
+  async function copyField(field: 'code' | 'pin') {
+    try {
+      if (field === 'code') await onCopy(card)
+      else await onCopyPin?.(card)
+      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
+      setFlash(field)
+      flashTimer.current = window.setTimeout(() => setFlash(null), 1500)
+    } catch {
+      return
+    }
+  }
 
   function logSpend(event: FormEvent) {
     event.preventDefault()
@@ -146,133 +223,262 @@ Thank you,
     }
   }
 
+  function markUsed() {
+    setConfirmUsed(false)
+    setStamping(true)
+    stampTimer.current = window.setTimeout(() => onMarkUsed(card), 780)
+  }
+
+  const expiryLine = isLapsed
+    ? `Expired ${shortExpiry}`
+    : `Exp ${shortExpiry} · ${left === 0 ? 'today' : `${left}d left`}`
+
   return (
     <div className="drawer" role="dialog" aria-modal="true" aria-label={`${card.brand} details`} onMouseDown={onClose}>
       <div
-        className="drawer__panel"
+        className="drawer__panel vdet"
         data-cat={CATEGORY_LIT[card.category]}
         ref={panelRef}
         tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
+        style={
+          {
+            ...paletteStyle(card.brand),
+            '--tint': brandColor(card.brand),
+            '--tint-cat': categoryColor(card.category),
+          } as CSSProperties
+        }
       >
-        <div className="drawer__bar" aria-hidden="true" />
-
-        <header className={`drawer__head drawer__head--${urgency}`}>
-          <BrandLogo brand={card.brand} size={44} />
-          <div className="drawer__ident">
-            <p className="drawer__brand">{card.brand}</p>
-            <p className="drawer__meta">
-              {meta.label} · {card.category}
-            </p>
-          </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close details">
-            <CloseIcon size={20} />
-          </button>
-        </header>
-
-        <div
-          className="drawer__card"
-          style={{
-            background: `linear-gradient(135deg, ${brandColor(card.brand)}22, ${categoryColor(card.category)}14)`,
-          }}
-        >
-          <div className="drawer__balance">
-            <p className="drawer__balanceLabel">{meta.amountLabel} left</p>
-            <p className="drawer__balanceValue">
-              {money(card.value)}
-              {card.originalValue > card.value && (
-                <span className="drawer__balanceOf"> of {money(card.originalValue)}</span>
-              )}
-            </p>
-          </div>
-          <div className="drawer__deadline">
-            <span className={`drawer__deadline-left drawer__deadline-left--${urgency}`}>
-              {isLapsed ? 'Expired' : left === 0 ? 'Expires today' : `${left} ${left === 1 ? 'day' : 'days'} left`}
+        <div className="vdet__head" ref={menuRef}>
+          <div className="vdet__top">
+            <span className={`vdet__status vdet__status--${card.status === 'active' ? (isLapsed ? 'lapsed' : 'live') : card.status}`}>
+              {card.status === 'used' ? 'Used' : card.status === 'archived' ? 'Archived' : isLapsed ? 'Expired' : 'Ready'}
             </span>
-            <span className="drawer__deadline-exp">Exp {shortExpiry}</span>
+            <div className="vdet__tools">
+              <button
+                type="button"
+                className="vdet__tool"
+                aria-label={`More actions for ${card.brand}`}
+                aria-haspopup="menu"
+                aria-expanded={menu}
+                onClick={() => setMenu((open) => !open)}
+              >
+                <DotsIcon size={18} />
+              </button>
+              <button type="button" className="vdet__tool" onClick={onClose} aria-label="Close details">
+                <CloseIcon size={18} />
+              </button>
+            </div>
           </div>
-          <div className="drawer__progress">
-            <span style={{ width: `${usedPercent}%` }} />
-          </div>
-          <p className="drawer__progressText">
-            {usedShare} used · {money(spentSoFar)} spent
-            {isLapsed && <span className="drawer__lapsed"> · expired</span>}
-          </p>
+          {menu && (
+            <div className="vdet__menu" role="menu" aria-label={`Actions for ${card.brand}`}>
+              <button
+                type="button"
+                role="menuitem"
+                className="vdet__menuItem"
+                onClick={() => {
+                  setMenu(false)
+                  onEdit(card)
+                }}
+              >
+                <EditIcon size={15} /> Edit details
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="vdet__menuItem"
+                onClick={() => {
+                  setMenu(false)
+                  onPin(card)
+                }}
+              >
+                <PinIcon size={15} /> {card.pinned ? 'Unpin from top' : 'Pin to top'}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="vdet__menuItem"
+                onClick={() => {
+                  setMenu(false)
+                  onArchive(card)
+                }}
+              >
+                <ArchiveIcon size={15} /> {card.status === 'archived' ? 'Restore' : 'Archive'}
+              </button>
+              {canMarkUsed && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="vdet__menuItem"
+                  onClick={() => {
+                    setMenu(false)
+                    onCloseUnknown(card)
+                  }}
+                >
+                  <CheckIcon size={15} /> Close without spend
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="vdet__menuItem vdet__menuItem--danger"
+                onClick={() => {
+                  setMenu(false)
+                  onDelete(card)
+                }}
+              >
+                <TrashIcon size={15} /> Delete
+              </button>
+            </div>
+          )}
         </div>
 
-        <section className="drawer__section drawer__claim">
-          <div className="drawer__claimHead">
-            <h3 className="drawer__title">Redeem this voucher</h3>
-            <span className="drawer__claimBrand">
-              {card.brand} · exp {shortExpiry}
+        <div
+          className={`vdet__ticket vdet__ticket--${urgency}${stamping ? ' is-stamping' : ''}`}
+        >
+          <div className="vdet__cover">
+            <VoucherCover brand={card.brand} category={card.category} bare />
+          </div>
+
+          <div className="vdet__body">
+            <div className="vdet__idRow">
+              <span className="vdet__mark">
+                <BrandLogo brand={card.brand} size={28} />
+              </span>
+              <span className="vdet__idText">
+                <span className="vdet__brand">{card.brand}</span>
+                <span className="vdet__cat">
+                  {meta.label} · {card.category}
+                </span>
+              </span>
+            </div>
+
+            <div className="vdet__money">
+              <span className="vdet__label">{meta.amountLabel} left</span>
+              <span className="vdet__amount">
+                {money(card.value)}
+                {card.originalValue > card.value && <span className="vdet__of"> of {money(card.originalValue)}</span>}
+              </span>
+            </div>
+
+            <div className="vdet__metaRow">
+              <span className={`vdet__exp${isLapsed ? ' is-lapsed' : ''}`}>{expiryLine}</span>
+              <span className="vdet__usedShare">{usedShare} used</span>
+            </div>
+
+            <div
+              className="vdet__meter"
+              role="progressbar"
+              aria-label={`${usedShare} of this voucher used`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(usedPercent)}
+            >
+              <span className="vdet__meterFill" style={{ width: `${Math.max(2, usedPercent)}%` }} />
+            </div>
+          </div>
+
+          {stamping && (
+            <span className="vdet__stamp" aria-hidden="true">
+              USED
             </span>
-          </div>
+          )}
+        </div>
 
-          <div className="drawer__codeBlock">
-            <p className="eyebrow">Code</p>
-            <TearReveal
-              code={card.code}
-              pin={card.pin}
-              brand={card.brand}
-              t={t}
-              onCopy={() => void copyField('code')}
-              onCopyPin={onCopyPin ? () => void copyField('pin') : undefined}
-            />
-            <p className="drawer__masked">
-              <span className="drawer__maskedLabel">Closed shows</span> {maskedCode(card.code)}
-              {card.pin ? ' and a masked PIN' : ''}. Open the zipper to copy either one.
-            </p>
-          </div>
+        <section className="vdet__cred" aria-label="Voucher code and PIN">
+          <TearReveal
+            key={card.id}
+            code={card.code}
+            pin={card.pin}
+            brand={card.brand}
+            t={t}
+            onCopy={() => void copyField('code')}
+            onCopyPin={onCopyPin ? () => void copyField('pin') : undefined}
+            details={(hide) => (
+              <div className="cred">
+                <div className="cred__panel">
+                  <div className="cred__head">
+                    <span className="cred__label">Voucher code</span>
+                    <button
+                      type="button"
+                      className="cred__copy"
+                      onClick={() => void copyField('code')}
+                      aria-label={`Copy ${card.brand} voucher code`}
+                    >
+                      {flash === 'code' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                      {flash === 'code' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="cred__value">{groupCode(card.code)}</p>
+                </div>
 
+                {card.pin && (
+                  <div className="cred__panel cred__panel--pin">
+                    <div className="cred__head">
+                      <span className="cred__label">PIN</span>
+                      <button
+                        type="button"
+                        className="cred__copy"
+                        onClick={() => void copyField('pin')}
+                        aria-label={`Copy ${card.brand} PIN`}
+                      >
+                        {flash === 'pin' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                        {flash === 'pin' ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                    <p className="cred__value cred__value--pin">{card.pin}</p>
+                  </div>
+                )}
+
+                <div className="cred__foot">
+                  <button type="button" className="cred__hide" onClick={hide}>
+                    <LockIcon size={14} /> Hide
+                  </button>
+                </div>
+              </div>
+            )}
+          />
+        </section>
+
+        <div className="vdet__actions">
           {link ? (
-            <>
-              <a
-                className="btn btn--primary btn--block"
-                href={link.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <ShareIcon size={16} /> Open redemption link
-              </a>
-              <p className="drawer__domain">
-                Opens <strong>{link.host}</strong> in your browser. Paste the code there, then come back here.
-              </p>
-            </>
+            <a
+              className="vdet__primary"
+              href={link.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              onClick={(event) => event.stopPropagation()}
+            >
+              Open {card.brand} website <ArrowIcon size={15} />
+            </a>
           ) : (
-            <p className="drawer__hint">
-              No saved link for {card.brand}. Copy the code into the brand's app or website — that is the only
-              place a code can be redeemed.
+            <p className="vdet__linkless">
+              No saved site for {card.brand}. Reveal the code and paste it where you redeem.
             </p>
           )}
-
-          <p className="drawer__hint drawer__hint--quiet">
-            Card Crate only updates your own wallet. It cannot see what the merchant does with a code or a link.
-          </p>
-
-          <div className="drawer__actions">
-            <button type="button" className="btn btn--primary" onClick={() => onMarkUsed(card)}>
-              <CheckIcon size={16} /> Mark as used
+          {canMarkUsed && (
+            <button type="button" className="vdet__usedBtn" onClick={() => setConfirmUsed(true)}>
+              Mark as used
             </button>
-            {card.status === 'active' && card.value > 0 && (
-              <button type="button" className="btn" onClick={() => onCloseUnknown(card)}>
-                Close without recording spend
+          )}
+        </div>
+
+        {confirmUsed && (
+          <div className="vdet__confirm" role="alertdialog" aria-label="Mark this voucher used?">
+            <p className="vdet__confirmText">
+              Mark it used? The balance goes to ₹0 and the voucher stays in your history — you can undo it from the
+              toast.
+            </p>
+            <div className="vdet__confirmRow">
+              <button type="button" className="btn btn--primary" onClick={markUsed}>
+                <CheckIcon size={15} /> Yes, mark used
               </button>
-            )}
-            <button type="button" className="btn" onClick={() => onEdit(card)}>
-              <EditIcon size={16} /> Edit
-            </button>
-            <button type="button" className="btn" onClick={() => onArchive(card)}>
-              <ArchiveIcon size={16} /> {card.status === 'archived' ? 'Restore' : 'Archive'}
-            </button>
-            <button type="button" className="btn" onClick={() => onPin(card)} aria-pressed={Boolean(card.pinned)}>
-              <PinIcon size={16} /> {card.pinned ? 'Unpin' : 'Pin to top'}
-            </button>
-            <button type="button" className="btn btn--danger" onClick={() => onDelete(card)}>
-              <TrashIcon size={16} /> Delete
-            </button>
+              <button type="button" className="btn" onClick={() => setConfirmUsed(false)}>
+                Keep it
+              </button>
+            </div>
           </div>
-        </section>
+        )}
 
         {isLapsed && (
           <section className="drawer__section drawer__section--warn">
@@ -296,12 +502,13 @@ Thank you,
           </section>
         )}
 
-        <section className="drawer__section">
-          <div className="panel__head">
-            <h3 className="drawer__title">Spend log</h3>
+        <details className="drawer__section vfold">
+          <summary className="vfold__head">
+            <span className="drawer__title">Spend log</span>
             <span className="panel__hint">{spends.length === 1 ? '1 entry' : `${spends.length} entries`}</span>
-          </div>
-
+            <span className="vfold__chev" aria-hidden="true" />
+          </summary>
+          <div className="vfold__body">
           {card.status === 'active' && card.value > 0 && (
             <form className="spend-form" onSubmit={logSpend}>
               <div className="spend-form__row">
@@ -331,7 +538,7 @@ Thank you,
                 <input
                   className="field"
                   value={note}
-                  placeholder="Lunch at the counter"
+                  placeholder="Online checkout, first of two orders"
                   maxLength={80}
                   onChange={(event) => setNote(event.target.value)}
                 />
@@ -375,10 +582,15 @@ Thank you,
           ) : (
             <p className="drawer__hint">No spends logged yet. Each one drops the balance and keeps the receipt.</p>
           )}
-        </section>
+          </div>
+        </details>
 
-        <section className="drawer__section">
-          <h3 className="drawer__title">Details</h3>
+        <details className="drawer__section vfold">
+          <summary className="vfold__head">
+            <span className="drawer__title">Details</span>
+            <span className="vfold__chev" aria-hidden="true" />
+          </summary>
+          <div className="vfold__body">
           <dl className="facts">
             <div>
               <dt>Received from</dt>
@@ -391,10 +603,6 @@ Thank you,
             <div>
               <dt>Added</dt>
               <dd>{card.addedAt || '—'}</dd>
-            </div>
-            <div>
-              <dt>Expires</dt>
-              <dd>{card.expiry || 'no date'}</dd>
             </div>
           </dl>
           {card.tags && card.tags.length > 0 && (
@@ -441,7 +649,8 @@ Thank you,
               {card.givenTo && <p className="drawer__hint">Given to {card.givenTo}.</p>}
             </div>
           )}
-        </section>
+          </div>
+        </details>
       </div>
     </div>
   )

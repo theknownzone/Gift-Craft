@@ -4,6 +4,7 @@ import type { Translate } from '../lib/i18n'
 import { LANGUAGES } from '../lib/i18n'
 import { readHistory } from '../lib/importHistory'
 import { PouchScene, ZipPullDoodle } from './Doodles'
+import { AppUpdates } from './AppUpdates'
 import { TearReveal } from './TearReveal'
 import {
   ArrowIcon,
@@ -13,6 +14,7 @@ import {
   LockIcon,
   MoonIcon,
   PasteIcon,
+  RefreshIcon,
   SparkIcon,
   SunIcon,
   UploadIcon,
@@ -44,6 +46,7 @@ type Props = {
   onLoadDemo: () => void
   onClearData: () => void
   onReplayOnboarding: () => void
+  onReplayIntro: () => void
 }
 
 const REMINDER_CHOICES = [30, 14, 7, 3, 1, 0]
@@ -177,6 +180,7 @@ export function SettingsPage({
   onLoadDemo,
   onClearData,
   onReplayOnboarding,
+  onReplayIntro,
 }: Props) {
   const reminders = settings.reminderDays
   const lastImport = readHistory()[0]
@@ -650,11 +654,19 @@ export function SettingsPage({
               </span>
               <ArrowIcon size={16} />
             </button>
-            <button type="button" className="data-row" onClick={onReplayOnboarding}>
+            <button type="button" className="data-row" onClick={onReplayIntro}>
               <SparkIcon size={18} />
               <span className="data-row__text">
                 <span className="data-row__label">{t('data.replay')}</span>
                 <span className="data-row__hint">{t('data.replayHint')}</span>
+              </span>
+              <ArrowIcon size={16} />
+            </button>
+            <button type="button" className="data-row" onClick={onReplayOnboarding}>
+              <SparkIcon size={18} />
+              <span className="data-row__text">
+                <span className="data-row__label">{t('data.tour')}</span>
+                <span className="data-row__hint">{t('data.tourHint')}</span>
               </span>
               <ArrowIcon size={16} />
             </button>
@@ -664,6 +676,15 @@ export function SettingsPage({
             {cardCount}{' '}
             {cardCount === 1 ? t('settings.storedOne') : t('settings.storedMany')}
           </p>
+        </Group>
+
+        <Group
+          id="set-updates"
+          icon={<RefreshIcon size={22} />}
+          title={t('settings.updates')}
+          blurb={t('settings.updatesBlurb')}
+        >
+          <AppUpdates t={t} />
         </Group>
 
         <section className="settings-danger" aria-labelledby="set-danger-title">

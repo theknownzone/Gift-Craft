@@ -234,3 +234,16 @@ Expiry: 30/06/2028`)
   const kinds = rows.filter((row) => row.status === 'duplicate').map((row) => row.dupKind).sort()
   assert.deepEqual(kinds, ['batch', 'wallet'])
 })
+
+test('an empty label never swallows the labelled line below it', () => {
+  const batch = parseVoucherText(`Brand: Myntra
+Voucher code: MYN-BLANK-01
+PIN: 0102
+Amount:
+Valid till: 31 Dec 2027`)
+  const [row] = batch.rows
+  assert.equal(row.value, 0)
+  assert.notEqual(row.status, 'ready')
+  assert.ok(row.problems.some((problem) => problem.includes('amount')))
+  assert.equal(row.expiry, '2027-12-31')
+})

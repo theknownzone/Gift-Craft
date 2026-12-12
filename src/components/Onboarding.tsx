@@ -30,7 +30,7 @@ const SLIDES = [
     art: 'Food' as Category,
     tone: 'yellow' as const,
     eyebrow: 'Never lose one',
-    title: 'Sorted by what dies first',
+    title: 'Never miss an expiry',
     body: 'The soonest deadline is always on top with its days-left number huge on the card, and you get a nudge at 7, 3 and 1 days.',
   },
 ]
