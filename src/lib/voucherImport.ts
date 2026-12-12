@@ -568,8 +568,11 @@ function rowFromBlock(block: { line: number; text: string }[], entryNo: number, 
       const label = fields.pendingLabel ?? ''
       fields.pending = undefined
       fields.pendingLabel = undefined
-      applyLabel(fields, label, withoutNumber)
-      continue
+      if (!lineIsLabelled(withoutNumber)) {
+        applyLabel(fields, label, withoutNumber)
+        continue
+      }
+      // An empty label owns nothing; this line is a field in its own right.
     }
     if (!parseLineInto(fields, withoutNumber)) harvest(fields, withoutNumber)
   }
