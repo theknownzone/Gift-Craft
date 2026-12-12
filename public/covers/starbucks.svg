@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A close-cropped coffee cup with a textured sleeve and a small steam doodle">
+  <defs>
+    <linearGradient id="sb-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#6FD3A6"/>
+      <stop offset="1" stop-color="#2F7D5B"/>
+    </linearGradient>
+    <pattern id="sb-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.12"/>
+    </pattern>
+    <clipPath id="sb-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#sb-frame)">
+    <rect width="390" height="220" fill="url(#sb-bg)"/>
+    <rect width="390" height="220" fill="url(#sb-dots)"/>
+    <circle cx="318" cy="38" r="50" fill="#B9F0D6" opacity="0.3"/>
+    <ellipse cx="196" cy="214" rx="102" ry="11" fill="#1A1512" opacity="0.22"/>
+
+    <!-- steam doodle -->
+    <g fill="none" stroke="#FFF6E6" stroke-width="5" stroke-linecap="round" opacity="0.85">
+      <path d="M172 54c-8-10 8-14 0-24"/>
+      <path d="M200 46c-8-10 8-14 0-24"/>
+      <path d="M228 56c-8-10 8-14 0-24"/>
+    </g>
+
+    <!-- cup, cropped at the base -->
+    <path d="M132 92h128l-20 118H152z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+
+    <!-- lid -->
+    <path d="M124 78h144a8 8 0 0 1 8 8v6a8 8 0 0 1-8 8H124a8 8 0 0 1-8-8v-6a8 8 0 0 1 8-8z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M154 92h84" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- textured paper sleeve -->
+    <path d="M140 124h112l-8 46H148z" fill="#E9C79C" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <g stroke="#1A1512" stroke-width="2.6" opacity="0.5">
+      <path d="M156 128l-4 38M176 128l-3 38M196 128l0 38M216 128l3 38M236 128l4 38"/>
+    </g>
+    <path d="M140 124h112" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+
+    <!-- small leaf mark on the cup -->
+    <path d="M188 190c0-8 8-12 14-12 0 8-6 12-14 12z" fill="#2F7D5B" stroke="#1A1512" stroke-width="3"/>
+  </g>
+</svg>

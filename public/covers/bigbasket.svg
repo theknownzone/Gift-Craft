@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A wire basket holding leafy greens and a milk bottle that peek over the rim">
+  <defs>
+    <linearGradient id="bb-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#C9F2CF"/>
+      <stop offset="1" stop-color="#6FCB8C"/>
+    </linearGradient>
+    <pattern id="bb-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="bb-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#bb-frame)">
+    <rect width="390" height="220" fill="url(#bb-bg)"/>
+    <rect width="390" height="220" fill="url(#bb-dots)"/>
+    <circle cx="66" cy="40" r="50" fill="#E6FBEA" opacity="0.6"/>
+    <ellipse cx="200" cy="212" rx="112" ry="11" fill="#1A1512" opacity="0.18"/>
+
+    <!-- milk bottle peeking over the rim -->
+    <g transform="rotate(-8 244 78)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round">
+      <path d="M226 76V58c0-6 4-10 10-10h16c6 0 10 4 10 10v18" fill="#FFFDF7"/>
+      <rect x="226" y="76" width="36" height="66" rx="8" fill="#FFFDF7"/>
+      <path d="M226 100h36" stroke="#5B8DEF" stroke-width="10"/>
+      <path d="M220 66h48" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- leafy greens -->
+    <g stroke="#1A1512" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M148 92c-14-18-2-40 18-38 16 2 20 22 12 38" fill="#7FE3B2"/>
+      <path d="M178 94c-2-24 12-36 26-30 12 6 12 22 4 32" fill="#B7F5C8"/>
+      <path d="M130 96c-10-10-10-22-2-28" fill="none" stroke-width="3.5"/>
+    </g>
+
+    <!-- wire basket: rim, then tapering body -->
+    <path d="M104 96h182l-18 108H122z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <g stroke="#1A1512" stroke-width="3" opacity="0.45">
+      <path d="M138 100l-8 100M174 100l-4 104M212 100l4 104M250 100l8 100"/>
+      <path d="M112 130h166M118 160h152M122 190h144"/>
+    </g>
+    <path d="M96 88h198a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10H96a10 10 0 0 1-10-10v-6a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+
+    <!-- face on the basket front -->
+    <g fill="#1A1512">
+      <circle cx="176" cy="150" r="3.8"/>
+      <circle cx="204" cy="150" r="3.8"/>
+    </g>
+    <path d="M178 162c5 5 14 5 19 0" fill="none" stroke="#1A1512" stroke-width="3.4" stroke-linecap="round"/>
+
+    <!-- carrot poking over the edge -->
+    <g transform="rotate(24 300 96)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round">
+      <path d="M292 60c10-4 18 4 14 14l-8 22-16-6z" fill="#FF9F5A"/>
+      <path d="M292 56c0-8 6-12 12-12M298 54c6-6 14-6 18 0" fill="none" stroke="#5FBF7E" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A red takeaway bag leaning forward with a curling receipt held at its edge">
+  <defs>
+    <linearGradient id="zm-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FF8172"/>
+      <stop offset="1" stop-color="#D93A46"/>
+    </linearGradient>
+    <pattern id="zm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="zm-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#zm-frame)">
+    <rect width="390" height="220" fill="url(#zm-bg)"/>
+    <rect width="390" height="220" fill="url(#zm-dots)"/>
+    <circle cx="64" cy="40" r="56" fill="#FFD8CE" opacity="0.35"/>
+    <ellipse cx="196" cy="214" rx="112" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <g transform="rotate(-9 196 150)">
+      <!-- handles -->
+      <path d="M162 92c0-34 74-34 74 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+      <!-- body -->
+      <path d="M140 92h118l10 120H130z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M132 84h134a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H132a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M152 130c30 6 66 5 96-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.25"/>
+      <!-- face -->
+      <g fill="#1A1512">
+        <circle cx="176" cy="164" r="4.2"/>
+        <circle cx="212" cy="164" r="4.2"/>
+      </g>
+      <path d="M180 182c9 9 20 9 28 0" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#FF7A59" opacity="0.55">
+        <ellipse cx="160" cy="180" rx="8" ry="5"/>
+        <ellipse cx="228" cy="180" rx="8" ry="5"/>
+      </g>
+    </g>
+
+    <!-- curling receipt rising from the bag edge -->
+    <g>
+      <path d="M306 178V84c0-16 10-26 22-28 12 2 20 12 20 26v14c0 10 6 16 14 14" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+      <path d="M304 168l-10 24 12-4 6 10 6-30z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+      <g stroke="#1A1512" stroke-width="2.6" stroke-linecap="round" opacity="0.55">
+        <path d="M310 96h16M310 108h11M310 120h16"/>
+      </g>
+    </g>
+
+    <!-- small hand gripping the receipt -->
+    <g transform="rotate(-10 316 146)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M298 132h34a12 12 0 0 1 0 24h-34a12 12 0 0 1 0-24z" fill="#FFF6E6"/>
+      <path d="M304 138v12M314 136v16M324 138v12" fill="none" stroke-width="3"/>
+      <path d="M298 144h-12" fill="none" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

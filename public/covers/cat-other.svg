@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="An envelope with a voucher peeking out">
+  <defs>
+    <linearGradient id="co-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#F6EAD2"/><stop offset="1" stop-color="#DEC6A0"/></linearGradient>
+    <pattern id="co-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#co-bg)"/>
+  <rect width="390" height="220" fill="url(#co-dots)"/>
+  <ellipse cx="196" cy="208" rx="104" ry="10" fill="#1A1512" opacity="0.18"/>
+  <rect x="152" y="62" width="120" height="76" rx="8" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5"/>
+  <path d="M162 74h60M162 88h40" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  <path d="M98 118h196v76H98z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M98 118l98 56 98-56" fill="#F2E3CE" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="196" cy="166" r="12" fill="#FF7A59" stroke="#1A1512" stroke-width="3.5"/>
+</svg>

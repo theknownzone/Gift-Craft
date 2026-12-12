@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A dress on a wooden hanger with a swinging price tag">
+  <defs>
+    <linearGradient id="my-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFC2D6"/>
+      <stop offset="1" stop-color="#F2638F"/>
+    </linearGradient>
+    <pattern id="my-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="my-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#my-frame)">
+    <rect width="390" height="220" fill="url(#my-bg)"/>
+    <rect width="390" height="220" fill="url(#my-dots)"/>
+    <circle cx="72" cy="38" r="52" fill="#FFE3EC" opacity="0.6"/>
+
+    <!-- hanger hook and bar -->
+    <g stroke="#1A1512" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M196 34c0-8-6-12-12-10s-6 12 0 14" fill="none"/>
+      <path d="M196 38l-62 30h124z" fill="#E9C79C"/>
+    </g>
+
+    <!-- dress -->
+    <path d="M170 66h52l10 34 30 96H130l30-96z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M170 66c6 12 14 18 26 18s20-6 26-18" fill="#FFF3B0" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+    <g stroke="#1A1512" stroke-width="3" opacity="0.4">
+      <path d="M162 140l-14 52M228 140l14 52"/>
+    </g>
+
+    <!-- swinging price tag at the shoulder -->
+    <g transform="rotate(16 268 92)">
+      <path d="M252 62h34l14 26-26 18-24-16z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M258 74h22M260 84h14" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="262" cy="66" r="3.6" fill="#1A1512"/>
+    </g>
+  </g>
+</svg>

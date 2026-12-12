@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="Two overlapping cinema tickets with perforations, a torn stub and a small projector beam">
+  <defs>
+    <linearGradient id="bm-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FF8C7E"/>
+      <stop offset="1" stop-color="#D93B45"/>
+    </linearGradient>
+    <pattern id="bm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="bm-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#bm-frame)">
+    <rect width="390" height="220" fill="url(#bm-bg)"/>
+    <rect width="390" height="220" fill="url(#bm-dots)"/>
+
+    <!-- projector beam -->
+    <g opacity="0.42">
+      <path d="M24 6l104 30v34L24 44z" fill="#FFF6E6"/>
+      <path d="M24 60l104 30v34L24 98z" fill="#FFF6E6" opacity="0.55"/>
+    </g>
+    <circle cx="20" cy="30" r="14" fill="#1A1512"/>
+
+    <ellipse cx="214" cy="212" rx="124" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <!-- back ticket -->
+    <g transform="rotate(7 232 138)">
+      <path d="M120 104h220a10 10 0 0 1 10 10v54a10 10 0 0 1-10 10H120a10 10 0 0 1-10-10v-54a10 10 0 0 1 10-10z" fill="#FFF3E4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M292 104v74" stroke="#1A1512" stroke-width="3" stroke-dasharray="7 7"/>
+      <path d="M124 128h140M124 146h96" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+      <g stroke="#1A1512" stroke-width="3">
+        <rect x="310" y="126" width="26" height="30" rx="3" fill="#BFE8FF"/>
+        <path d="M316 134h14M316 142h10"/>
+      </g>
+    </g>
+
+    <!-- front ticket with a torn corner -->
+    <g transform="rotate(-8 196 120)">
+      <path d="M96 60h212a10 10 0 0 1 10 10v62a10 10 0 0 1-10 10H96a10 10 0 0 1-10-10V70a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M256 60v82" stroke="#1A1512" stroke-width="3" stroke-dasharray="7 8"/>
+      <path d="M272 74h30" stroke="#1A1512" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+      <path d="M274 96h26M274 110h18" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.4"/>
+      <path d="M112 84h108M112 102h72" stroke="#1A1512" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+      <path d="M112 122h54" stroke="#D93B45" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="284" cy="122" r="8" fill="#FFE24B" stroke="#1A1512" stroke-width="3.5"/>
+    </g>
+
+    <!-- torn stub resting in front -->
+    <g transform="rotate(14 108 176)">
+      <path d="M52 160h56l6 8-6 6 6 6-6 6 6 6-6 6H52z" fill="#FFF3E4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M62 172h30M62 184h22" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+    </g>
+  </g>
+</svg>

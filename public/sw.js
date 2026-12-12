@@ -1,0 +1,128 @@
+/* Card Crate service worker: offline shell, install prompts, reminder taps. */
+const CACHE = 'card-crate-v2'
+const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest']
+// The OCR engine is ~11 MB of wasm and model files; a phone on a slow link
+// re-downloading them at every launch sits minutes on "Starting the reader".
+// They only change when the vendored tesseract version changes: bump
+// ENGINE_CACHE together with public/tesseract and public/tessdata.
+const ENGINE_CACHE = 'card-crate-engine-v3'
+const ENGINE_PATHS = ['/tesseract/', '/tessdata/']
+
+/** A core file shipped gzipped beside its raw copy (see scripts/vendor-ocr.mjs). */
+const isWasmCore = (pathname) =>
+  pathname.startsWith('/tesseract/') && (pathname.endsWith('.wasm') || pathname.endsWith('.wasm.js'))
+
+/**
+ * Answer an engine file from its .gz twin (wasm cores) or raw copy, reading the
+ * bytes into memory first: answering a large response while the cache also
+ * consumes it fails the page's fetch. The browser cannot ask for
+ * Content-Encoding on a worker's own fetch, so this is what keeps the first
+ * engine start at ~2.5 MB instead of ~6.8 MB on a slow phone link.
+ */
+async function cacheEngineFile(request, url) {
+  const type = url.pathname.endsWith('.wasm.js')
+    ? 'text/javascript'
+    : url.pathname.endsWith('.wasm')
+      ? 'application/wasm'
+      : url.pathname.endsWith('.traineddata.gz')
+        ? 'application/gzip'
+        : 'application/octet-stream'
+  const key = new Request(new URL(url.pathname, url.origin))
+  let bytes = null
+  if (isWasmCore(url.pathname) && typeof DecompressionStream !== 'undefined') {
+    try {
+      const packed = await fetch(`${url.origin}${url.pathname}.gz`)
+      if (packed.ok && packed.body) {
+        bytes = await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      }
+    } catch {
+      bytes = null
+    }
+  }
+  if (!bytes) {
+    const plain = await fetch(request)
+    if (!plain.ok) return plain
+    bytes = await plain.arrayBuffer()
+    const rawType = plain.headers.get('Content-Type')
+    const response = new Response(bytes, { headers: rawType ? { 'Content-Type': rawType } : undefined })
+    const cache = await caches.open(ENGINE_CACHE)
+    await cache.put(key, response.clone()).catch(() => undefined)
+    return response
+  }
+  const response = new Response(bytes, { headers: { 'Content-Type': type } })
+  const cache = await caches.open(ENGINE_CACHE)
+  await cache.put(key, response.clone()).catch(() => undefined)
+  return response
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(SHELL))
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
+  )
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key !== CACHE && key !== ENGINE_CACHE)
+          .map((key) => caches.delete(key)),
+      ))
+      .then(() => self.clients.claim()),
+  )
+})
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request
+  if (request.method !== 'GET') return
+  const url = new URL(request.url)
+  if (url.origin !== self.location.origin) return
+
+  // Pages: always try the network so a new build shows up, fall back offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone()
+          caches.open(CACHE).then((cache) => cache.put('/index.html', copy)).catch(() => undefined)
+          return response
+        })
+        .catch(() => caches.match('/index.html').then((hit) => hit ?? Response.error())),
+    )
+    return
+  }
+
+  // Fonts, icons and hashed bundles rarely change: cache first, then network.
+  event.respondWith(
+    caches.match(request).then((hit) => {
+      if (hit) return hit
+      if (ENGINE_PATHS.some((prefix) => url.pathname.startsWith(prefix))) {
+        return cacheEngineFile(request, url)
+      }
+      return fetch(request).then((response) => {
+        if (response.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/'))) {
+          const copy = response.clone()
+          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined)
+        }
+        return response
+      })
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const existing = windows.find((client) => 'focus' in client)
+      if (existing) return existing.focus()
+      return self.clients.openWindow('/#/home')
+    }),
+  )
+})

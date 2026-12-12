@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Card Crate">
+  <defs>
+    <radialGradient id="darkBloom" cx="0.22" cy="0.14" r="0.95">
+      <stop offset="0" stop-color="#2A2340"/>
+      <stop offset="0.6" stop-color="#171A28"/>
+      <stop offset="1" stop-color="#101320"/>
+    </radialGradient>
+    <linearGradient id="darkBody" x1="0.16" y1="0" x2="0.74" y2="1">
+      <stop offset="0" stop-color="#FFD976"/>
+      <stop offset="0.52" stop-color="#F6A633"/>
+      <stop offset="1" stop-color="#D9761B"/>
+    </linearGradient>
+    <linearGradient id="darkRim" x1="0.1" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FFEDB8"/>
+      <stop offset="1" stop-color="#F5A840"/>
+    </linearGradient>
+    <linearGradient id="darkSide" x1="0" y1="0" x2="1" y2="0.7">
+      <stop offset="0" stop-color="#D97C24"/>
+      <stop offset="1" stop-color="#9E5216"/>
+    </linearGradient>
+    <linearGradient id="darkCardA" x1="0.05" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFA57F"/>
+      <stop offset="1" stop-color="#E4552F"/>
+    </linearGradient>
+    <linearGradient id="darkCardB" x1="0.05" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#9CEBF4"/>
+      <stop offset="1" stop-color="#37A6B8"/>
+    </linearGradient>
+    <linearGradient id="darkGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#darkBloom)"/>
+
+  <g transform="translate(24 44) scale(2.11)" stroke="#F6EBDC" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="114" cy="181" rx="80" ry="9" fill="#000" fill-opacity="0.35" stroke="none"/>
+
+    <g transform="rotate(-7 110 74)">
+      <rect x="34" y="52" width="154" height="26" rx="9" fill="url(#darkRim)" stroke-width="2.6"/>
+      <path d="M66 57v16M154 57v16" stroke-width="2" opacity="0.35"/>
+    </g>
+
+    <g transform="rotate(8 146 58)">
+      <path d="M132 24h30v62l-6-5-6 5-6-5-6 5-6-5z" fill="#FFF6E2" stroke="#1C1610" stroke-width="2.2"/>
+      <path d="M138 37h18M138 45h18M138 53h12" stroke="#1C1610" stroke-width="2.2" opacity="0.45"/>
+    </g>
+
+    <g transform="rotate(-14 82 62)">
+      <rect x="48" y="28" width="56" height="72" rx="8" fill="url(#darkCardA)" stroke-width="2.6"/>
+      <path d="M56 47h38M56 56h28" stroke="#1C1610" stroke-width="2.2" opacity="0.5"/>
+      <circle cx="62" cy="72" r="4" fill="none" stroke="#1C1610" stroke-width="2.2"/>
+      <rect x="52" y="32" width="48" height="26" rx="6" fill="url(#darkGloss)" stroke="none"/>
+    </g>
+    <g transform="rotate(12 122 66)">
+      <rect x="104" y="34" width="52" height="68" rx="8" fill="url(#darkCardB)" stroke-width="2.6"/>
+      <path d="M112 53h34M112 62h22" stroke="#1C1610" stroke-width="2.2" opacity="0.5"/>
+      <rect x="108" y="38" width="44" height="24" rx="6" fill="url(#darkGloss)" stroke="none"/>
+    </g>
+
+    <path d="M30 84h170l-6 18H36z" fill="#A9551F" stroke="#1C1610" stroke-width="2"/>
+    <path d="M196 84l16 8-8 64a11 11 0 0 1-8 7z" fill="url(#darkSide)" stroke-width="2.4"/>
+    <path d="M28 84h168l-7 62a12 12 0 0 1-12 11H47a12 12 0 0 1-12-11z" fill="url(#darkBody)" stroke-width="2.8"/>
+    <path d="M24 78h176a6 6 0 0 1 0 12H24a6 6 0 0 1 0-12z" fill="url(#darkRim)" stroke-width="2.8"/>
+    <path d="M42 143h136" stroke-width="2.2" opacity="0.3"/>
+
+    <ellipse cx="84" cy="111" rx="12.4" ry="13.4" fill="#FFF6E2" stroke="#1C1610" stroke-width="2.4"/>
+    <ellipse cx="136" cy="111" rx="12.4" ry="13.4" fill="#FFF6E2" stroke="#1C1610" stroke-width="2.4"/>
+    <circle cx="87" cy="113.5" r="6" fill="#1C1610" stroke="none"/>
+    <circle cx="139" cy="113.5" r="6" fill="#1C1610" stroke="none"/>
+    <circle cx="84.6" cy="110.4" r="2.2" fill="#FFF6E2" stroke="none"/>
+    <circle cx="136.6" cy="110.4" r="2.2" fill="#FFF6E2" stroke="none"/>
+    <path d="M96 127c5.4 7 22.6 7 28 0" stroke="#1C1610" stroke-width="3"/>
+    <ellipse cx="61" cy="125" rx="9.4" ry="5.6" fill="#FF7B57" fill-opacity="0.42" stroke="none"/>
+    <ellipse cx="159" cy="125" rx="9.4" ry="5.6" fill="#FF7B57" fill-opacity="0.42" stroke="none"/>
+
+    <path d="M192 24l4.6 12.8 12.8 4.6-12.8 4.6-4.6 12.8-4.6-12.8-12.8-4.6 12.8-4.6z" fill="#FFC93C" stroke-width="2.2"/>
+    <path d="M24 40l2.6 7.2 7.2 2.6-7.2 2.6-2.6 7.2-2.6-7.2-7.2-2.6 7.2-2.6z" fill="#7ED9C4" stroke-width="2"/>
+  </g>
+</svg>

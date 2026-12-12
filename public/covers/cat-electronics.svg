@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="An open laptop with its charger cable coiled beside it">
+  <defs>
+    <linearGradient id="cel-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#D6DEFF"/><stop offset="1" stop-color="#A9B8F2"/></linearGradient>
+    <pattern id="cel-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cel-bg)"/>
+  <rect width="390" height="220" fill="url(#cel-dots)"/>
+  <ellipse cx="188" cy="208" rx="112" ry="10" fill="#1A1512" opacity="0.18"/>
+  <path d="M96 58h184v96H96z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M112 74h152v64H112z" fill="#4FE3FF" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#1A1512"><circle cx="164" cy="98" r="4.5"/><circle cx="212" cy="98" r="4.5"/></g>
+  <path d="M168 114c8 7 32 7 40 0" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+  <path d="M68 154h240l-14 30H82z" fill="#FFE3C4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M170 168h36" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+  <path d="M308 132c22 0 30 16 18 28s-36 4-30-12" fill="none" stroke="#1A1512" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M312 116h22v18h-22z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M318 116v-10M328 116v-10" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+</svg>

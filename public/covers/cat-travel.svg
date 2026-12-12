@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A folded paper plane banking through a bright sky, its wings catching light and casting a soft shadow below">
+  <defs>
+    <linearGradient id="ct-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#CFEAFF"/><stop offset="1" stop-color="#78BAF0"/></linearGradient>
+    <radialGradient id="ct-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFDF4" stop-opacity="0.9"/><stop offset="1" stop-color="#FFFDF4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ct-wing" x1="0" y1="1" x2="0.3" y2="0"><stop offset="0" stop-color="#EBD7B6"/><stop offset="0.5" stop-color="#FFF6E6"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
+    <linearGradient id="ct-wing2" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FFE95E"/><stop offset="0.6" stop-color="#FBD236"/><stop offset="1" stop-color="#E9B315"/></linearGradient>
+    <linearGradient id="ct-gloss" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ct-shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0F3A5C" stop-opacity="0.38"/><stop offset="1" stop-color="#0F3A5C" stop-opacity="0"/></radialGradient>
+    <pattern id="ct-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+    <clipPath id="ct-frame"><rect width="390" height="220"/></clipPath>
+    <clipPath id="ct-wingclip"><path d="M150 104l152-42-70 92z"/></clipPath>
+  </defs>
+  <g clip-path="url(#ct-frame)">
+    <rect width="390" height="220" fill="url(#ct-bg)"/>
+    <rect width="390" height="220" fill="url(#ct-dots)"/>
+    <circle cx="312" cy="46" r="86" fill="url(#ct-sun)"/>
+    <!-- light raking across the sky at the plane's angle -->
+    <g stroke="#FFFFFF" stroke-linecap="round" opacity="0.32">
+      <path d="M22 74l108-30" stroke-width="4"/>
+      <path d="M14 106l84-24" stroke-width="3"/>
+      <path d="M286 176l92-26" stroke-width="3"/>
+    </g>
+
+    <path d="M60 180c50 30 120 10 160-40" fill="none" stroke="#1A1512" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round" opacity="0.5"/>
+    <circle cx="58" cy="178" r="7" fill="#FF7A59" stroke="#1A1512" stroke-width="3.5"/>
+    <path d="M64 174l-4-8" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- the plane's shadow: a tight core and a wide pool, offset from the light -->
+    <ellipse cx="232" cy="176" rx="74" ry="13" fill="url(#ct-shadow)"/>
+    <ellipse cx="226" cy="173" rx="34" ry="5" fill="#0F3A5C" opacity="0.22"/>
+
+    <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
+      <path d="M150 104l152-42-70 92z" fill="url(#ct-wing)"/>
+      <path d="M232 154l70-92-118 52z" fill="url(#ct-wing2)"/>
+      <path d="M184 110l48 44" fill="none" stroke-width="3.5" opacity="0.5"/>
+    </g>
+    <!-- paper sheen along the lit wing and a rim of light on the leading edge -->
+    <g clip-path="url(#ct-wingclip)">
+      <ellipse cx="206" cy="106" rx="20" ry="46" fill="url(#ct-gloss)" opacity="0.45" transform="rotate(-16 206 106)"/>
+    </g>
+    <path d="M153 102l146-39" stroke="#FFFFFF" stroke-width="2.2" opacity="0.75" stroke-linecap="round"/>
+    <path d="M302 63l-64 86" stroke="#FFF3C4" stroke-width="1.8" opacity="0.45" stroke-linecap="round"/>
+    <!-- the fold catches the light too -->
+    <path d="M186 113l44 39" stroke="#FFFFFF" stroke-width="1.6" opacity="0.35" stroke-linecap="round"/>
+  </g>
+</svg>

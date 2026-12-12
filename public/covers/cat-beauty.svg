@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A dropper bottle with a leaf">
+  <defs>
+    <linearGradient id="cb-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFDCD6"/><stop offset="1" stop-color="#F79C93"/></linearGradient>
+    <pattern id="cb-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cb-bg)"/>
+  <rect width="390" height="220" fill="url(#cb-dots)"/>
+  <ellipse cx="196" cy="208" rx="88" ry="10" fill="#1A1512" opacity="0.18"/>
+  <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
+    <rect x="160" y="80" width="70" height="112" rx="16" fill="#FFF6E6"/>
+    <path d="M176 80V60h38v20" fill="#FFE24B"/>
+    <path d="M170 60h50" stroke-width="4" stroke-linecap="round"/>
+    <path d="M160 120h70" stroke-width="3" opacity="0.4"/>
+    <circle cx="182" cy="146" r="4" fill="#1A1512" stroke="none"/>
+    <circle cx="208" cy="146" r="4" fill="#1A1512" stroke="none"/>
+    <path d="M184 160c6 6 16 6 22 0" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+  <path d="M250 118c22-6 38 6 40 26-22 4-38-8-40-26z" fill="#7EE0B8" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M252 144c10-6 22-10 36-12" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.5"/>
+</svg>

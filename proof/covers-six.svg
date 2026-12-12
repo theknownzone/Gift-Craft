@@ -1,0 +1,474 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="858" height="1012" viewBox="0 0 858 1012" preserveAspectRatio="xMinYMin meet">
+  <defs>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".3" />
+      <stop offset=".46" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="1" stop-color="#141110" stop-opacity=".26" />
+    </linearGradient>
+  </defs>
+  <rect width="858" height="1012" fill="#faf6f0" />
+  <text x="26" y="44" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512" letter-spacing="-.6">Six counter covers</text>
+  <text x="26" y="64" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="1.6" fill="#6a5544">CARD CRATE · EACH COVER AT ITS REAL 390PX PHONE WIDTH · ONE INK LINE, ONE GROUND SHADOW</text>
+  
+  <g transform="translate(26 88)">
+    <clipPath id="clip-covers-six.svg-zomato"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-zomato)">
+      <rect width="390" height="220" fill="#d93a46" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-zomato" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="zm-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FF8172"/>
+      <stop offset="1" stop-color="#D93A46"/>
+    </linearGradient>
+    <pattern id="zm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="zm-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#zm-frame)">
+    <rect width="390" height="220" fill="url(#zm-bg)"/>
+    <rect width="390" height="220" fill="url(#zm-dots)"/>
+    <circle cx="64" cy="40" r="56" fill="#FFD8CE" opacity="0.35"/>
+    <ellipse cx="196" cy="214" rx="112" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <g transform="rotate(-9 196 150)">
+      <!-- handles -->
+      <path d="M162 92c0-34 74-34 74 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+      <!-- body -->
+      <path d="M140 92h118l10 120H130z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M132 84h134a10 10 0 0 1 10 10v8a10 10 0 0 1-10 10H132a10 10 0 0 1-10-10v-8a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M152 130c30 6 66 5 96-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.25"/>
+      <!-- face -->
+      <g fill="#1A1512">
+        <circle cx="176" cy="164" r="4.2"/>
+        <circle cx="212" cy="164" r="4.2"/>
+      </g>
+      <path d="M180 182c9 9 20 9 28 0" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#FF7A59" opacity="0.55">
+        <ellipse cx="160" cy="180" rx="8" ry="5"/>
+        <ellipse cx="228" cy="180" rx="8" ry="5"/>
+      </g>
+    </g>
+
+    <!-- curling receipt rising from the bag edge -->
+    <g>
+      <path d="M306 178V84c0-16 10-26 22-28 12 2 20 12 20 26v14c0 10 6 16 14 14" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+      <path d="M304 168l-10 24 12-4 6 10 6-30z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+      <g stroke="#1A1512" stroke-width="2.6" stroke-linecap="round" opacity="0.55">
+        <path d="M310 96h16M310 108h11M310 120h16"/>
+      </g>
+    </g>
+
+    <!-- small hand gripping the receipt -->
+    <g transform="rotate(-10 316 146)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M298 132h34a12 12 0 0 1 0 24h-34a12 12 0 0 1 0-24z" fill="#FFF6E6"/>
+      <path d="M304 138v12M314 136v16M324 138v12" fill="none" stroke-width="3"/>
+      <path d="M298 144h-12" fill="none" stroke-width="4"/>
+    </g>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-zomato)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="120.60000000000001" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-zomato"><rect x="1" y="-33" width="118.60000000000001" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-zomato)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">Zomato</text>
+        <text x="75.4" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••5RX9</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹500</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">3 days left</text>
+    </g>
+  </g>
+  <g transform="translate(442 88)">
+    <clipPath id="clip-covers-six.svg-swiggy"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-swiggy)">
+      <rect width="390" height="220" fill="#f97316" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-swiggy" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="sw-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFB27A"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <pattern id="sw-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="sw-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#sw-frame)">
+    <rect width="390" height="220" fill="url(#sw-bg)"/>
+    <rect width="390" height="220" fill="url(#sw-dots)"/>
+    <circle cx="330" cy="40" r="54" fill="#FFE2C8" opacity="0.45"/>
+
+    <!-- speed lines -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.5">
+      <path d="M22 132h40"/>
+      <path d="M10 150h52"/>
+      <path d="M26 168h34"/>
+    </g>
+
+    <!-- fluttering order slip behind the bag -->
+    <g stroke="#1A1512" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M58 84c-14 4-22 14-26 26 12-2 20 2 26 12 2-14 10-24 22-30-10-2-18-4-22-8z" fill="#FFFCF2" opacity="0.55"/>
+      <path d="M70 78c-10 6-16 16-18 26 10-2 18 0 24 8 4-12 12-20 22-24-10-4-22-6-28-10z" fill="#FFFCF2"/>
+    </g>
+
+    <ellipse cx="212" cy="212" rx="140" ry="11" fill="#1A1512" opacity="0.2"/>
+
+    <!-- wheels -->
+    <g stroke="#1A1512" stroke-width="4.5">
+      <circle cx="104" cy="182" r="26" fill="#2B2320"/>
+      <circle cx="104" cy="182" r="9" fill="#FFF6E6"/>
+      <circle cx="292" cy="182" r="26" fill="#2B2320"/>
+      <circle cx="292" cy="182" r="9" fill="#FFF6E6"/>
+      <path d="M104 156v52M78 182h52M292 156v52M266 182h52" stroke-width="3" opacity="0.45"/>
+    </g>
+
+    <!-- rear body and seat -->
+    <path d="M72 168v-32c0-12 8-20 20-20h52c12 0 20 8 20 20v32z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M80 140h76" stroke="#1A1512" stroke-width="3" opacity="0.3"/>
+
+    <!-- floorboard -->
+    <path d="M124 168h140v14H124z" fill="#E8DCCB" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- leg shield and front column -->
+    <path d="M258 170l-4-62c0-10 6-18 16-22l24-8 8 18-22 10c-4 4-6 10-6 18l2 46z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M286 78l4-14 26 8-4 14z" fill="#FFE24B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M306 74l14 4" stroke="#1A1512" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="278" cy="126" r="9" fill="#FFF3B0" stroke="#1A1512" stroke-width="4"/>
+
+    <!-- rear rack strut -->
+    <path d="M80 116l-8-10h30" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- food bag on the rear rack -->
+    <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
+      <path d="M76 112V68a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v44z" fill="#FFF6E6"/>
+      <path d="M76 88h76" stroke-width="3.5"/>
+      <path d="M96 58V48a16 16 0 0 1 32 0v10" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <path d="M100 104l14-10M114 104l14-10" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g fill="#1A1512">
+      <circle cx="100" cy="76" r="3.4"/>
+      <circle cx="122" cy="76" r="3.4"/>
+    </g>
+    <path d="M102 84c5 4 12 4 17 0" fill="none" stroke="#1A1512" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-swiggy)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="120.60000000000001" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-swiggy"><rect x="1" y="-33" width="118.60000000000001" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-swiggy)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">Swiggy</text>
+        <text x="75.4" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••5678</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹750</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">21 days left</text>
+    </g>
+  </g>
+  <g transform="translate(26 396)">
+    <clipPath id="clip-covers-six.svg-amazon"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-amazon)">
+      <rect width="390" height="220" fill="#d9a268" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-amazon" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="az-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#F0CFA6"/>
+      <stop offset="1" stop-color="#D9A268"/>
+    </linearGradient>
+    <pattern id="az-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="az-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#az-frame)">
+    <rect width="390" height="220" fill="url(#az-bg)"/>
+    <rect width="390" height="220" fill="url(#az-dots)"/>
+    <circle cx="318" cy="44" r="56" fill="#FFF1DC" opacity="0.5"/>
+    <ellipse cx="204" cy="212" rx="116" ry="12" fill="#1A1512" opacity="0.18"/>
+
+    <!-- parcel: top face -->
+    <path d="M112 92l52-32h124l-44 32z" fill="#B98955" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- parcel: front -->
+    <path d="M112 92h124v94H112z" fill="#E4C39B" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- parcel: right side -->
+    <path d="M236 92h52v62l-52 32z" fill="#C79A69" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- open flap standing up at the back, creased along its fold -->
+    <path d="M126 92l6-46h84l-8 46z" fill="#F5E0C4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M132 46h84" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+    <path d="M170 48v42" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+    <!-- packing tape -->
+    <path d="M164 60v126" stroke="#FFF6E6" stroke-width="14"/>
+    <path d="M164 60v126" stroke="#1A1512" stroke-width="2.5" stroke-dasharray="5 6" opacity="0.45"/>
+    <path d="M112 92h124" stroke="#1A1512" stroke-width="3" opacity="0.3"/>
+
+    <!-- string and gift tag dangling from the flap -->
+    <path d="M256 66c22 6 26 24 20 40" fill="none" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round"/>
+    <g transform="rotate(12 282 128)">
+      <path d="M264 108h38l8 44-30 18-16-18z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <circle cx="283" cy="118" r="5" fill="#FFF6E6" stroke="#1A1512" stroke-width="3.5"/>
+      <path d="M272 136h22M272 146h14" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    </g>
+
+    <!-- small break in the seam on the front -->
+    <path d="M196 132h34" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    <path d="M124 160c26 4 52 3 74-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.22"/>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-amazon)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="120.60000000000001" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-amazon"><rect x="1" y="-33" width="118.60000000000001" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-amazon)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">Amazon</text>
+        <text x="75.4" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••71LP</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹2,500</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">6 days left</text>
+    </g>
+  </g>
+  <g transform="translate(442 396)">
+    <clipPath id="clip-covers-six.svg-flipkart"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-flipkart)">
+      <rect width="390" height="220" fill="#3d8be0" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-flipkart" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="fk-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#8EC6FF"/>
+      <stop offset="1" stop-color="#3D8BE0"/>
+    </linearGradient>
+    <pattern id="fk-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="fk-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#fk-frame)">
+    <rect width="390" height="220" fill="url(#fk-bg)"/>
+    <rect width="390" height="220" fill="url(#fk-dots)"/>
+    <circle cx="72" cy="36" r="52" fill="#D8ECFF" opacity="0.5"/>
+    <ellipse cx="196" cy="212" rx="122" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <!-- back bag, paler and further left -->
+    <g transform="rotate(-6 130 128)">
+      <path d="M106 76c0-24 56-24 56 0" fill="none" stroke="#1A1512" stroke-width="5" stroke-linecap="round"/>
+      <path d="M84 74h100l-10 118H94z" fill="#DCEBFF" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <g stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.45">
+        <path d="M100 106h68M100 118h44"/>
+      </g>
+    </g>
+
+    <!-- tissue paper spilling over the front bag's rim -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M196 76c-18-20-6-40 12-32 14 6 12 24 2 32" fill="#FFF6E6"/>
+      <path d="M226 74c-4-26 12-42 26-30 10 9 2 24-8 30" fill="#FFE24B"/>
+      <path d="M252 76c10-16 26-14 28 0" fill="#9ED0FF"/>
+    </g>
+
+    <!-- front bag: yellow body, blue side panel -->
+    <g transform="rotate(4 236 146)">
+      <path d="M204 84c0-30 66-30 66 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+      <path d="M188 82h104l-12 116H198z" fill="#FFD633" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M188 82h30l-10 116H198z" fill="#2F6FE0" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M188 82h104" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+    </g>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-flipkart)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="138.4" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-flipkart"><rect x="1" y="-33" width="136.4" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-flipkart)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">Flipkart</text>
+        <text x="93.2" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••1122</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹0</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">lapsed</text>
+    </g>
+  </g>
+  <g transform="translate(26 704)">
+    <clipPath id="clip-covers-six.svg-bookmyshow"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-bookmyshow)">
+      <rect width="390" height="220" fill="#d93b45" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-bookmyshow" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="bm-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FF8C7E"/>
+      <stop offset="1" stop-color="#D93B45"/>
+    </linearGradient>
+    <pattern id="bm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="bm-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#bm-frame)">
+    <rect width="390" height="220" fill="url(#bm-bg)"/>
+    <rect width="390" height="220" fill="url(#bm-dots)"/>
+
+    <!-- projector beam -->
+    <g opacity="0.42">
+      <path d="M24 6l104 30v34L24 44z" fill="#FFF6E6"/>
+      <path d="M24 60l104 30v34L24 98z" fill="#FFF6E6" opacity="0.55"/>
+    </g>
+    <circle cx="20" cy="30" r="14" fill="#1A1512"/>
+
+    <ellipse cx="214" cy="212" rx="124" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <!-- back ticket -->
+    <g transform="rotate(7 232 138)">
+      <path d="M120 104h220a10 10 0 0 1 10 10v54a10 10 0 0 1-10 10H120a10 10 0 0 1-10-10v-54a10 10 0 0 1 10-10z" fill="#FFF3E4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M292 104v74" stroke="#1A1512" stroke-width="3" stroke-dasharray="7 7"/>
+      <path d="M124 128h140M124 146h96" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+      <g stroke="#1A1512" stroke-width="3">
+        <rect x="310" y="126" width="26" height="30" rx="3" fill="#BFE8FF"/>
+        <path d="M316 134h14M316 142h10"/>
+      </g>
+    </g>
+
+    <!-- front ticket with a torn corner -->
+    <g transform="rotate(-8 196 120)">
+      <path d="M96 60h212a10 10 0 0 1 10 10v62a10 10 0 0 1-10 10H96a10 10 0 0 1-10-10V70a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M256 60v82" stroke="#1A1512" stroke-width="3" stroke-dasharray="7 8"/>
+      <path d="M272 74h30" stroke="#1A1512" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+      <path d="M274 96h26M274 110h18" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.4"/>
+      <path d="M112 84h108M112 102h72" stroke="#1A1512" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+      <path d="M112 122h54" stroke="#D93B45" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="284" cy="122" r="8" fill="#FFE24B" stroke="#1A1512" stroke-width="3.5"/>
+    </g>
+
+    <!-- torn stub resting in front -->
+    <g transform="rotate(14 108 176)">
+      <path d="M52 160h56l6 8-6 6 6 6-6 6 6 6-6 6H52z" fill="#FFF3E4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M62 172h30M62 184h22" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+    </g>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-bookmyshow)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="156.2" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-bookmyshow"><rect x="1" y="-33" width="154.2" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-bookmyshow)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">BookMyShow</text>
+        <text x="111" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••9900</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹1,000</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">12 days left</text>
+    </g>
+  </g>
+  <g transform="translate(442 704)">
+    <clipPath id="clip-covers-six.svg-starbucks"><rect width="390" height="220" rx="18" /></clipPath>
+    <g clip-path="url(#clip-covers-six.svg-starbucks)">
+      <rect width="390" height="220" fill="#2f7d5b" />
+      <rect width="390" height="220" fill="url(#gloss)" />
+      <pattern id="dots-covers-six.svg-starbucks" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx=".7" cy=".7" r=".7" fill="#141110" opacity=".3" />
+      </pattern>
+      <g transform="scale(1)">
+  <defs>
+    <linearGradient id="sb-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#6FD3A6"/>
+      <stop offset="1" stop-color="#2F7D5B"/>
+    </linearGradient>
+    <pattern id="sb-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.12"/>
+    </pattern>
+    <clipPath id="sb-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#sb-frame)">
+    <rect width="390" height="220" fill="url(#sb-bg)"/>
+    <rect width="390" height="220" fill="url(#sb-dots)"/>
+    <circle cx="318" cy="38" r="50" fill="#B9F0D6" opacity="0.3"/>
+    <ellipse cx="196" cy="214" rx="102" ry="11" fill="#1A1512" opacity="0.22"/>
+
+    <!-- steam doodle -->
+    <g fill="none" stroke="#FFF6E6" stroke-width="5" stroke-linecap="round" opacity="0.85">
+      <path d="M172 54c-8-10 8-14 0-24"/>
+      <path d="M200 46c-8-10 8-14 0-24"/>
+      <path d="M228 56c-8-10 8-14 0-24"/>
+    </g>
+
+    <!-- cup, cropped at the base -->
+    <path d="M132 92h128l-20 118H152z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+
+    <!-- lid -->
+    <path d="M124 78h144a8 8 0 0 1 8 8v6a8 8 0 0 1-8 8H124a8 8 0 0 1-8-8v-6a8 8 0 0 1 8-8z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M154 92h84" stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- textured paper sleeve -->
+    <path d="M140 124h112l-8 46H148z" fill="#E9C79C" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <g stroke="#1A1512" stroke-width="2.6" opacity="0.5">
+      <path d="M156 128l-4 38M176 128l-3 38M196 128l0 38M216 128l3 38M236 128l4 38"/>
+    </g>
+    <path d="M140 124h112" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+
+    <!-- small leaf mark on the cup -->
+    <path d="M188 190c0-8 8-12 14-12 0 8-6 12-14 12z" fill="#2F7D5B" stroke="#1A1512" stroke-width="3"/>
+  </g>
+</g>
+      <rect width="390" height="220" fill="url(#dots-covers-six.svg-starbucks)" />
+    </g>
+    <rect x=".75" y=".75" width="388.5" height="218.5" rx="17.5" fill="none" stroke="#1a1512" stroke-width="1.5" />
+    <g transform="translate(12 208)">
+      <rect x="0" y="-34" width="147.3" height="34" rx="17" fill="#fffaf2" stroke="#1a1512" stroke-width="1.5" />
+      <clipPath id="plate-covers-six.svg-starbucks"><rect x="1" y="-33" width="145.3" height="32" rx="16" /></clipPath>
+      <g clip-path="url(#plate-covers-six.svg-starbucks)">
+        <text x="12" y="-12" font-family="Gabarito, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1a1512">Starbucks</text>
+        <text x="102.10000000000001" y="-12" font-family="ui-monospace, monospace" font-size="10" font-weight="600" fill="#6a5544">••2003</text>
+      </g>
+    </g>
+    <g transform="translate(0 234)">
+      <text x="0" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">BALANCE</text>
+      <text x="0" y="32" font-family="Gabarito, system-ui, sans-serif" font-size="24" font-weight="800" fill="#1a1512">₹0</text>
+      <text x="226.2" y="10" font-family="ui-monospace, monospace" font-size="9.5" letter-spacing="1.2" font-weight="600" fill="#6a5544">EXPIRY</text>
+      <text x="226.2" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#1a1512">used</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A paper shopping bag with a price tag">
+  <defs>
+    <linearGradient id="cs-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#E7E1F8"/><stop offset="1" stop-color="#C3B4EE"/></linearGradient>
+    <pattern id="cs-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cs-bg)"/>
+  <rect width="390" height="220" fill="url(#cs-dots)"/>
+  <ellipse cx="196" cy="212" rx="104" ry="11" fill="#1A1512" opacity="0.18"/>
+  <path d="M166 88c0-28 60-28 60 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+  <path d="M136 86h120l-14 122H150z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M136 86h30l-10 122h-6z" fill="#FFD633" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <g transform="rotate(12 268 132)"><path d="M252 104h34l12 26-24 18-22-18z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/><path d="M258 118h20M260 128h12" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="262" cy="108" r="3.4" fill="#1A1512"/></g>
+</svg>

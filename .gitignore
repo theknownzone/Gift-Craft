@@ -1,0 +1,19 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+*.log
+
+# OCR engine, copied out of node_modules by scripts/vendor-ocr.mjs
+public/tesseract
+public/tessdata
+
+# Built APKs are published artefacts, not source: they are hundreds of MB.
+public/download
+
+# Scratch benches and one-off repro scripts.
+tmp-check
+
+# Stray traineddata copy at the repo root (the app ships public/tessdata).
+/eng.traineddata

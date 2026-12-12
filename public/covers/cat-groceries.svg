@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A woven grocery basket holding leafy greens and a milk bottle">
+  <defs>
+    <linearGradient id="cgr-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#DDF0C4"/><stop offset="1" stop-color="#A8D98C"/></linearGradient>
+    <pattern id="cgr-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cgr-bg)"/>
+  <rect width="390" height="220" fill="url(#cgr-dots)"/>
+  <ellipse cx="196" cy="208" rx="112" ry="10" fill="#1A1512" opacity="0.18"/>
+  <path d="M136 108c-8-26 8-44 30-44s34 18 26 44" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M124 92c-14-16-4-34 12-32s16 20 6 32" fill="#B7E39B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M246 96V66a12 12 0 0 1 24 0v30" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M246 84h24" stroke="#1A1512" stroke-width="3" opacity="0.4"/>
+  <path d="M112 104h172l-20 82H132z" fill="#FFE3C4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M126 128h144M134 152h128M142 176h112M146 106l6 78M186 104l2 82M226 104l-2 82M262 106l-6 78" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  <g fill="#1A1512"><circle cx="180" cy="134" r="4"/><circle cx="212" cy="134" r="4"/></g>
+  <path d="M184 146c7 5 17 5 24 0" fill="none" stroke="#1A1512" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

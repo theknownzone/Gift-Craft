@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A game controller with two round buttons">
+  <defs>
+    <linearGradient id="cg-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#C8F2DE"/><stop offset="1" stop-color="#6FD3AC"/></linearGradient>
+    <pattern id="cg-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cg-bg)"/>
+  <rect width="390" height="220" fill="url(#cg-dots)"/>
+  <ellipse cx="196" cy="204" rx="106" ry="10" fill="#1A1512" opacity="0.18"/>
+  <path d="M112 116c-22 6-34 30-28 52 6 20 28 22 44 10l18-16h100l18 16c16 12 38 10 44-10 6-22-6-46-28-52-20-6-46-4-64-4s-44-2-64 4z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <g stroke="#1A1512" stroke-width="5" stroke-linecap="round">
+    <path d="M136 140v24M124 152h24"/>
+  </g>
+  <g stroke="#1A1512" stroke-width="3.5">
+    <circle cx="248" cy="140" r="9" fill="#FF7A59"/>
+    <circle cx="272" cy="154" r="9" fill="#FFE24B"/>
+    <circle cx="248" cy="168" r="9" fill="#8BC7FF"/>
+    <circle cx="224" cy="154" r="9" fill="#C9A6F5"/>
+  </g>
+</svg>

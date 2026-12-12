@@ -1,0 +1,36 @@
+{
+  "name": "Card Crate — gift cards, sorted",
+  "short_name": "Card Crate",
+  "description": "Every gift card, coupon and voucher in one crate: balance, expiry, code and PIN, kept on this device.",
+  "start_url": "/#/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3E4",
+  "theme_color": "#FBF3E4",
+  "categories": ["finance", "productivity", "shopping"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan a card",
+      "short_name": "Scan",
+      "url": "/#/shelf?scan=1",
+      "description": "Read a screenshot into the crate"
+    },
+    {
+      "name": "Add by hand",
+      "short_name": "Add",
+      "url": "/#/shelf?add=1",
+      "description": "Type a code in"
+    },
+    {
+      "name": "Expiring soon",
+      "short_name": "Expiring",
+      "url": "/#/shelf?view=soon",
+      "description": "Cards that lapse in the next week"
+    }
+  ]
+}

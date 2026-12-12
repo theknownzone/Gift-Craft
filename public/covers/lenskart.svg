@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A pair of round spectacles with a cleaning cloth tucked through one arm">
+  <defs>
+    <linearGradient id="lk-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#BFE4FF"/>
+      <stop offset="1" stop-color="#5FA8E8"/>
+    </linearGradient>
+    <pattern id="lk-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="lk-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#lk-frame)">
+    <rect width="390" height="220" fill="url(#lk-bg)"/>
+    <rect width="390" height="220" fill="url(#lk-dots)"/>
+    <circle cx="320" cy="40" r="54" fill="#E4F3FF" opacity="0.6"/>
+    <ellipse cx="196" cy="206" rx="108" ry="10" fill="#1A1512" opacity="0.18"/>
+
+    <!-- arms going back -->
+    <g stroke="#1A1512" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M104 128L52 96"/>
+      <path d="M286 128l52-32"/>
+    </g>
+
+    <!-- lenses -->
+    <g stroke="#1A1512" stroke-width="5">
+      <circle cx="146" cy="140" r="54" fill="#FFF6E6"/>
+      <circle cx="244" cy="140" r="54" fill="#FFF6E6"/>
+      <path d="M200 140h-8" stroke-width="5"/>
+      <path d="M118 116c8-10 20-14 30-12" fill="none" stroke="#FFFCF2" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+      <path d="M216 116c8-10 20-14 30-12" fill="none" stroke="#FFFCF2" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+    </g>
+
+    <!-- eyes looking up -->
+    <g fill="#1A1512">
+      <circle cx="146" cy="136" r="7"/>
+      <circle cx="244" cy="136" r="7"/>
+    </g>
+    <g fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round">
+      <path d="M130 158c10 10 22 10 32 0"/>
+      <path d="M228 158c10 10 22 10 32 0"/>
+    </g>
+
+    <!-- cleaning cloth tucked through the right arm -->
+    <path d="M300 118c14 18 6 40-10 44-14 4-20-10-12-20 8-8 18-4 22 4" fill="#FFE24B" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  </g>
+</svg>

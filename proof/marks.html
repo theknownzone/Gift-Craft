@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Card Crate merchant marks</title>
+    <style>
+      body { margin: 0; background: var(--paper, #fff7f2); }
+      .marks-sheet { max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; }
+      .marks-sheet__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 20px; }
+      .marks-sheet__head h1 { margin: 0; font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; }
+      .marks-sheet__head p { margin: 0; flex: 1 1 320px; font-size: 13px; color: var(--ink-soft); }
+      .marks-sheet__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+      .marks-sheet__cell { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 1.5px solid rgba(23,17,15,.14); border-radius: 12px; background: var(--card, #fffdfb); }
+      .marks-sheet__name { font-family: var(--sans); font-size: 12px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+      .marks-sheet__src { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-ghost); }
+      .marks-sheet__src.is-hand-mark { color: #b45309; }
+      .marks-sheet__src.is-name-badge { color: #9f1239; }
+      :root[data-theme='dark'] .marks-sheet__cell { background: #251d18; border-color: rgba(255,240,226,.16); }
+      :root[data-theme='dark'] .marks-sheet__name { color: #fff6ec; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React from 'react'
+      import { createRoot } from 'react-dom/client'
+      import '/src/styles.css'
+      import { BRANDS, hasMark } from '/src/lib/brands.ts'
+      import { BrandLogo } from '/src/components/BrandLogo.tsx'
+
+      const HAND = new Set(['Amazon', 'Flipkart', 'Myntra', 'Nykaa', 'Croma', 'MakeMyTrip'])
+      const rows = BRANDS.map((b) => ({
+        name: b.name,
+        source: hasMark(b.name) ? 'official mark' : HAND.has(b.name) ? 'hand mark' : 'name badge',
+      }))
+      const official = rows.filter((r) => r.source === 'official mark').length
+      const hand = rows.filter((r) => r.source === 'hand mark').length
+      const badge = rows.length - official - hand
+
+      function App() {
+        const [theme, setTheme] = React.useState('light')
+        React.useEffect(() => {
+          document.documentElement.dataset.theme = theme
+        }, [theme])
+        return React.createElement(
+          'main',
+          { className: 'marks-sheet' },
+          React.createElement(
+            'header',
+            { className: 'marks-sheet__head' },
+            React.createElement('h1', null, 'Merchant marks as shipped'),
+            React.createElement(
+              'p',
+              null,
+              `${rows.length} brands · ${official} official marks (simple-icons, CC0) · ${hand} hand marks · ${badge} name badges`,
+            ),
+            React.createElement(
+              'button',
+              { type: 'button', className: 'btn', onClick: () => setTheme(theme === 'light' ? 'dark' : 'light') },
+              theme === 'light' ? 'Dark' : 'Light',
+            ),
+          ),
+          React.createElement(
+            'ul',
+            { className: 'marks-sheet__grid' },
+            ...rows.map((r) =>
+              React.createElement(
+                'li',
+                { key: r.name, className: 'marks-sheet__cell' },
+                React.createElement(BrandLogo, { brand: r.name, size: 40 }),
+                React.createElement('span', { className: 'marks-sheet__name' }, r.name),
+                React.createElement('span', { className: `marks-sheet__src is-${r.source.replace(' ', '-')}` }, r.source),
+              ),
+            ),
+          ),
+        )
+      }
+
+      createRoot(document.getElementById('root')).render(React.createElement(App))
+    </script>
+  </body>
+</html>

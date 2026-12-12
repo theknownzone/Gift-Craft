@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A blue shopping bag with a yellow panel and tissue paper, beside a smaller pale bag">
+  <defs>
+    <linearGradient id="fk-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#8EC6FF"/>
+      <stop offset="1" stop-color="#3D8BE0"/>
+    </linearGradient>
+    <pattern id="fk-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="fk-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#fk-frame)">
+    <rect width="390" height="220" fill="url(#fk-bg)"/>
+    <rect width="390" height="220" fill="url(#fk-dots)"/>
+    <circle cx="72" cy="36" r="52" fill="#D8ECFF" opacity="0.5"/>
+    <ellipse cx="196" cy="212" rx="122" ry="12" fill="#1A1512" opacity="0.2"/>
+
+    <!-- back bag, paler and further left -->
+    <g transform="rotate(-6 130 128)">
+      <path d="M106 76c0-24 56-24 56 0" fill="none" stroke="#1A1512" stroke-width="5" stroke-linecap="round"/>
+      <path d="M84 74h100l-10 118H94z" fill="#DCEBFF" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <g stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.45">
+        <path d="M100 106h68M100 118h44"/>
+      </g>
+    </g>
+
+    <!-- tissue paper spilling over the front bag's rim -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M196 76c-18-20-6-40 12-32 14 6 12 24 2 32" fill="#FFF6E6"/>
+      <path d="M226 74c-4-26 12-42 26-30 10 9 2 24-8 30" fill="#FFE24B"/>
+      <path d="M252 76c10-16 26-14 28 0" fill="#9ED0FF"/>
+    </g>
+
+    <!-- front bag: yellow body, blue side panel -->
+    <g transform="rotate(4 236 146)">
+      <path d="M204 84c0-30 66-30 66 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+      <path d="M188 82h104l-12 116H198z" fill="#FFD633" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M188 82h30l-10 116H198z" fill="#2F6FE0" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M188 82h104" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+    </g>
+  </g>
+</svg>

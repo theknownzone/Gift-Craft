@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="Over-ear headphones with the cable looping around a price tag">
+  <defs>
+    <linearGradient id="cr-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#B7EFC5"/>
+      <stop offset="1" stop-color="#74D39A"/>
+    </linearGradient>
+    <pattern id="cr-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="cr-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#cr-frame)">
+    <rect width="390" height="220" fill="url(#cr-bg)"/>
+    <rect width="390" height="220" fill="url(#cr-dots)"/>
+    <circle cx="322" cy="46" r="54" fill="#DDFBE7" opacity="0.6"/>
+    <ellipse cx="188" cy="212" rx="110" ry="12" fill="#1A1512" opacity="0.18"/>
+
+    <!-- headband -->
+    <path d="M108 148c0-70 130-70 130 0" fill="none" stroke="#1A1512" stroke-width="18" stroke-linecap="round"/>
+    <path d="M108 148c0-70 130-70 130 0" fill="none" stroke="#2B2320" stroke-width="12" stroke-linecap="round"/>
+    <path d="M120 112c14-22 84-26 106-4" fill="none" stroke="#FFF6E6" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+
+    <!-- ear cups -->
+    <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
+      <rect x="88" y="132" width="44" height="58" rx="16" fill="#2B2320"/>
+      <rect x="212" y="132" width="44" height="58" rx="16" fill="#2B2320"/>
+      <rect x="96" y="142" width="16" height="38" rx="8" fill="#FFF6E6" stroke-width="3.5"/>
+      <rect x="232" y="142" width="16" height="38" rx="8" fill="#FFF6E6" stroke-width="3.5"/>
+    </g>
+
+    <!-- cable looping around the price tag -->
+    <path d="M110 190c-10 14 6 24 26 18 34-10 60 2 62 16" fill="none" stroke="#1A1512" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M198 224c26-6 46-22 42-40-4-16-28-18-40-6" fill="none" stroke="#1A1512" stroke-width="4.5" stroke-linecap="round"/>
+    <g transform="rotate(-10 268 156)">
+      <path d="M242 132h46l10 30-28 22-24-18z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M250 146h26M253 158h18" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="254" cy="138" r="4" fill="#1A1512"/>
+    </g>
+  </g>
+</svg>

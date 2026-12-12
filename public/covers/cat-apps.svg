@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A phone showing a grid of app tiles">
+  <defs>
+    <linearGradient id="ca-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#DCD3F9"/><stop offset="1" stop-color="#A98CEB"/></linearGradient>
+    <pattern id="ca-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#ca-bg)"/>
+  <rect width="390" height="220" fill="url(#ca-dots)"/>
+  <ellipse cx="196" cy="212" rx="92" ry="9" fill="#1A1512" opacity="0.18"/>
+  <rect x="142" y="34" width="106" height="180" rx="18" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5"/>
+  <rect x="154" y="50" width="82" height="112" rx="10" fill="#F0E9DD" stroke="#1A1512" stroke-width="3.5"/>
+  <g stroke="#1A1512" stroke-width="3.5">
+    <rect x="162" y="60" width="28" height="28" rx="8" fill="#FF7A59"/>
+    <rect x="198" y="60" width="28" height="28" rx="8" fill="#FFE24B"/>
+    <rect x="162" y="96" width="28" height="28" rx="8" fill="#7EE0B8"/>
+    <rect x="198" y="96" width="28" height="28" rx="8" fill="#8BC7FF"/>
+  </g>
+  <path d="M176 178h40" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="196" cy="130" r="6" fill="#1A1512"/>
+</svg>

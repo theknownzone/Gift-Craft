@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A kraft parcel with an open folded flap catching light on its edges, a glossy tape strip and a dangling gift tag">
+  <defs>
+    <linearGradient id="az-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#F0CFA6"/>
+      <stop offset="1" stop-color="#D9A268"/>
+    </linearGradient>
+    <radialGradient id="az-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF7EA" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFF7EA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="az-top" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#D3A575"/>
+      <stop offset="1" stop-color="#A97A49"/>
+    </linearGradient>
+    <linearGradient id="az-front" x1="0" y1="0" x2="0.12" y2="1">
+      <stop offset="0" stop-color="#F4DAB6"/>
+      <stop offset="0.48" stop-color="#E5C49C"/>
+      <stop offset="1" stop-color="#CFA77B"/>
+    </linearGradient>
+    <linearGradient id="az-side" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#C99C6B"/>
+      <stop offset="1" stop-color="#956A3F"/>
+    </linearGradient>
+    <linearGradient id="az-flap" x1="0" y1="1" x2="0.25" y2="0">
+      <stop offset="0" stop-color="#E7CDAA"/>
+      <stop offset="1" stop-color="#FCEDD9"/>
+    </linearGradient>
+    <linearGradient id="az-gloss" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="az-shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4A3117" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#4A3117" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="az-reflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="az-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="az-frame"><rect width="390" height="220"/></clipPath>
+    <clipPath id="az-frontclip"><path d="M112 92h124v94H112z"/></clipPath>
+    <clipPath id="az-topclip"><path d="M112 92l52-32h124l-44 32z"/></clipPath>
+    <mask id="az-refmask"><rect x="0" y="186" width="390" height="34" fill="url(#az-reflect)"/></mask>
+  </defs>
+  <g clip-path="url(#az-frame)">
+    <rect width="390" height="220" fill="url(#az-bg)"/>
+    <rect width="390" height="220" fill="url(#az-dots)"/>
+    <circle cx="318" cy="44" r="76" fill="url(#az-sun)"/>
+
+    <!-- the parcel's own light, thrown back by the shelf under it -->
+    <g mask="url(#az-refmask)">
+      <g transform="translate(0 372) scale(1 -1)" opacity="0.16">
+        <path d="M112 92l52-32h124l-44 32z" fill="#F6DFC0"/>
+        <path d="M112 92h124v94H112z" fill="#EBCBA2"/>
+        <path d="M236 92h52v62l-52 32z" fill="#C99C6B"/>
+      </g>
+    </g>
+
+    <!-- contact shadow: a tight core and a wide soft pool -->
+    <ellipse cx="204" cy="192" rx="132" ry="20" fill="url(#az-shadow)"/>
+    <ellipse cx="200" cy="189" rx="86" ry="9" fill="#4A3117" opacity="0.22"/>
+
+    <!-- parcel: top face -->
+    <path d="M112 92l52-32h124l-44 32z" fill="url(#az-top)" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M112 92l52-32h124l-44 32z" fill="url(#az-gloss)" opacity="0.35" clip-path="url(#az-topclip)"/>
+    <!-- parcel: front -->
+    <path d="M112 92h124v94H112z" fill="url(#az-front)" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- parcel: right side, turned away from the light -->
+    <path d="M236 92h52v62l-52 32z" fill="url(#az-side)" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- specular sheen sliding down the front face -->
+    <g clip-path="url(#az-frontclip)">
+      <ellipse cx="146" cy="120" rx="26" ry="66" fill="url(#az-gloss)" opacity="0.4" transform="rotate(-14 146 120)"/>
+      <rect x="112" y="92" width="124" height="94" fill="url(#az-gloss)" opacity="0.14"/>
+    </g>
+    <!-- open flap standing up at the back, creased along its fold -->
+    <path d="M126 92l6-46h84l-8 46z" fill="url(#az-flap)" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M132 46h84" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+    <path d="M170 48v42" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+    <!-- packing tape, with its own wet highlight -->
+    <path d="M164 60v126" stroke="#FFF6E6" stroke-width="14"/>
+    <path d="M159 62v122" stroke="#FFFFFF" stroke-width="3" opacity="0.55"/>
+    <path d="M164 60v126" stroke="#1A1512" stroke-width="2.5" stroke-dasharray="5 6" opacity="0.45"/>
+    <path d="M112 92h124" stroke="#1A1512" stroke-width="3" opacity="0.3"/>
+    <!-- rim light on the lit edges -->
+    <path d="M113 93h121" stroke="#FFF3DE" stroke-width="2.4" opacity="0.65" stroke-linecap="round"/>
+    <path d="M113 92l50-31" stroke="#FFF3DE" stroke-width="2.2" opacity="0.5" stroke-linecap="round"/>
+    <path d="M237 94h49" stroke="#FFE9CB" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+
+    <!-- string and gift tag dangling from the flap -->
+    <path d="M256 66c22 6 26 24 20 40" fill="none" stroke="#1A1512" stroke-width="3.5" stroke-linecap="round"/>
+    <g transform="rotate(12 282 128)">
+      <path d="M264 108h38l8 44-30 18-16-18z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M264 108h38l4 22-42-6z" fill="#FFFFFF" opacity="0.5"/>
+      <circle cx="283" cy="118" r="5" fill="#FFF6E6" stroke="#1A1512" stroke-width="3.5"/>
+      <path d="M272 136h22M272 146h14" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    </g>
+
+    <!-- small break in the seam on the front -->
+    <path d="M196 132h34" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    <path d="M124 160c26 4 52 3 74-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.22"/>
+  </g>
+</svg>

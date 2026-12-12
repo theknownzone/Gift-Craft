@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A butter-yellow grocery tote with leafy greens and a baguette peeking over the rim">
+  <defs>
+    <linearGradient id="bk-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFDC72"/>
+      <stop offset="1" stop-color="#F6BB33"/>
+    </linearGradient>
+    <pattern id="bk-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="bk-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#bk-frame)">
+    <rect width="390" height="220" fill="url(#bk-bg)"/>
+    <rect width="390" height="220" fill="url(#bk-dots)"/>
+    <circle cx="322" cy="44" r="64" fill="#FFF2C4" opacity="0.6"/>
+    <ellipse cx="206" cy="212" rx="112" ry="13" fill="#1A1512" opacity="0.18"/>
+
+    <!-- baguette peeking over the right rim -->
+    <g transform="rotate(-24 286 84)" stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="266" y="34" width="40" height="102" rx="20" fill="#F2C47A"/>
+      <path d="M276 58l18 8M272 78l18 8M276 98l18 8" fill="none" stroke-width="3" opacity="0.75"/>
+    </g>
+
+    <!-- leafy greens above the rim -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M176 108c-12-32-8-74 8-116 18 24 20 76 6 116" fill="#7FE3B2"/>
+      <path d="M168 104c-16-20-6-46 16-46 16 0 24 18 20 34" fill="#7FE3B2"/>
+      <path d="M198 104c-4-30 10-46 26-42 14 4 18 24 10 42" fill="#A8EEC9"/>
+      <path d="M156 104c-14-12-24-6-28 4" fill="none" stroke-width="3.5"/>
+    </g>
+
+    <!-- tote handle -->
+    <path d="M148 106c0-40 94-40 94 0" fill="none" stroke="#1A1512" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- tote body -->
+    <path d="M112 104h166l-13 116H125z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M104 96h182a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10H104a10 10 0 0 1-10-10v-10a10 10 0 0 1 10-10z" fill="#FFFCF2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M134 140c40 8 84 8 122-2" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.28"/>
+
+    <!-- face -->
+    <g fill="#1A1512">
+      <circle cx="168" cy="168" r="4"/>
+      <circle cx="202" cy="168" r="4"/>
+    </g>
+    <path d="M170 184c10 8 20 8 30 0" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#FF7A59" opacity="0.6">
+      <ellipse cx="152" cy="182" rx="8" ry="5"/>
+      <ellipse cx="218" cy="182" rx="8" ry="5"/>
+    </g>
+
+    <!-- checkout receipt poking out lower right -->
+    <g transform="rotate(9 286 168)">
+      <path d="M272 130h34v58l-6-4-5 6-6-6-5 6-6-6-6 4z" fill="#FFFCF2" stroke="#1A1512" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M280 146h18M280 156h18M280 166h12" fill="none" stroke="#1A1512" stroke-width="2.5" opacity="0.55"/>
+    </g>
+  </g>
+</svg>

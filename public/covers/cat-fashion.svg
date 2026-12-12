@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A dress on a hanger with a price tag swinging from the bar">
+  <defs>
+    <linearGradient id="cfa-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFD5B8"/><stop offset="1" stop-color="#F7A77C"/></linearGradient>
+    <pattern id="cfa-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cfa-bg)"/>
+  <rect width="390" height="220" fill="url(#cfa-dots)"/>
+  <ellipse cx="196" cy="208" rx="104" ry="10" fill="#1A1512" opacity="0.18"/>
+  <path d="M196 30v12" stroke="#1A1512" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M196 42a12 12 0 1 0-11-6" fill="none" stroke="#1A1512" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M196 56 118 104h156z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M170 104h52l14 44-40 26-40-26z" fill="#FFE3D2" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M196 118v52" stroke="#1A1512" stroke-width="3" opacity="0.3"/>
+  <g fill="#1A1512"><circle cx="182" cy="132" r="4"/><circle cx="210" cy="132" r="4"/></g>
+  <path d="M186 144c6 5 14 5 20 0" fill="none" stroke="#1A1512" stroke-width="3.6" stroke-linecap="round"/>
+  <g transform="rotate(12 268 108)">
+    <path d="M268 96v12" stroke="#1A1512" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M248 108h44l8 42h-60z" fill="#FFD426" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="268" cy="118" r="4" fill="#1A1512"/>
+    <path d="M258 128h20M256 138h24" stroke="#1A1512" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <path d="M112 96l6-14 8 12z" fill="#FFF6E6" stroke="#1A1512" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

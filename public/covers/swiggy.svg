@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="An orange delivery scooter seen from the side with a rear food bag and a fluttering order slip">
+  <defs>
+    <linearGradient id="sw-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFB27A"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <pattern id="sw-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="sw-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#sw-frame)">
+    <rect width="390" height="220" fill="url(#sw-bg)"/>
+    <rect width="390" height="220" fill="url(#sw-dots)"/>
+    <circle cx="330" cy="40" r="54" fill="#FFE2C8" opacity="0.45"/>
+
+    <!-- speed lines -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linecap="round" opacity="0.5">
+      <path d="M22 132h40"/>
+      <path d="M10 150h52"/>
+      <path d="M26 168h34"/>
+    </g>
+
+    <!-- fluttering order slip behind the bag -->
+    <g stroke="#1A1512" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M58 84c-14 4-22 14-26 26 12-2 20 2 26 12 2-14 10-24 22-30-10-2-18-4-22-8z" fill="#FFFCF2" opacity="0.55"/>
+      <path d="M70 78c-10 6-16 16-18 26 10-2 18 0 24 8 4-12 12-20 22-24-10-4-22-6-28-10z" fill="#FFFCF2"/>
+    </g>
+
+    <ellipse cx="212" cy="212" rx="140" ry="11" fill="#1A1512" opacity="0.2"/>
+
+    <!-- wheels -->
+    <g stroke="#1A1512" stroke-width="4.5">
+      <circle cx="104" cy="182" r="26" fill="#2B2320"/>
+      <circle cx="104" cy="182" r="9" fill="#FFF6E6"/>
+      <circle cx="292" cy="182" r="26" fill="#2B2320"/>
+      <circle cx="292" cy="182" r="9" fill="#FFF6E6"/>
+      <path d="M104 156v52M78 182h52M292 156v52M266 182h52" stroke-width="3" opacity="0.45"/>
+    </g>
+
+    <!-- rear body and seat -->
+    <path d="M72 168v-32c0-12 8-20 20-20h52c12 0 20 8 20 20v32z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M80 140h76" stroke="#1A1512" stroke-width="3" opacity="0.3"/>
+
+    <!-- floorboard -->
+    <path d="M124 168h140v14H124z" fill="#E8DCCB" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- leg shield and front column -->
+    <path d="M258 170l-4-62c0-10 6-18 16-22l24-8 8 18-22 10c-4 4-6 10-6 18l2 46z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M286 78l4-14 26 8-4 14z" fill="#FFE24B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M306 74l14 4" stroke="#1A1512" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="278" cy="126" r="9" fill="#FFF3B0" stroke="#1A1512" stroke-width="4"/>
+
+    <!-- rear rack strut -->
+    <path d="M80 116l-8-10h30" fill="none" stroke="#1A1512" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- food bag on the rear rack -->
+    <g stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round">
+      <path d="M76 112V68a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v44z" fill="#FFF6E6"/>
+      <path d="M76 88h76" stroke-width="3.5"/>
+      <path d="M96 58V48a16 16 0 0 1 32 0v10" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <path d="M100 104l14-10M114 104l14-10" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g fill="#1A1512">
+      <circle cx="100" cy="76" r="3.4"/>
+      <circle cx="122" cy="76" r="3.4"/>
+    </g>
+    <path d="M102 84c5 4 12 4 17 0" fill="none" stroke="#1A1512" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

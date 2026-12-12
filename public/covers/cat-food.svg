@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A noodle bowl with steam and chopsticks">
+  <defs>
+    <linearGradient id="cf-bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFE0A8"/><stop offset="1" stop-color="#F5B860"/></linearGradient>
+    <pattern id="cf-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/></pattern>
+  </defs>
+  <rect width="390" height="220" fill="url(#cf-bg)"/>
+  <rect width="390" height="220" fill="url(#cf-dots)"/>
+  <ellipse cx="196" cy="208" rx="104" ry="10" fill="#1A1512" opacity="0.18"/>
+  <g stroke="#1A1512" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"><path d="M176 88c10-12-8-18 0-30"/><path d="M216 84c10-12-8-18 0-30"/></g>
+  <path d="M150 92l-22-42 10-4 26 46z" fill="#E8C79B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M236 92l22-42-10-4-26 46z" fill="#E8C79B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 106h150c0 34-24 56-56 56h-38c-32 0-56-22-56-56z" fill="#FFF6E6" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M120 120h150" stroke="#1A1512" stroke-width="3" opacity="0.4"/>
+  <path d="M170 150h50" stroke="#FF7A59" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#1A1512"><circle cx="176" cy="132" r="4"/><circle cx="214" cy="132" r="4"/></g>
+  <path d="M180 142c8 6 20 6 28 0" fill="none" stroke="#1A1512" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

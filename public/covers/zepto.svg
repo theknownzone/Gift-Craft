@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 220" role="img" aria-label="A violet delivery crate in three-quarter view with a milk carton leaning out and a paper lightning seal">
+  <defs>
+    <linearGradient id="zp-bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#CDB4FB"/>
+      <stop offset="1" stop-color="#9B6DEB"/>
+    </linearGradient>
+    <pattern id="zp-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#1A1512" opacity="0.1"/>
+    </pattern>
+    <clipPath id="zp-frame"><rect width="390" height="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#zp-frame)">
+    <rect width="390" height="220" fill="url(#zp-bg)"/>
+    <rect width="390" height="220" fill="url(#zp-dots)"/>
+    <circle cx="70" cy="42" r="58" fill="#EADFFE" opacity="0.5"/>
+    <ellipse cx="196" cy="214" rx="126" ry="12" fill="#1A1512" opacity="0.18"/>
+
+    <!-- milk carton leaning out of the crate -->
+    <g transform="rotate(-12 178 112)" stroke="#1A1512" stroke-width="4.2" stroke-linejoin="round">
+      <path d="M150 84h56v82h-56z" fill="#FFFDF7"/>
+      <path d="M150 84l28-32 28 32z" fill="#EAF2FF"/>
+      <path d="M178 52v32" stroke-width="3.4" opacity="0.6"/>
+      <path d="M150 84h56" stroke-width="3.4" opacity="0.5"/>
+      <path d="M150 118h56" stroke="#5B3FA8" stroke-width="18"/>
+      <path d="M158 118h40" stroke="#FFFDF7" stroke-width="2.6" opacity="0.85"/>
+      <circle cx="166" cy="146" r="3.6" fill="#1A1512" stroke="none"/>
+      <circle cx="190" cy="146" r="3.6" fill="#1A1512" stroke="none"/>
+      <path d="M168 154c5 5 15 5 20 0" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+
+    <!-- crate: top face -->
+    <path d="M84 146l42-34h178l-42 34z" fill="#B99BF7" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- crate: right side -->
+    <path d="M262 146h42v46l-42 24z" fill="#7C51D4" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- crate: front -->
+    <path d="M84 146h178v70H84z" fill="#EFE4FF" stroke="#1A1512" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- handle slots -->
+    <g stroke="#1A1512" stroke-width="4" stroke-linecap="round">
+      <path d="M104 176h26"/>
+      <path d="M216 176h26"/>
+    </g>
+    <!-- started-lid flap hanging over the front -->
+    <path d="M84 146l42-34" fill="none" stroke="#1A1512" stroke-width="3" opacity="0.35"/>
+
+    <!-- paper lightning seal on the crate front -->
+    <path d="M148 158l-14 22h16l-8 22 26-30h-16l10-14z" fill="#FFE24B" stroke="#1A1512" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- small tape tab on the top face -->
+    <path d="M212 122h40" stroke="#FFFDF7" stroke-width="9" stroke-linecap="round"/>
+    <path d="M212 122h40" stroke="#1A1512" stroke-width="2" stroke-dasharray="4 5" opacity="0.5"/>
+  </g>
+</svg>
