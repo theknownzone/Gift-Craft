@@ -62,6 +62,7 @@ type Draft = {
 }
 
 type Props = {
+  initialSource?: File | string
   existingCodes: Set<string>
   onClose: () => void
   onAdd: (cards: GiftCard[]) => void
@@ -186,7 +187,7 @@ function stateFor(draft: Draft, key: FieldKey): string {
   return checkScanFields(draft).find((entry) => entry.key === key)?.state ?? 'ok'
 }
 
-export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
+export function ScanDialog({ initialSource, existingCodes, onClose, onAdd }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
@@ -397,7 +398,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
     }
   }
 
-  function accept(files: FileList | null) {
+  function accept(files: FileList | File[] | null) {
     if (!files || files.length === 0) return
     const images = Array.from(files)
       .filter((file) => file.type.startsWith('image/') || IMAGE_NAME.test(file.name))
@@ -468,6 +469,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
         .map((item) => item.getAsFile())
         .filter((file): file is File => Boolean(file))
       if (files.length === 0) {
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
         const text = event.clipboardData?.getData('text/plain') ?? ''
         if (text.trim().length > 0 && addText(text)) event.preventDefault()
         return
@@ -480,6 +482,16 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
   }, [])
+
+  // Wait until the dialog is mounted. StrictMode cancels the first scheduled pass.
+  useEffect(() => {
+    if (!initialSource) return
+    const timer = window.setTimeout(() => {
+      if (typeof initialSource === 'string') addText(initialSource)
+      else acceptRef.current([initialSource])
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [initialSource])
 
   function patch(key: string, changes: Partial<Draft>) {
     setDrafts((prev) =>

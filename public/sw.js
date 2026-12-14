@@ -1,6 +1,6 @@
 /* Card Crate service worker: offline shell, install prompts, reminder taps. */
-const CACHE = 'card-crate-v2'
-const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest']
+const CACHE = 'card-crate-v3'
+const SHELL = ['/', '/index.html', '/icon.svg', '/crato-192.png', '/crato-512.png', '/crato-mask.png', '/manifest.webmanifest']
 // The OCR engine is ~11 MB of wasm and model files; a phone on a slow link
 // re-downloading them at every launch sits minutes on "Starting the reader".
 // They only change when the vendored tesseract version changes: bump

@@ -234,6 +234,8 @@ export default function App() {
   const roomySearch = useWide(560)
   const [addOpen, setAddOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
+  const [reviewSource, setReviewSource] = useState<File | string>()
+  const closeScanner = () => { setScanOpen(false); setReviewSource(undefined) }
   const [importOpen, setImportOpen] = useState(false)
   const [importDrafts, setImportDrafts] = useState<Draft[] | undefined>(undefined)
   const [importPaste, setImportPaste] = useState(false)
@@ -537,7 +539,7 @@ export default function App() {
       else if (drawerId !== null) setDrawerId(null)
       else if (addOpen) setAddOpen(false)
       else if (importOpen) setImportOpen(false)
-      else if (scanOpen) setScanOpen(false)
+      else if (scanOpen) closeScanner()
       else closeFolderOnEscape.current()
     }
     window.addEventListener('keydown', onKey)
@@ -548,6 +550,8 @@ export default function App() {
 
   const go = useCallback((next: Page, nextView?: View, nextQuery?: string) => {
     closeAllReveals()
+    setCatOpen(false)
+    setMenuOpen(false)
     setPage(next)
     if (nextQuery !== undefined) setQuery(nextQuery)
     const hash = next === 'shelf' && nextView && nextView !== 'all' ? `#/shelf?view=${nextView}` : `#/${next}`
@@ -2099,6 +2103,12 @@ export default function App() {
         <AddCardDialog
           existingCodes={existingCodes}
           initialBrand={addBrand}
+          onReview={(source) => {
+            setAddOpen(false)
+            setAddBrand(undefined)
+            setReviewSource(source)
+            setScanOpen(true)
+          }}
           onClose={() => {
             setAddOpen(false)
             setAddBrand(undefined)
@@ -2146,10 +2156,11 @@ export default function App() {
       {scanOpen && (
         <ScanDialog
           existingCodes={existingCodes}
-          onClose={() => setScanOpen(false)}
+          initialSource={reviewSource}
+          onClose={closeScanner}
           onAdd={(incoming) => {
             addCards(incoming)
-            setScanOpen(false)
+            closeScanner()
             go('shelf')
           }}
         />
