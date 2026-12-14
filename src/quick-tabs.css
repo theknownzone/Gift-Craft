@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) :is(.page--home, .page--shelf) {
+    animation: quick-tab 135ms ease-out both;
+  }
+}
+@keyframes quick-tab {
+  from { opacity: .88; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}

@@ -17,8 +17,8 @@ type Props = {
   details?: (hide: () => void) => ReactNode
 }
 
-const OPEN_AT = 0.82
-const OPEN_MS = 380
+const OPEN_AT = 0.80
+const OPEN_MS = 310
 const CLOSE_MS = 300
 /** A press that travels less than this is a tap, not a drag. */
 const TAP_SLOP = 8
@@ -140,7 +140,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     busyRef.current = true
     setAnimating('opening')
     // A drag that is already half way open finishes in less time than a cold tap.
-    runZip(1, Math.max(150, Math.round(OPEN_MS * (1 - from))), () => {
+    runZip(1, Math.max(105, Math.round(OPEN_MS * (1 - from))), () => {
       busyRef.current = false
       setAnimating(null)
       setOpen(true)
@@ -247,7 +247,8 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     }
   }
 
-  const letGo = () => {
+  const letGo = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (drag.current.live && event.clientX !== drag.current.lastX) move(event)
     const run = drag.current
     if (!run.live) return
     run.live = false

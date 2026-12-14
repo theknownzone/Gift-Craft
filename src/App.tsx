@@ -1,4 +1,5 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import './quick-tabs.css'
+import { Activity, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Category, GiftCard, Page, Settings, View } from './types'
 import { CATEGORIES } from './types'
 import {
@@ -206,13 +207,7 @@ export default function App() {
   const [bootError, setBootError] = useState<string | null>(null)
 
   const [page, setPage] = useState<Page>('home')
-  /** The tab the finger last chose: the dock pill moves on the tap, and the
-   *  heavy page below renders at transition priority so the tap never waits. */
-  const [navPage, setNavPage] = useState<Page | null>(null)
-  const activePage = navPage ?? page
-  useEffect(() => {
-    if (navPage === page) setNavPage(null)
-  }, [navPage, page])
+  const activePage = page
   /* Where the shelf narrows: category, status and order live in the Filters
      sheet beside search. The shelf itself is merchant folders and money, so
      there is no chip wall above the first row. */
@@ -553,8 +548,7 @@ export default function App() {
 
   const go = useCallback((next: Page, nextView?: View, nextQuery?: string) => {
     closeAllReveals()
-    setNavPage(next)
-    startTransition(() => setPage(next))
+    setPage(next)
     if (nextQuery !== undefined) setQuery(nextQuery)
     const hash = next === 'shelf' && nextView && nextView !== 'all' ? `#/shelf?view=${nextView}` : `#/${next}`
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
@@ -1517,7 +1511,7 @@ export default function App() {
             </div>
           )}
 
-          {page === 'home' && (
+          <Activity mode={page === 'home' ? 'visible' : 'hidden'}>
             <HomePage
               cards={cards}
               totals={totals}
@@ -1544,7 +1538,7 @@ export default function App() {
                 selectBand(key)
               }}
             />
-          )}
+          </Activity>
 
           {page === 'insights' && (
             <InsightsPage
@@ -1593,7 +1587,7 @@ export default function App() {
             />
           )}
 
-          {page === 'shelf' && (
+          <Activity mode={page === 'shelf' ? 'visible' : 'hidden'}>
             <section className="page page--shelf">
               <header className="shelf__head">
                 <div className="shelf__titleRow">
@@ -1986,7 +1980,7 @@ export default function App() {
 
 
             </section>
-          )}
+          </Activity>
         </main>
 
         <nav className="dock" aria-label={t('dock.pages')}>

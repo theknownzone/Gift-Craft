@@ -214,6 +214,8 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
   useEffect(() => {
     const held = previews.current
     return () => {
+      abortRef.current?.abort()
+      queue.current.length = 0
       held.forEach((url) => URL.revokeObjectURL(url))
       held.clear()
     }
@@ -319,12 +321,14 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
         ),
       )
       let lastPaint = 0
+      let lastStage: ScanStage | undefined
       try {
         const result = await scanScreenshot(
           item.file,
           (stage, progress) => {
             const now = performance.now()
-            if (now - lastPaint < 120 && progress < 1) return
+            if (signal?.aborted || (lastStage === stage && now - lastPaint < 120 && progress < 1)) return
+            lastStage = stage
             lastPaint = now
             setDrafts((prev) =>
               prev.map((draft) =>
@@ -341,7 +345,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
           const cropFor = (page: ScanResult) => {
             const amount = page.value?.value
             if (!amount || !result.amountChecks) return undefined
-            return result.amountChecks.find((entry) => entry.uncertain && entry.chosen === amount)?.crop
+            return result.amountChecks.find((entry) => entry.uncertain && entry.chosen === amount && (entry.pageIndex == null || entry.pageIndex === pages.indexOf(page)))?.crop
           }
           const next = prev.map((draft) =>
             draft.key === item.key

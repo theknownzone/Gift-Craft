@@ -1,5 +1,6 @@
 import type { ScanResult, TextLine } from './extract'
-import { extractCards } from './extract'
+import { extractCards, columnSplit } from './extract'
+import { positionedRows } from './ocrColumns'
 import { reconcileAmount } from './amountCheck'
 import { dateTokens, readExpiryFromText, voteExpiry } from './dateCheck'
 
@@ -34,6 +35,7 @@ export type ScanPage = ScanResult & {
 
 /** What the two reads of one amount region said, and the crop they came from. */
 export type AmountProbe = {
+  pageIndex?: number
   first: string
   second: string
   chosen: string
@@ -66,8 +68,7 @@ type Slot = { worker: Promise<TessWorker>; busy: boolean; report: Report | null;
 
 let slots: Slot[] = []
 const waiting: ((slot: Slot) => void)[] = []
-const cache = new Map<string, ScanPage>()
-const CACHE_LIMIT = 40
+let cache = new WeakMap<Blob, ScanPage>()
 
 /**
  * Probe with the same plain GET the worker makes: the service worker answers
@@ -347,7 +348,7 @@ export function swapped(orientation: number): boolean {
 export async function prepareImage(
   file: Blob,
   signal?: AbortSignal,
-): Promise<{ canvas: HTMLCanvasElement; shot: string; orientation: number; upright: boolean }> {
+): Promise<{ canvas: HTMLCanvasElement; shot: string; orientation: number; upright: boolean; decodedAt: number }> {
   const { orientation, tagged } = await exifInfo(file)
   // A screenshot is never stored sideways, and a photo that recorded its turn
   // is already drawn upright below, so only an untagged JPEG is a maybe.
@@ -361,7 +362,8 @@ export async function prepareImage(
   } catch {
     bitmap = await createImageBitmap(file)
   }
-  checkAbort(signal)
+  const decodedAt = performance.now()
+  if (signal?.aborted) { bitmap.close(); throw abortError() }
   const turned = swapped(orientation)
   const sourceW = bitmap.width
   const sourceH = bitmap.height
@@ -418,51 +420,27 @@ export async function prepareImage(
   }
   ctx.putImageData(pixels, 0, 0)
 
-  return { canvas, shot: shot.toDataURL('image/jpeg', 0.82), orientation, upright }
+  return { canvas, shot: shot.toDataURL('image/jpeg', 0.82), orientation, upright, decodedAt }
 }
 
-/** Cheap identity for a picked file, so the same screenshot is never read twice. */
-function fingerprint(file: Blob): string {
-  const named = file as File
-  return `${file.size}:${file.type}:${typeof named.name === 'string' ? named.name : ''}`
-}
-
-function remember(key: string, result: ScanPage): void {
-  if (cache.size >= CACHE_LIMIT) {
-    const oldest = cache.keys().next().value
-    if (oldest) cache.delete(oldest)
-  }
-  cache.set(key, result)
-}
-
+// Two screenshots can have the same name and size but different codes.
 export function forgetScanCache(): void {
-  cache.clear()
+  cache = new WeakMap()
 }
 
 /** Flatten tesseract's block→paragraph→line tree into positioned lines. */
 export function lineBoxes(page: TessPage): TextLine[] {
-  const lines: TextLine[] = []
+  const rows: TessWord[][] = []
   for (const block of page.blocks ?? []) {
     for (const paragraph of block.paragraphs ?? []) {
       for (const line of paragraph.lines ?? []) {
-        const words = (line.words ?? []).filter((word) => word.text.trim().length > 0)
-        if (words.length === 0) {
-          if (line.text?.trim() && line.bbox) {
-            lines.push({ text: line.text.trim(), ...line.bbox })
-          }
-          continue
-        }
-        lines.push({
-          text: words.map((word) => word.text).join(' ').replace(/\s+/g, ' ').trim(),
-          x0: Math.min(...words.map((word) => word.bbox.x0)),
-          x1: Math.max(...words.map((word) => word.bbox.x1)),
-          y0: Math.min(...words.map((word) => word.bbox.y0)),
-          y1: Math.max(...words.map((word) => word.bbox.y1)),
-        })
+        const words = (line.words ?? []).filter(word => word.text.trim())
+        if (words.length) rows.push(words)
+        else if (line.text?.trim() && line.bbox) rows.push([{text: line.text.trim(), bbox: line.bbox}])
       }
     }
   }
-  return lines.filter((line) => line.text.length > 0)
+  return positionedRows(rows)
 }
 
 /**
@@ -811,8 +789,7 @@ export async function scanScreenshot(
   const { signal, onTiming } = options
   const startedAt = performance.now()
   checkAbort(signal)
-  const key = fingerprint(file)
-  const remembered = cache.get(key)
+  const remembered = cache.get(file)
   if (remembered) {
     onProgress?.('reading', 1)
     return remembered
@@ -831,12 +808,11 @@ export async function scanScreenshot(
     throw error
   }
   const afterPrepare = performance.now()
-  onTiming?.({ decode: prepared - startedAt, prepare: afterPrepare - prepared })
+  onTiming?.({ decode: shot.decodedAt - startedAt, prepare: afterPrepare - shot.decodedAt })
   const slot = await reserved
-  checkAbort(signal)
+  if (signal?.aborted) { release(slot); throw abortError() }
   const spare = shot.upright ? takeIdleSlot() : null
-  const engineReady = performance.now()
-  onTiming?.({ engine: engineReady - afterPrepare })
+  let engineReady = afterPrepare
   let released = false
   let extra: Slot | null = null
   try {
@@ -887,7 +863,10 @@ export async function scanScreenshot(
     }
     let read: { text: string; confidence: number; lines: TextLine[] }
     try {
-      read = await withinDeadline(attempt(await startEngine()), READ_DEADLINE)
+      const engine = await startEngine()
+      engineReady = performance.now()
+      onTiming?.({ engine: engineReady - afterPrepare })
+      read = await orAbort(withinDeadline(attempt(engine), READ_DEADLINE), signal)
     } catch (error) {
       if (signal?.aborted) throw error
       // One stuck engine must not cost the file: drop it, and read the page on
@@ -895,14 +874,19 @@ export async function scanScreenshot(
       restartSlot(slot)
       useTiles = false
       onProgress?.('starting', 0.1)
-      read = await withinDeadline(attempt(await startEngine()), READ_DEADLINE)
+      const engine = await startEngine()
+      engineReady = performance.now()
+      onTiming?.({ engine: engineReady - afterPrepare })
+      read = await orAbort(withinDeadline(attempt(engine), READ_DEADLINE), signal)
     }
     const { text, confidence, lines } = read
     checkAbort(signal)
     prepared = performance.now()
     warmSecondEngine()
     const pages = extractCards(text, confidence / 100, lines)
-    probeConflicts(shot.canvas, lines, pages)
+    const columns = pages.length === 2 ? columnSplit(lines) : null
+    const regions = columns ? [columns.left, columns.right] : pages.map(() => lines)
+    pages.forEach((page,i) => probeConflicts(shot.canvas, regions[i], [page]))
     // The two re-reads need nothing from each other, so wherever a second engine
     // is warm they take one each instead of queueing behind the same worker.
     // A page too short to cut leaves its spare idle, so look for one of those.
@@ -911,31 +895,43 @@ export async function scanScreenshot(
       extra = takeIdleSlot()
       if (extra) probePartner = await extra.worker.catch(() => null)
     }
-    let amountChecks: AmountProbe[]
-    if (probePartner) {
-      const [checks] = await Promise.all([
-        probeAmounts(await slot.worker, shot.canvas, lines, pages),
-        probeExpiries(probePartner, shot.canvas, lines, pages),
-      ])
-      amountChecks = checks
-    } else {
-      amountChecks = await probeAmounts(await slot.worker, shot.canvas, lines, pages)
-      await probeExpiries(await slot.worker, shot.canvas, lines, pages)
+    const primary = await slot.worker
+    const amountChecks: AmountProbe[] = []
+    const verify = async (page: ScanResult, index: number, worker: TessWorker) => {
+      checkAbort(signal)
+      const checks = await probeAmounts(worker, shot.canvas, regions[index], [page])
+      amountChecks.push(...checks.map(check => ({ ...check, pageIndex: index })))
+      checkAbort(signal)
+      await probeExpiries(worker, shot.canvas, regions[index], [page])
     }
+    const verifyAll = async () => {
+      if (pages.length === 2 && probePartner) {
+        await Promise.all([verify(pages[0],0,primary), verify(pages[1],1,probePartner)])
+      } else if (pages.length === 1 && probePartner) {
+        const [checks] = await Promise.all([probeAmounts(primary,shot.canvas,lines,pages),probeExpiries(probePartner,shot.canvas,lines,pages)])
+        amountChecks.push(...checks)
+      } else {
+        for (const [i,page] of pages.entries()) await verify(page,i,primary)
+      }
+    }
+    await orAbort(verifyAll(), signal)
     checkAbort(signal)
     const timings: ScanTimings = {
-      decode: 0,
-      prepare: afterPrepare - startedAt,
+      decode: shot.decodedAt - startedAt,
+      prepare: afterPrepare - shot.decodedAt,
       engine: engineReady - afterPrepare,
       read: prepared - engineReady,
-      total: prepared - startedAt,
+      total: performance.now() - startedAt,
     }
     onTiming?.(timings)
     const first = pages[0] ?? extractCards('')[0]
     const result: ScanPage = { ...first, shot: shot.shot, lines, timings, pages, amountChecks }
-    remember(key, result)
+    cache.set(file, result)
     return result
   } finally {
+    if (signal?.aborted) {
+      for (const held of [slot, spare, extra]) if (held?.ready) restartSlot(held)
+    }
     if (!released) {
       released = true
       release(slot)
