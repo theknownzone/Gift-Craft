@@ -108,7 +108,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
           return
         }
         runRef.current = null
-        zipFinish()
+        zipStop()
         done?.()
       }
       runRef.current = requestAnimationFrame(step)
@@ -215,8 +215,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       moved: 0,
       live: true,
     }
-    setDragging(true)
-    zipStart()
+    // Wait for horizontal intent. A resting finger or a page scroll stays silent.
     try {
       event.currentTarget.setPointerCapture(event.pointerId)
     } catch {
@@ -226,7 +225,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
 
   const move = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const run = drag.current
-    if (!run.live || busyRef.current) return
+    if (!event.isPrimary || !run.live || busyRef.current) return
     const dx = event.clientX - run.x
     const dy = event.clientY - run.y
     if (Math.abs(dy) > Math.abs(dx) + 6 && Math.abs(dy) > 12) {
@@ -236,6 +235,11 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       zipStop()
       setZip(run.from)
       return
+    }
+    if (!run.moved) {
+      if (dx < 16 || dx < 1.45 * Math.abs(dy)) return
+      setDragging(true)
+      zipStart()
     }
     const travel = run.travel
     const next = Math.max(0, Math.min(1, run.from + dx / travel))
@@ -255,6 +259,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
   }
 
   const letGo = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!event.isPrimary) return
     if (drag.current.live && event.clientX !== drag.current.lastX) move(event)
     const run = drag.current
     if (!run.live) return

@@ -11,7 +11,7 @@ const HAPTICS: Record<Cue, number | number[]> = {
   success: [12, 36, 20],
   error: [26, 56, 26],
   copy: [10, 26, 10],
-  open: [6, 18, 6],
+  open: 8,
 }
 
 export type Senses = { haptics: boolean; sound: boolean }
@@ -75,7 +75,7 @@ function preload() {
   pending = true
   void (async () => {
     try {
-      const response = await fetch(import.meta.env.BASE_URL + 'crate-sfx-v2.wav')
+      const response = await fetch(import.meta.env.BASE_URL + 'crate-sfx-v3.wav')
       if (!response.ok) throw Error('No audio')
       const decoder = new OfflineAudioContext(1, 1, 44100)
       bank = await decoder.decodeAudioData(await response.arrayBuffer())
@@ -102,7 +102,7 @@ function activate() {
 const playing = new Set<AudioBufferSourceNode>()
 const times = new Map<Cue, number>()
 let zipRun: { source: AudioBufferSourceNode; gain: GainNode } | undefined
-let moved = 0
+
 
 function silence() {
   zipRun = undefined
@@ -171,23 +171,20 @@ export function feedback(cue: Exclude<Cue, 'zip'>) {
 }
 
 export function zipStart() {
-  moved = 0
-  haptic('tick')
   try { zipRun ??= play('zip') } catch { /* muted */ }
 }
 
 export function zipMove(distance: number, elapsed: number) {
   const step = Math.abs(distance)
   if (!step) return
-  moved += step
-  if (moved > 56) { moved = 0; haptic('tick') }
+
   if (!zipRun || !audio) return
   const speed = Math.min(1, step / Math.max(8, elapsed))
   const t = audio.currentTime
   zipRun.source.playbackRate.setTargetAtTime(.64 + speed * .78, t, .023)
   const level = zipRun.gain.gain
   level.cancelScheduledValues(t)
-  level.setTargetAtTime(Math.min(.92, speed * 2.4), t, .009)
+  level.setTargetAtTime(Math.min(.48, speed * 1.4), t, .009)
   level.setTargetAtTime(0, t + .055, .014)
 }
 
@@ -206,5 +203,5 @@ export function zipStop() {
 
 export function zipFinish() {
   zipStop()
-  sound('snap')
+  // The successful reveal supplies its own single confirmation sound.
 }

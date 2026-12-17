@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import type { GiftCard } from '../types'
 import type { Translate } from '../lib/i18n'
 import { currencySymbol, categoryColor, money } from '../lib/cards'
-import { DoodleScene } from './Doodles'
 import { BrandLogo } from './BrandLogo'
 import {
   categoryBreakdown,
@@ -60,7 +59,7 @@ export function InsightsPage({ onExpired,cards, t, loading, onOpenShelf, onOpenP
       </header>
 
       <div className="stat-cards">
-        <article className="stat-card stat-card--in"><img className="stat-prop" src="/props/coins.webp" alt=""/>
+        <article className="stat-card stat-card--in"><img className="stat-prop" src="/props/cash.webp" alt=""/>
           <p className="stat-card__label">{t('insights.received')}</p>
           <p className="stat-card__value">
             <CountUp value={totals.received} prefix={currencySymbol()} />
@@ -83,7 +82,7 @@ export function InsightsPage({ onExpired,cards, t, loading, onOpenShelf, onOpenP
             {totals.lapsedCards} {t('insights.footWasted')}
           </p>
         </article>
-        <article className="stat-card stat-card--saved"><img className="stat-prop" src="/props/piggy.webp" alt=""/>
+        <article className="stat-card stat-card--saved"><img className="stat-prop" src="/props/cash.webp" alt=""/>
           <p className="stat-card__label">{t('insights.saved')}</p>
           <p className="stat-card__value">
             <CountUp value={totals.saved} prefix={currencySymbol()} />
@@ -168,9 +167,7 @@ export function InsightsPage({ onExpired,cards, t, loading, onOpenShelf, onOpenP
         <div className={`panel rescued-panel${totals.rescuedCount === 0 ? ' rescued-panel--empty' : ''}`}>
           {totals.rescuedCount === 0 ? (
             <>
-              <span className="rescued-panel__doodle" aria-hidden="true">
-                <DoodleScene category="Shopping" tone="teal" />
-              </span>
+              <img className="rescue-cash" src="/props/cash.webp" alt="" />
               <div className="rescued-panel__copy">
                 <p className="eyebrow">{t('insights.rescued')}</p>
                 <p className="rescued-panel__body">{t('insights.rescuedEmpty')}</p>

@@ -66,3 +66,58 @@ body .zip.is-open {padding-top:0}
   .app .brand-rank__value {grid-column:3;grid-row:1}
   .app .brand-rank__bar {grid-column:2/-1;grid-row:2;height:6px}
 }
+
+/* Let every row own its full height even above an on-screen keyboard. */
+body .dialog.voucher-create .form {scroll-padding-block:16px 96px;overscroll-behavior:contain}
+body .voucher-create .form > * {flex:none;min-width:0}
+body .voucher-create .form .field {height:auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
+body .voucher-create .field > label {
+  font:650 14px/1.45 var(--display);letter-spacing:0;text-transform:none;
+  color:var(--ink);overflow:visible;white-space:normal;overflow-wrap:anywhere
+}
+body .voucher-create .field > label.file-drop {
+  display:grid;grid-template-columns:25px minmax(0,1fr);gap:1px 9px;
+  text-align:left;align-items:center;padding:12px 14px;border-radius:14px
+}
+body .voucher-create .file-drop svg {grid-row:1/3}
+body .voucher-create .file-drop__text {white-space:normal}
+body .voucher-create .file-drop__hint {grid-column:2;margin:0;font:500 13px/1.4 var(--display)}
+body .voucher-create .field :is(input:not(.sr-only),textarea,select){min-width:0;font-size:16px;line-height:1.4}
+body .voucher-create .field .sr-only {height:1px;min-height:0;width:1px;padding:0;border:0}
+body .voucher-create .field__with-logo input {flex:1;width:0}
+body .voucher-create .field :is(.field__hint,.field__error){font-size:13px;line-height:1.45;white-space:normal}
+body .voucher-create .dialog__head {justify-content:space-between;gap:10px}
+body .voucher-create .dialog__actions .btn {padding-inline:6px;white-space:normal}
+body .voucher-create .dialog__actions {background:var(--card);margin-top:0}
+@media(max-height:520px){
+ body .voucher-create .dialog__head {padding-block:8px}
+ body .voucher-create .dialog__head :is(.eyebrow,img){display:none}
+ body .voucher-create .form .dialog__actions {position:static}
+}
+body .app .rescued-panel.rescued-panel--empty {
+  background:linear-gradient(125deg,#0a302a,#105443);color:#fff;
+  display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:12px;align-items:center;
+  padding:20px;border:none;box-shadow:none;min-height:0
+}
+.app .rescued-panel--empty .rescue-cash {grid-column:2;grid-row:1;width:100%;max-width:148px}
+body .app .rescued-panel--empty .rescued-panel__copy {grid-area:1/1;text-align:left}
+body .app .rescued-panel--empty .eyebrow {font:750 18px/1.2 var(--display);letter-spacing:0;text-transform:none;color:white;background:none;padding:0;border:0}
+body .app .rescued-panel--empty .rescued-panel__body {color:#d4efe5;font-size:14px;line-height:1.5}
+body .app .showcase[data-slide="1"] {--deep:#052921;--mid:#08624b;--pop:#15ac79;--tag:#aeffdb}
+body .app .showcase img[src$="cash.webp"].prop2 {width:21%;left:-2%;top:4%}
+body .app .showcase img[src$="cash.webp"].prop1 {width:26%;right:-3%;top:2%}
+.hero-motion {position:absolute;bottom:0;right:0;width:40px;height:40px;background:transparent;border:0;color:#fff;font:700 14px/1 system-ui;z-index:2}
+@media(prefers-reduced-motion:reduce){.hero-motion{display:none}}
+html[data-motion=reduced] .hero-motion{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .showcase .showcase__stage h1,
+ html:not([data-motion=reduced]) .showcase .showcase__art {animation:none}
+ html:not([data-motion=reduced]) .showcase h1 > * {animation:headline-in 440ms cubic-bezier(.19,.8,.22,1) backwards}
+ html:not([data-motion=reduced]) .showcase h1 em {animation-delay:50ms}
+ html:not([data-motion=reduced]) .showcase h1 strong {animation-delay:105ms}
+ html:not([data-motion=reduced]) .showcase .showcase__art img {animation:object-in .62s cubic-bezier(.16,.85,.3,1) backwards}
+ .showcase .prop1{--entry:36px}
+ .showcase .prop0,.showcase .prop2{--entry:-36px}
+}
+@keyframes headline-in {from{opacity:0;translate:0 12px;scale:.95}70%{scale:1.02}to{opacity:1;translate:0;scale:1}}
+@keyframes object-in {from{opacity:0;translate:var(--entry) 12px;scale:.8}to{opacity:1;translate:0;scale:1}}

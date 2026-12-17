@@ -2,7 +2,7 @@
 .app[data-page=home] .page--home:before{content:none}
 .app .counter[hidden],.page--home .next-up[hidden]{display:none!important}
 .showcase{--deep:#49103e;--mid:#90266e;--pop:#e263b4;--tag:#ffaeea;position:relative;isolation:isolate;color:white;overflow:hidden;padding:16px 16px 0;border-radius:26px;background:radial-gradient(ellipse at 50% 125%,var(--pop) 0,var(--mid) 54%,var(--deep) 90%);flex:none}
-.showcase[data-slide="1"]{--deep:#10204f;--mid:#1d53ae;--pop:#46c7ff;--tag:#8debff}
+.showcase[data-slide="1"]{--deep:#052921;--mid:#1d53ae;--pop:#46c7ff;--tag:#8debff}
 .showcase[data-slide="2"]{--deep:#691c28;--mid:#b73a20;--pop:#ffa437;--tag:#ffe687}
 .showcase:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 50% 68%,transparent 0 54px,#fff1 55px 57px,transparent 58px 69px);mask-image:linear-gradient(transparent,#000 55%)}
 .showcase .counter__find{display:flex;gap:8px;align-items:center;max-width:640px;margin:auto}
@@ -70,7 +70,7 @@ body .app .stat-card{position:relative}
 body .app[data-page=home] .page--home{padding-top:0}
 body .app[data-page=home] .page--home .showcase{margin-inline:-16px;border-radius:0 0 26px 26px}
 body .app[data-page=home]:has(.showcase) .topbar{background:#49103e;border-bottom:0;box-shadow:none}
-body .app[data-page=home]:has(.showcase[data-slide="1"]) .topbar{background:#10204f}
+body .app[data-page=home]:has(.showcase[data-slide="1"]) .topbar{background:#052921}
 body .app[data-page=home]:has(.showcase[data-slide="2"]) .topbar{background:#691c28}
 body .app[data-page=home]:has(.showcase) .topbar :is(button,.icon-btn){color:white;background:#ffffff13;border:1px solid #ffffff40}
 }

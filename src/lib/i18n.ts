@@ -282,7 +282,7 @@ const en: Dict = {
   'insights.shelf': 'Shelf',
   'insights.emptyBrands': 'Nothing live to rank yet.',
   'insights.emptyCategories': 'No live balance yet — spend or expire a card and this fills in.',
-  'insights.rescuedEmpty': 'Use a card before it expires and the money it rescued lands here.',
+  'insights.rescuedEmpty': 'Use a voucher before it expires to track the amount saved here.',
   'insights.rescuedShareBody': 'of everything that arrived is spent before it lapses',
   'insights.save': 'save',
   'insights.saves': 'saves',

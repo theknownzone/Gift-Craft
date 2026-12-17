@@ -217,7 +217,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onRev
     <div className="overlay overlay--center" onMouseDown={onClose}>
       <div
         ref={dialogRef}
-        className="dialog glass"
+        className="dialog glass voucher-create"
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-title"
@@ -225,9 +225,9 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onRev
       >
         <header className="dialog__head" role="presentation"><img className="sheet-prop" src="/props/wrapped.webp" alt=""/>
           <div>
-            <p className="eyebrow eyebrow--sm">New record</p>
+            <p className="eyebrow eyebrow--sm">Vouchers</p>
             <h2 id="add-title" className="dialog__title">
-              Add a gift card
+              New voucher
             </h2>
           </div>
           <button
@@ -305,7 +305,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onRev
               <label className="file-drop file-drop--scan" htmlFor="shot">
                 <ImageIcon size={18} />
                 <span className="file-drop__text">Add screenshot</span>
-                <span className="file-drop__hint">Reads code, PIN, balance</span>
+                <span className="file-drop__hint">Read code, PIN and balance</span>
               </label>
             )}
             <input
@@ -323,7 +323,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onRev
 
           <div className="field">
             <label htmlFor="brand">
-              Company {chip('brand')}
+              Brand {chip('brand')}
             </label>
             <div className="field__with-logo">
               {brand.trim().length > 1 && <BrandLogo brand={brand} size={34} />}
@@ -482,7 +482,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onRev
               maxLength={140}
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Where it came from, what you plan to spend it on…"
+              placeholder="Add a note…"
             />
           </div>
 
