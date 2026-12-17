@@ -476,7 +476,9 @@ export function ImportVouchers({
             </label>
             <p className="setting-note">{language==='hi'?'हर वाउचर के बीच एक खाली लाइन रखें। टेबल में कॉलम का नाम ज़रूर दें।':'Separate vouchers with a blank line or include column names in any order.'}</p>
             <code style={{display:'block',whiteSpace:'pre-wrap',fontSize:13,marginBottom:10}}>Brand | Code | PIN | Amount | Expiry</code>
+            <p className="paste-tip">{language==='hi'?'नीचे दबाकर रखें और पेस्ट करें।':'Touch and hold the field below, then tap Paste.'}</p>
             <textarea
+              autoCapitalize="off" autoCorrect="off" autoComplete="off"
               id="import-text"
               ref={firstField}
               className="import__text bulk__textarea"

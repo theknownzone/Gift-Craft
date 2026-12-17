@@ -15,7 +15,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 /** The vault's health score: one dial, one sentence, one way to fix it. */
 export function VaultHealthStrip({ health, loading, onReview, t }: Props) {
   const filled = CIRCUMFERENCE * (health.score / 100)
-  const label = health.liveCards === 0 ? t('health.empty') : t(`health.${health.tone}`)
+  const label = health.liveCards === 0 ? t('health.empty') : t(`health.${health.tone === "good" ? "great" : health.tone}`)
   const note =
     health.liveCards === 0
       ? t('health.noteEmpty')

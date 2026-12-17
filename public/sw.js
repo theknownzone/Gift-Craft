@@ -1,5 +1,5 @@
 /* Card Crate service worker: offline shell, install prompts, reminder taps. */
-const CACHE = 'card-crate-jacket17-sfx1-photo3-intro-live-pocket-vault-7'
+const CACHE = 'card-crate-jacket17-sfx1-photo3-intro-live-pocket-vault-8'
 const posters = 'food fashion groceries shopping travel beauty electronics entertainment gaming apps other'
   .split(' ').map(category => '/covers/cat-' + category + '.webp')
 const pocket = [

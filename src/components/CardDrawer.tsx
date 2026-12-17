@@ -101,6 +101,13 @@ export function CardDrawer(props: DrawerProps) {
   const [menu, setMenu] = useState(false)
   const [flash, setFlash] = useState<'code' | 'pin' | null>(null)
   const [confirmUsed, setConfirmUsed] = useState(false)
+  const confirmBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!confirmUsed) return
+    const box = confirmBox.current
+    box?.focus({preventScroll:true})
+    box?.scrollIntoView({block:'center',behavior:'instant'})
+  }, [confirmUsed])
   const [stamping, setStamping] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const flashTimer = useRef<number | null>(null)
@@ -468,7 +475,7 @@ Thank you,
         </div>
 
         {confirmUsed && (
-          <div className="vdet__confirm" role="alertdialog" aria-label="Mark this voucher used?">
+          <div ref={confirmBox} tabIndex={-1} className="vdet__confirm" role="alertdialog" aria-label="Mark this voucher used?">
             <p className="vdet__confirmText">
               Mark it used? The balance goes to ₹0 and the voucher stays in your history — you can undo it from the
               toast.

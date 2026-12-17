@@ -226,10 +226,7 @@ export function InsightsPage({ onExpired,cards, t, loading, onOpenShelf, onOpenP
       </div>
 
       <div className="insights__grid">
-        <div className="panel">
-          <div className="panel__head">
-            <h2 className="panel__title">{t('home.activity')}</h2>
-          </div>
+        <div className="panel activity-panel">
           <ActivityFeed items={activity} t={t} />
         </div>
         <aside className="home__aside">

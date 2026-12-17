@@ -6,6 +6,7 @@ import './studio.css'
 import './quick-tabs.css'
 import './plus.css'
 import './showcase.css'
+import './mobile.css'
 import { registerServiceWorker } from './lib/notify'
 
 type State = { error: Error | null }

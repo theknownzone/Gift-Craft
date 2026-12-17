@@ -288,6 +288,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
   const tail = code.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase()
   const cls = [
     'zip',
+    pin ? 'zip--with-pin' : '',
     open ? 'is-open' : '',
     compact ? 'zip--compact' : '',
     dragging ? 'is-dragging' : '',

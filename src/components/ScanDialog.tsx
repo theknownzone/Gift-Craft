@@ -62,6 +62,7 @@ type Draft = {
 }
 
 type Props = {
+  paste:()=>void
   manual:()=>void
   bulk:()=>void
   initialSource?: File | string
@@ -189,13 +190,40 @@ function stateFor(draft: Draft, key: FieldKey): string {
   return checkScanFields(draft).find((entry) => entry.key === key)?.state ?? 'ok'
 }
 
-export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, onAdd }: Props) {
+export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onClose, onAdd }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [, setElapsed] = useState(0)
   const [pasteNote, setPasteNote] = useState('')
+  const [pasteDraft, setPasteDraft] = useState<string|null>(null)
+  const [picking, setPicking] = useState('')
+  useEffect(() => {
+    const reset = () => setPicking('')
+    const visible = () => { if(!document.hidden) reset() }
+    document.addEventListener('cancel', reset, true)
+    window.addEventListener('crate-picker-closed', reset)
+    window.addEventListener('focus', reset)
+    document.addEventListener('visibilitychange',visible)
+    return () => {
+      document.removeEventListener('cancel', reset, true)
+      window.removeEventListener('crate-picker-closed', reset)
+      window.removeEventListener('focus', reset)
+      document.removeEventListener('visibilitychange',visible)
+    }
+  }, [])
+  useEffect(() => {
+    if (!picking) return
+    const timer = window.setTimeout(() => setPicking(''), 6000)
+    return () => window.clearTimeout(timer)
+  }, [picking])
+  function startPicker(e: React.MouseEvent<HTMLInputElement>) {
+    if (picking) { e.preventDefault(); return }
+    setPasteNote('')
+    setPicking(e.currentTarget.hasAttribute('capture') ? 'Opening camera…' : 'Opening photos…')
+    feedback('tap')
+  }
   const queue = useRef<{ key: string; file: File }[]>([])
   /** Object URLs for picked screenshots, so the reader has a picture to work on
    *  before OCR returns its own copy. Revoked when the dialog closes. */
@@ -442,18 +470,16 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
     return true
   }
 
-  async function pasteText() {
-    try {
-      const text = await navigator.clipboard.readText()
-      if (!addText(text)) {
-        setPasteNote('Copy the voucher text first, then tap again.')
-      }
-    } catch {
-      setPasteNote('This browser will not hand the clipboard over — copy the text and press Ctrl+V here.')
-    }
+  function pasteText() {
+    setPasteNote('')
+    if (drafts.length === 0) { paste(); return }
+    feedback('tap')
+    setPasteDraft('')
   }
 
   function pick(input: HTMLInputElement) {
+    setPicking('')
+    setPasteNote('')
     accept(input.files)
     input.value = ''
   }
@@ -589,7 +615,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
     <div className="overlay overlay--center" onMouseDown={onClose}>
       <div
         ref={dialogRef}
-        className="dialog dialog--wide"
+        className="dialog dialog--wide scan-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="scan-title"
@@ -615,6 +641,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
           </button>
         </header>
 
+        {picking && <div className="picker-status" role="status">{picking}</div>}
         {drafts.length === 0 ? (
           <div
             className={`scan-drop${dragging ? ' scan-drop--over' : ''}`}
@@ -645,7 +672,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                   type="file"
                   accept="image/*"
                   capture="environment"
-                  onChange={(event) => pick(event.currentTarget)}
+                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
                 />
               </label>
               <label className="btn btn--ghost btn--sm">
@@ -656,14 +683,14 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                   type="file"
                   accept="image/*"
                   multiple
-                  onChange={(event) => pick(event.currentTarget)}
+                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
                 />
               </label>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => void pasteText()}>
                 Paste text
               </button>
             </span>
-            {!busy && <div className="fallback-links"><button onClick={manual}>Enter manually</button><button onClick={bulk}>More imports →</button></div>}
+            {!busy && <div className="fallback-links"><button onClick={()=>{feedback('tap'); manual()}}>Enter manually</button><button onClick={()=>{feedback('tap'); bulk()}}>More imports →</button></div>}
             {pasteNote && <span className="scan-drop__hint field__hint--warn">{pasteNote}</span>}
           </div>
         ) : (
@@ -760,7 +787,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => pick(event.currentTarget)}
+                    onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
                   />
                 </label>
               </div>
@@ -1047,7 +1074,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                   type="file"
                   accept="image/*"
                   capture="environment"
-                  onChange={(event) => pick(event.currentTarget)}
+                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
                 />
               </label>
               <label className="btn btn--ghost btn--sm">
@@ -1057,7 +1084,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                   type="file"
                   accept="image/*"
                   multiple
-                  onChange={(event) => pick(event.currentTarget)}
+                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
                 />
               </label>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => void pasteText()}>
@@ -1079,6 +1106,12 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                   : `Add ${chosen.length} ${chosen.length === 1 ? 'card' : 'cards'}`}
               </button>
             </div>
+            {pasteDraft !== null && <div className="scan-paste">
+              <textarea autoFocus aria-label="Voucher text" placeholder="Touch and hold to paste voucher text" rows={4}
+                value={pasteDraft} onChange={e=>{setPasteDraft(e.target.value);setPasteNote('')}} />
+              <button className="btn" type="button" onClick={()=>{if(addText(pasteDraft))setPasteDraft(null);else setPasteNote('Check the brand and voucher code.')}}>Read text</button>
+              <button className="btn btn--ghost" type="button" onClick={()=>{setPasteDraft(null);setPasteNote('')}}>Cancel</button>
+            </div>}
             {pasteNote && <p className="field__hint field__hint--warn">{pasteNote}</p>}
           </>
         )}

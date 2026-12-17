@@ -1,0 +1,68 @@
+/* Keep the same space for the zip and the revealed credentials. */
+body .zip { --reveal-size: 114px; min-height:var(--reveal-size) }
+body .zip.zip--with-pin { --reveal-size:144px }
+body .zip:not(.is-open) { display:flex; flex-direction:column; justify-content:center }
+body .app .vtk .zip.is-open .zip__inside,
+body .zipcard .zip.is-open .zip__inside {
+  box-sizing:border-box; min-height:var(--reveal-size); justify-content:center;
+  display:flex; flex-direction:column; gap:6px; padding:9px 8px;
+  background:#201e2c!important; color:#fff; border-radius:14px;
+}
+body .zip .zip__inside :is(.zip__code,.zip__pin-value,.zip__pin-label) {
+  color:white; overflow-wrap:anywhere; white-space:normal; margin:0; line-height:1.28;
+}
+body .zip .zip__inside .zip__pin { margin:0; color:#fff }
+body .zip .zip__inside .zip__actions { gap:5px; margin:0; display:flex;flex-wrap:wrap }
+body .zip .zip__actions :is(.zip__copy,.zip__hide) {
+  display:flex;justify-content:center;align-items:center;min-width:0;
+  font-size:13px;min-height:42px;padding:6px 9px;gap:4px;
+  border-radius:11px;background:#d9fc81;color:#141720;border:1px solid #d9fc81;
+}
+body .zip .zip__actions .zip__hide { background:#393646;color:white;border-color:#8e8b99 }
+body .vdet__cred .zip.is-open .zip__inside {padding:0}
+@media(max-width:365px){
+  body .zip .zip__actions :is(.zip__copy,.zip__hide) {font-size:12px;padding-inline:5px}
+}
+body .vault-opening { min-height:55vh;display:grid;justify-items:center;align-content:center;gap:16px;font-weight:700 }
+.vault-opening img {border-radius:20px}
+body .app .vtk .vtk__cover {aspect-ratio:1.66}
+body .app .vtk .vtk__sheen {display:none}
+body :is(.app,.drawer) :is(.cover__art,.ticketPhoto,.folder__cover img,.category-poster img,.category-strip img,.quick-bands img) {
+  opacity:1;filter:saturate(1.09) contrast(1.035);object-fit:cover;object-position:center;
+}
+body .app .folder-logo {width:35px;height:35px}
+body :is(.vtk__mark,.folder-logo,.vdet__mark) img.brand-mark {object-fit:contain!important;max-width:100%;max-height:100%}
+body .app :is(.folder__meta,.vtk__due,.setting-row__hint,.activity__text,.settings-hero__sub) {
+  font-size:13px;line-height:1.45;opacity:1;
+}
+body .app :is(.folder__meta,.setting-row__hint) { color:var(--ink-soft) }
+body .app .activity-panel .activity {display:flex;flex-direction:column;align-items:stretch;gap:12px}
+body .activity-panel .activity__list {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:auto}
+body .activity-panel .activity__item {border-radius:12px;min-height:40px;padding:8px 11px;gap:9px}
+body .activity-panel .activity__text {max-width:none;white-space:normal;overflow-wrap:anywhere}
+body .app .settings-hero__title,body .app .settings-hero__sub {max-width:calc(100% - 64px)}
+body .app .settings-hero__art {width:56px;top:44px;right:12px}
+body .overlay.overlay--center:has(.scan-sheet) {display:flex;justify-content:center;align-items:center;padding:12px}
+body .overlay .dialog.scan-sheet {margin:auto;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:24px}
+body .scan-sheet .scan-graphic {max-height:120px}
+body .scan-sheet .scan-graphic img {max-height:115px;object-fit:contain}
+body .scan-sheet .scan-drop__actions {gap:8px;flex-wrap:wrap;justify-content:center}
+.picker-status {position:sticky;top:0;z-index:5;padding:9px 14px;text-align:center;background:#22202d;color:white;border-radius:14px}
+body textarea,body input {user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important}
+body .scan-paste textarea,body #import-text {width:100%;font-size:16px;min-height:126px}
+@media(pointer:coarse){
+  * {scrollbar-width:none!important}
+  *::-webkit-scrollbar {display:none!important;width:0;height:0}
+}
+/* Reveal copy controls with the code, without a flash over the text. */
+body .vtk .zip__inside::after {display:none}
+body .zip__inside :is(.zip__actions,.zip__pin) {animation:none}
+body .zip .zip__actions button {letter-spacing:normal}
+body .zip.is-open::after {display:none}
+body .zip.is-open {padding-top:0}
+@media(max-width:520px){
+  .app .brand-rank li {grid-template-columns:20px minmax(0,1fr) auto;gap:4px 8px}
+  .app .brand-rank__name {white-space:normal;overflow-wrap:anywhere}
+  .app .brand-rank__value {grid-column:3;grid-row:1}
+  .app .brand-rank__bar {grid-column:2/-1;grid-row:2;height:6px}
+}

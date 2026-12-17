@@ -606,7 +606,15 @@ export default function App() {
 
   const go = useCallback((next: Page, nextView?: View, nextQuery?: string, tab = false) => {
     const old = currentTab.current
-    if (tab && old === next) return
+    if (tab && old === next) {
+      closeAllReveals()
+      if (readScrollTop() > 1) {
+        feedback('tick')
+        const scroller = scrollBox() ?? window
+        scroller.scrollTo({top:0,left:0,behavior:document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
+      }
+      return
+    }
     if (old !== next) {
       tabPositions.current[old] = readScrollTop()
       pendingScroll.current = tab ? tabPositions.current[next] ?? 0 : 0
@@ -2284,7 +2292,7 @@ export default function App() {
       )}
 
       {scanOpen && (
-        <ScanDialog manual={()=>{closeScanner();setAddOpen(true)}} bulk={()=>{closeScanner();openImport()}}
+        <ScanDialog paste={()=>{closeScanner();openImport(undefined,'paste')}} manual={()=>{closeScanner();setAddOpen(true)}} bulk={()=>{closeScanner();openImport()}}
           existingCodes={existingCodes}
           initialSource={reviewSource}
           onClose={closeScanner}

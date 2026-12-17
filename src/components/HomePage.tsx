@@ -122,9 +122,7 @@ export function HomePage({
   if (loading) {
     return (
       <section className="page page--home" aria-busy="true">
-        <div className="skeleton skeleton--hero" />
-        <div className="skeleton skeleton--stat" />
-        <div className="skeleton skeleton--cover" />
+        <div className="vault-opening" role="status"><img src="/crato-192.png" alt="" width="72" height="72"/>{lang==='hi'?'आपका वॉलेट खुल रहा है…':'Opening your crate…'}</div>
       </section>
     )
   }
@@ -195,7 +193,7 @@ export function HomePage({
         </div>
         }/>
       {!searching && bands.length>0 && <div className="quick-bands" aria-label={t('shelf.bands')}>
-        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/covers/cat-other.webp"/>{lang==='hi'?'सभी':'All'}</button>
+        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/covers/present.webp"/>{lang==='hi'?'सभी':'All'}</button>
         {bands.map(b=><button key={b.key} onClick={()=>onGoBand(b.key)}><img src={CATEGORY_COVERS[b.key].src} alt=""/>{t(b.labelKey)}</button>)}
       </div>}
       <section className="counter lit" hidden={searching} data-cat="shopping" aria-labelledby="counter-balance">

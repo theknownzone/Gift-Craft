@@ -28,6 +28,46 @@ public class MainActivity extends Activity {
   private WebView web;
   private ValueCallback<Uri[]> fileCallback;
   private static final int REQ_FILE = 4201;
+  private static final int REQ_CAMERA = 4202;
+  private java.io.File captureFile;
+  private Uri captureUri;
+
+  private void finishPick(Uri[] results) {
+    ValueCallback<Uri[]> pending = fileCallback;
+    fileCallback = null;
+    if (pending != null) pending.onReceiveValue(results);
+    web.evaluateJavascript("window.dispatchEvent(new Event('crate-picker-closed'))",null);
+  }
+
+  private void finishCapture(boolean ok) {
+    if (captureUri != null) revokeUriPermission(captureUri,
+        Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    boolean valid = ok && captureFile != null && captureFile.length() > 0;
+    if (!valid && captureFile != null) captureFile.delete();
+    Uri output = captureUri;
+    captureFile = null;
+    captureUri = null;
+    finishPick(valid ? new Uri[]{output} : null);
+  }
+
+  private void takePhoto() {
+    try {
+      java.io.File dir = new java.io.File(getCacheDir(), "captures");
+      if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException();
+      captureFile = java.io.File.createTempFile("voucher-", ".jpg", dir);
+      captureUri = androidx.core.content.FileProvider.getUriForFile(this,
+          getPackageName()+".updates", captureFile);
+      Intent camera = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+      camera.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, captureUri);
+      camera.setClipData(android.content.ClipData.newRawUri("Voucher",captureUri));
+      camera.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      startActivityForResult(camera, REQ_CAMERA);
+    } catch (java.io.IOException | RuntimeException unavailable) {
+      finishCapture(false);
+      android.widget.Toast.makeText(this, "Camera unavailable. Choose a screenshot instead.",
+          android.widget.Toast.LENGTH_LONG).show();
+    }
+  }
 
   @SuppressLint("SetJavaScriptEnabled")
   @Override
@@ -41,6 +81,13 @@ public class MainActivity extends Activity {
         .build();
 
     web = findViewById(R.id.web);
+    web.setVerticalScrollBarEnabled(false);
+    web.setHorizontalScrollBarEnabled(false);
+    web.setBackgroundColor(getColor(R.color.paper));
+    java.io.File[] captures = new java.io.File(getCacheDir(),"captures").listFiles();
+    if (captures != null) for (java.io.File f : captures) {
+      if (f.lastModified() < System.currentTimeMillis()-3600000L) f.delete();
+    }
     WebSettings settings = web.getSettings();
     settings.setJavaScriptEnabled(true);
     settings.setDomStorageEnabled(true);
@@ -64,7 +111,8 @@ public class MainActivity extends Activity {
       public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
           FileChooserParams params) {
         if (fileCallback != null) {
-          fileCallback.onReceiveValue(null);
+          callback.onReceiveValue(null);
+          return true;
         }
         fileCallback = callback;
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -74,15 +122,20 @@ public class MainActivity extends Activity {
         if (accept != null && accept.length > 0 && accept[0] != null && accept[0].contains("/")) {
           type = accept[0].split(",")[0].trim();
         }
+        if (params.isCaptureEnabled() && type.startsWith("image/")) {
+          takePhoto();
+          return true;
+        }
         intent.setType(type);
         if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
           intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         }
         try {
-          startActivityForResult(Intent.createChooser(intent, "Choose a file"), REQ_FILE);
+          startActivityForResult(intent, REQ_FILE);
         } catch (ActivityNotFoundException missing) {
-          fileCallback = null;
-          return false;
+          finishPick(null);
+          android.widget.Toast.makeText(MainActivity.this,"No file picker available",android.widget.Toast.LENGTH_SHORT).show();
+          return true;
         }
         return true;
       }
@@ -117,7 +170,7 @@ public class MainActivity extends Activity {
     if (state == null) {
       web.loadUrl(START_URL);
     } else {
-      web.restoreState(state);
+      if (web.restoreState(state) == null) web.loadUrl(START_URL);
     }
   }
 
@@ -166,6 +219,10 @@ public class MainActivity extends Activity {
       },"crate-export").start();
       return;
     }
+    if (requestCode == REQ_CAMERA) {
+      finishCapture(resultCode == RESULT_OK);
+      return;
+    }
     if (requestCode == REQ_FILE) {
       Uri[] uris = null;
       if (resultCode == RESULT_OK && data != null) {
@@ -179,10 +236,7 @@ public class MainActivity extends Activity {
           uris = new Uri[] { data.getData() };
         }
       }
-      if (fileCallback != null) {
-        fileCallback.onReceiveValue(uris);
-        fileCallback = null;
-      }
+      finishPick(uris);
       return;
     }
     super.onActivityResult(requestCode, resultCode, data);

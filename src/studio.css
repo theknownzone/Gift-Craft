@@ -33,7 +33,7 @@ body .zip .jacket{position:absolute;inset:0;width:100%!important;height:100%!imp
 body .zip .zip__bar .zip__hit{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;transform:none!important;cursor:grab;border:0!important}
 body .brand-mark{flex-shrink:0;overflow:hidden;object-fit:contain;isolation:isolate}
 body .brand-mark :is(img,svg){max-width:100%;max-height:100%;object-fit:contain}
-body .zip.is-open .zip__inside{background:var(--surface,transparent)!important;padding:12px}
+body .zip.is-open .zip__inside{padding:12px}
 body .dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body .folder-grid>.folder{content-visibility:auto;contain-intrinsic-size:auto 230px}
 body .folder .folder__mark:has(img.brand-mark){width:32px;height:32px;border-radius:10px;top:6px;right:6px;box-sizing:border-box;padding:2px}
