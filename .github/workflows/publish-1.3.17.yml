@@ -28,7 +28,7 @@ jobs:
           latest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==false and .prerelease==false)][0].tag_name // "v0.0.0"')
           echo "Previous latest $latest"
           test "$(printf '%s\n' "$latest" v1.3.17 | sort -V | tail -1)" = v1.3.17
-          gh release create v1.3.17 CardCrate-1.3.17.apk --repo "$GITHUB_REPOSITORY" --target 2ca663cc17ff37e9547a16813f8fd84811b83ae8 --latest --title "Card Crate 1.3.17" --notes "Improved camera and screenshot selection, voucher text import, ZIP readability and mobile layouts. Includes 20 refreshed category and brand covers. Install over 1.3.16 without uninstalling."
+          gh release create v1.3.17 CardCrate-1.3.17.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Card Crate 1.3.17" --notes "Improved camera and screenshot selection, voucher text import, ZIP readability and mobile layouts. Includes 20 refreshed category and brand covers. Install over 1.3.16 without uninstalling."
       - name: Check the public endpoint used by the app
         run: |
           for i in {1..12}; do
