@@ -1,0 +1,43 @@
+name: Publish verified Card Crate 1.3.17
+on:
+  push:
+    branches: [build/card-crate-1.3.17]
+    paths: ['.github/workflows/publish-1.3.17.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CardCrate-1.3.17-signed
+          run-id: 50086241425
+          github-token: ${{ github.token }}
+      - name: Check signed build
+        run: |
+          echo '4446a4c57335dd623963d07cd00d3ae89b83dbfd78b79168ed95fde3f2411fbc  CardCrate-1.3.17.apk' | sha256sum -c -
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --print-certs CardCrate-1.3.17.apk | grep 'b48a7d344a4f1af7d9c4fd87cdbe3fb3182b4ef118cb771d99ea141d1be9b660'
+      - name: Publish stable release with verified asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==false and .prerelease==false)][0].tag_name // "v0.0.0"')
+          echo "Previous latest $latest"
+          test "$(printf '%s\n' "$latest" v1.3.17 | sort -V | tail -1)" = v1.3.17
+          gh release create v1.3.17 CardCrate-1.3.17.apk --repo "$GITHUB_REPOSITORY" --target 2ca663cc17ff37e9547a16813f8fd84811b83ae8 --latest --title "Card Crate 1.3.17" --notes "Improved camera and screenshot selection, voucher text import, ZIP readability and mobile layouts. Includes 20 refreshed category and brand covers. Install over 1.3.16 without uninstalling."
+      - name: Check the public endpoint used by the app
+        run: |
+          for i in {1..12}; do
+            if curl -fsS -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json && jq -e '.tag_name=="v1.3.17" and .draft==false and .prerelease==false and .assets[0].name=="CardCrate-1.3.17.apk" and .assets[0].size==23695950' latest.json; then
+              jq -c '{tag_name,html_url,assets:[.assets[] | {name,size,browser_download_url,digest}]}' latest.json
+              curl -fsSL --retry 3 "$(jq -r '.assets[0].browser_download_url' latest.json)" -o downloaded.apk
+              echo '4446a4c57335dd623963d07cd00d3ae89b83dbfd78b79168ed95fde3f2411fbc  downloaded.apk' | sha256sum -c -
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1
