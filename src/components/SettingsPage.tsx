@@ -1,3 +1,4 @@
+import {PrivacyTools} from './Pulse'
 import { CURRENCIES, type Settings } from '../lib/settings'
 import { money } from '../lib/cards'
 import type { Translate } from '../lib/i18n'
@@ -102,6 +103,7 @@ function Row({
   )
 }
 
+const GROUP_ART:Record<string,string>={'set-look':'paint','set-feel':'sound','set-remind':'bell','set-privacy':'lock'}
 function Group({
   id,
   icon,
@@ -119,7 +121,7 @@ function Group({
     <section className="settings-group" aria-labelledby={`${id}-title`} id={id}>
       <header className="settings-group__head">
         <span className="settings-group__tile" aria-hidden="true">
-          {icon}
+          {GROUP_ART[id]?<img src={'/props/'+GROUP_ART[id]+'.webp'} alt=""/>:icon}
         </span>
         <div className="settings-group__text">
           <h2 className="settings-group__title" id={`${id}-title`}>
@@ -183,6 +185,7 @@ export function SettingsPage({
   onReplayIntro,
 }: Props) {
   const reminders = settings.reminderDays
+  const nativeAlerts=!!window.CrateAlerts
   const lastImport = readHistory()[0]
   const permission = notificationsGranted ? t('settings.allowed') : t('settings.notAllowed')
 
@@ -427,6 +430,9 @@ export function SettingsPage({
           title={t('settings.reminders')}
           blurb={t('settings.remindBlurb')}
         >
+          <p className="setting-note">{nativeAlerts?
+            'Android checks around 9 AM local time, outside quiet hours. Delivery may be delayed by battery settings. Only dates and counts are scheduled.':
+            'Web reminders are checked while Card Crate is open. Keep notifications allowed. A closed browser cannot schedule offline alerts here.'}</p>
           <Row label={t('settings.remindMe')} hint={t('settings.remindHint')}>
             <div className="chip-grid">
               {REMINDER_CHOICES.map((day) => {
@@ -509,9 +515,9 @@ export function SettingsPage({
             hint={notificationsGranted ? t('settings.notificationsOn') : t('settings.notificationsOff')}
           >
             <div className="row-actions">
-              <button type="button" className="btn" onClick={onEnableNotifications}>
+              <button type="button" className="btn" onClick={settings.notifications && notificationsGranted?()=>onChange({notifications:false}):onEnableNotifications}>
                 {settings.notifications && notificationsGranted
-                  ? t('settings.notificationsCheck')
+                  ? (settings.language==='hi'?'बंद करें':'Turn off')
                   : t('settings.notificationsAllow')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={onTestNotification}>
@@ -520,7 +526,7 @@ export function SettingsPage({
             </div>
           </Row>
           <p className="setting-note">
-            {notificationsGranted ? t('settings.notificationsNote') : t('settings.remindersBlocked')}
+            {!reminders.length?'Choose at least one day to receive reminders.':settings.notifications&&notificationsGranted?'Reminders enabled · '+reminders.map(d=>d===0?'Expiry day':d+'d before').join(' · '):'Reminders are off.'}
           </p>
         </Group>
 
@@ -530,6 +536,10 @@ export function SettingsPage({
           title={t('settings.privacyData')}
           blurb={t('settings.privacyBlurb')}
         >
+          <PrivacyTools settings={settings} change={onChange} lock={lockEnabled}/>
+          <Row label="Privacy Mode" hint="Cover Home, Shelf and Insights until switched off. Use App lock to protect access." value={settings.privacyMode?'ON':'OFF'} onPress={()=>onChange({privacyMode:!settings.privacyMode})}>
+            <Switch on={!!settings.privacyMode} label="Privacy Mode" onToggle={()=>onChange({privacyMode:!settings.privacyMode})}/>
+          </Row>
           <h3 className="settings-sub-title">{t('settings.lockTitle')}</h3>
           <Row
             label={t('settings.lock')}
@@ -684,6 +694,8 @@ export function SettingsPage({
           title={t('settings.updates')}
           blurb={t('settings.updatesBlurb')}
         >
+          <p className="setting-note">Saved on this device. Before updating or switching phones, keep a password-locked backup. Uninstalling or clearing storage can erase your vault.</p>
+          <button type="button" className="btn" onClick={onEncryptedBackup}>{t('data.encrypted')}</button>
           <AppUpdates t={t} />
         </Group>
 

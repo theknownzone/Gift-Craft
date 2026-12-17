@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/crate_panel" android:orientation="vertical" android:background="@drawable/crate_surface"
+ android:gravity="center_vertical" android:padding="14dp" android:layout_width="match_parent" android:layout_height="match_parent">
+ <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CARD CRATE" android:textColor="#FFCE72" android:textSize="12sp" android:textStyle="bold"/>
+ <TextView android:id="@+id/crate_total" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Open vault" android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold"/>
+ <TextView android:id="@+id/crate_due" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balance hidden" android:textColor="#EFE9FE" android:textSize="12sp"/>
+</LinearLayout>

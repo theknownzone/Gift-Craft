@@ -1,0 +1,20 @@
+dialog.wc-intro {
+  position:fixed; inset:0; width:100%;height:100%;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;outline:none;z-index:99999;overflow:hidden;user-select:none;color:#fff8e8;
+  background:transparent;
+  font-family:Gabarito,sans-serif;transition:opacity .35s;
+  --pop:cubic-bezier(.2,.89,.24,1.18);--accent:#ffad58;
+}
+.wc-intro[open]{display:grid;place-items:center}
+.wc-intro::backdrop{background:transparent}
+.wc-intro .wc-bar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:16px;display:flex;justify-content:space-between;z-index:5}
+.wc-bar button{background:#241927ed;color:#fff;border:1px solid #fff5;border-radius:40px;min-height:44px;padding:0 18px;font:600 15px Gabarito,sans-serif;cursor:pointer}
+dialog.wc-studio{background:#07090e;transition:opacity .22s ease-in-out}
+.wc-studio.wc-landing{opacity:0}
+.wc-studio button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wc-studio .wc-bar button{background:#0a0d14d9}
+.wc-studio .signal-start{position:absolute;z-index:10;bottom:15%;left:50%;transform:translateX(-50%);background:#ffc05a;color:#15132e;border:2px solid #181825;box-shadow:0 5px 24px #0006;padding:14px 22px;font:800 19px Gabarito,sans-serif;white-space:nowrap;border-radius:30px;cursor:pointer}
+dialog.wc-studio{background:radial-gradient(ellipse at top,#142855,#080b21 78%)}
+.wc-studio canvas{display:block;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:min(100%,250vw);max-height:100%;pointer-events:none}
+.wc-studio .wc-bar button:last-child{margin-left:auto}
+.wc-studio .wc-bar button:focus-visible{outline:2px solid #6cf5ff;outline-offset:3px}

@@ -80,6 +80,7 @@ export interface GiftCard {
   /** Optional PIN printed next to the code on many gift cards. */
   pin: string
   value: number
+  paid?: number
   originalValue: number
   expiry: string
   category: Category
@@ -149,6 +150,9 @@ export type Settings = {
   language: Language
   theme: 'light' | 'dark'
   accent: AccentId
+  shakeCover?: boolean
+  widget?: boolean
+  privacyMode?: boolean
   reduceMotion: boolean
   sounds: boolean
   haptics: boolean

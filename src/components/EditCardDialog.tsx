@@ -2,18 +2,19 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BarcodeFormat, Category, GiftCard, ItemType } from '../types'
 import { CATEGORIES, ITEM_TYPES, ITEM_TYPE_KEYS } from '../types'
-import { isoIn, normalizeCode } from '../lib/cards'
+import { normalizeCode } from '../lib/cards'
 import { fromPaise, parseAmount } from '../lib/money'
 
 type Props = {
   card: GiftCard
+  existingCodes: Set<string>
   onClose: () => void
   onSave: (card: GiftCard) => void
   onDelete: (card: GiftCard) => void
 }
 
 /** Every field a card carries, editable in one sheet. */
-export function EditCardDialog({ card, onClose, onSave, onDelete }: Props) {
+export function EditCardDialog({ card, existingCodes, onClose, onSave, onDelete }: Props) {
   const [brand, setBrand] = useState(card.brand)
   const [itemType, setItemType] = useState<ItemType>(card.itemType ?? 'giftcard')
   const [category, setCategory] = useState<Category>(card.category)
@@ -21,7 +22,7 @@ export function EditCardDialog({ card, onClose, onSave, onDelete }: Props) {
   const [pin, setPin] = useState(card.pin)
   const [value, setValue] = useState(String(fromPaise(card.value)))
   const [originalValue, setOriginalValue] = useState(String(fromPaise(card.originalValue)))
-  const [expiry, setExpiry] = useState(card.expiry || isoIn(365))
+  const [expiry, setExpiry] = useState(card.expiry || '')
   const [receivedFrom, setReceivedFrom] = useState(card.receivedFrom ?? '')
   const [occasion, setOccasion] = useState(card.occasion ?? '')
   const [tags, setTags] = useState((card.tags ?? []).join(', '))
@@ -35,15 +36,25 @@ export function EditCardDialog({ card, onClose, onSave, onDelete }: Props) {
       setError('A brand and a code of at least three characters are required.')
       return
     }
-    const balance = parseAmount(value) ?? 0
-    const original = Math.max(balance, parseAmount(originalValue) ?? 0)
+    if (normalizeCode(code) !== normalizeCode(card.code) && existingCodes.has(normalizeCode(code))) {
+      setError('That code is already on the shelf.')
+      return
+    }
+    const balance = parseAmount(value)
+    const initial = parseAmount(originalValue)
+    if (balance === null || initial === null) {
+      setError('Enter a valid balance and original amount with up to two decimal places.')
+      return
+    }
+    const original = Math.max(balance, initial)
     onSave({
       ...card,
       brand: brand.trim(),
       itemType,
       category,
-      code: normalizeCode(code),
-      pin: pin.replace(/[^0-9a-zA-Z]/g, ''),
+      code: code.trim(),
+      codeRaw: code.trim(),
+      pin: pin.trim(),
       value: balance,
       originalValue: original,
       expiry,
@@ -56,7 +67,9 @@ export function EditCardDialog({ card, onClose, onSave, onDelete }: Props) {
         .slice(0, 8),
       note,
       barcodeFormat: format,
-      status: balance === 0 && card.status === 'active' ? 'used' : card.status,
+      status: balance === card.value || card.status === 'archived' ? card.status
+        : balance > 0 ? 'active' : 'used',
+      closeKind: balance !== card.value && balance > 0 ? undefined : card.closeKind,
     })
   }
 

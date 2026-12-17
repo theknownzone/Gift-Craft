@@ -37,7 +37,6 @@ export async function createLock(
       biometricId: null,
       createdAt: new Date().toISOString(),
     }
-    await writeMeta(LOCK_KEY, config)
     return { config, key: null }
   }
   const key = await deriveKey(pin, salt)
@@ -50,7 +49,6 @@ export async function createLock(
     biometricId: null,
     createdAt: new Date().toISOString(),
   }
-  await writeMeta(LOCK_KEY, config)
   return { config, key }
 }
 
@@ -117,7 +115,6 @@ export async function enrolBiometric(config: LockConfig): Promise<LockConfig | n
     })) as PublicKeyCredential | null
     if (!credential) return null
     const next: LockConfig = { ...config, biometricId: toBase64(new Uint8Array(credential.rawId)) }
-    await writeMeta(LOCK_KEY, next)
     return next
   } catch {
     return null

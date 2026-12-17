@@ -7,85 +7,10 @@ import { BrandSeal, CardStock } from './CardStock'
 
 type CoverArt = { src: string; alt: string }
 
-/**
- * Hand-drawn covers, one illustration per merchant, bundled under /covers.
- * Same frame, same ink line, same cream stock; only the composition changes.
- */
-export const COVER_W = 390
-export const COVER_H = 220
-
-export const MERCHANT_COVERS: Record<string, CoverArt> = {
-  Blinkit: {
-    src: '/covers/blinkit.svg',
-    alt: 'A butter-yellow grocery tote with leafy greens and a baguette peeking over the rim',
-  },
-  Zepto: {
-    src: '/covers/zepto.svg',
-    alt: 'A violet delivery crate in three-quarter view with a milk carton leaning out',
-  },
-  Croma: {
-    src: '/covers/croma.svg',
-    alt: 'Headphones with the cable looping around a price tag',
-  },
-  MakeMyTrip: {
-    src: '/covers/makemytrip.svg',
-    alt: 'A cream suitcase on wheels with a boarding pass sticking out of it',
-  },
-  Zomato: {
-    src: '/covers/zomato.svg',
-    alt: 'A red takeaway bag leaning forward with a curling receipt at its edge',
-  },
-  Swiggy: {
-    src: '/covers/swiggy.svg',
-    alt: 'An orange delivery scooter seen from the side with a rear food bag',
-  },
-  Amazon: {
-    src: '/covers/amazon.svg',
-    alt: 'A kraft parcel with an open folded flap and a dangling gift tag',
-  },
-  Flipkart: {
-    src: '/covers/flipkart.svg',
-    alt: 'A blue and yellow shopping bag with tissue paper beside a paler bag',
-  },
-  BookMyShow: {
-    src: '/covers/bookmyshow.svg',
-    alt: 'Two overlapping cinema tickets with a torn stub and a projector beam',
-  },
-  Starbucks: {
-    src: '/covers/starbucks.svg',
-    alt: 'A close-cropped coffee cup with a textured sleeve and a steam doodle',
-  },
-  Myntra: {
-    src: '/covers/myntra.svg',
-    alt: 'A cream dress on a wooden hanger with a swinging price tag',
-  },
-  Nykaa: {
-    src: '/covers/nykaa.svg',
-    alt: 'An open lipstick beside a round compact',
-  },
-  BigBasket: {
-    src: '/covers/bigbasket.svg',
-    alt: 'A wire basket with leafy greens and a milk bottle peeking over the rim',
-  },
-  Lenskart: {
-    src: '/covers/lenskart.svg',
-    alt: 'Round spectacles with a cleaning cloth tucked through one arm',
-  },
-}
-
-const CATEGORY_COVERS: Record<Category, CoverArt> = {
-  Food: { src: '/covers/cat-food.svg', alt: 'A noodle bowl with steam and chopsticks' },
-  Fashion: { src: '/covers/cat-fashion.svg', alt: 'A dress on a hanger with a price tag' },
-  Groceries: { src: '/covers/cat-groceries.svg', alt: 'A woven grocery basket with greens' },
-  Shopping: { src: '/covers/cat-shopping.svg', alt: 'A paper shopping bag with a price tag' },
-  Travel: { src: '/covers/cat-travel.svg', alt: 'A paper plane with a dashed flight path' },
-  Beauty: { src: '/covers/cat-beauty.svg', alt: 'A dropper bottle with a leaf' },
-  Electronics: { src: '/covers/cat-electronics.svg', alt: 'An open laptop with a charger cable' },
-  Entertainment: { src: '/covers/cat-entertainment.svg', alt: 'A film clapperboard with a star' },
-  Gaming: { src: '/covers/cat-gaming.svg', alt: 'A game controller with two round buttons' },
-  Apps: { src: '/covers/cat-apps.svg', alt: 'A phone showing a grid of app tiles' },
-  Other: { src: '/covers/cat-other.svg', alt: 'An envelope with a voucher peeking out' },
-}
+import { CATEGORY_COVERS, MERCHANT_COVERS } from '../lib/art'
+export { CATEGORY_COVERS, MERCHANT_COVERS }
+export const COVER_W=312
+export const COVER_H=208
 
 export function coverFor(brand: string, category: Category): CoverArt & { known: boolean } {
   const entry = findBrand(brand)
@@ -127,7 +52,7 @@ export function VoucherCover({ brand, category, suffix, onOpen, openLabel, bare 
           alt={art.alt}
           width={COVER_W}
           height={COVER_H}
-          loading="lazy"
+          loading="eager"
           decoding="async"
         />
         <CardStock tint={tint} />

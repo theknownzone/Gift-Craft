@@ -4,7 +4,7 @@ import type { Category, GiftCard } from '../types'
 import { CATEGORIES } from '../types'
 import { isoIn, newCard, normalizeCode } from '../lib/cards'
 import { parseAmount } from '../lib/money'
-import { extractCard } from '../lib/extract'
+import { extractCard, extractCards } from '../lib/extract'
 import { BRAND_NAMES, findBrand } from '../lib/brands'
 import { scanScreenshot } from '../lib/ocr'
 import { feedback } from '../lib/feedback.ts'
@@ -17,6 +17,7 @@ type Props = {
   initialBrand?: string
   initialImage?: File
   onClose: () => void
+  onReview: (source: File | string) => void
   onAdd: (card: GiftCard) => void
 }
 
@@ -25,7 +26,7 @@ type AutoFields = Partial<Record<'brand' | 'code' | 'pin' | 'value' | 'expiry', 
 
 const MAX_IMAGE_BYTES = 12_000_000
 
-export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClose, onAdd }: Props) {
+export function AddCardDialog({ existingCodes, initialBrand, initialImage, onReview, onClose, onAdd }: Props) {
   const brandRef = useRef<HTMLInputElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const [brand, setBrand] = useState(initialBrand ?? '')
@@ -33,7 +34,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
   const [pin, setPin] = useState('')
   const [value, setValue] = useState('')
   const [expiry, setExpiry] = useState('')
-  const [category, setCategory] = useState<Category>('Shopping')
+  const [category, setCategory] = useState<Category>(findBrand(initialBrand ?? '')?.category ?? 'Shopping')
   const [categoryTouched, setCategoryTouched] = useState(false)
   const [note, setNote] = useState('')
   const [image, setImage] = useState<string | null>(null)
@@ -42,6 +43,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
   const [scanStage, setScanStage] = useState<'reading' | 'loading'>('loading')
   const [scanProgress, setScanProgress] = useState(0)
   const [auto, setAuto] = useState<AutoFields>({})
+  const [batch, setBatch] = useState<{ source: File | string; count: number }>()
   const [scanDone, setScanDone] = useState(false)
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
         return
       }
       const text = event.clipboardData?.getData('text/plain') ?? ''
+      if (event.target instanceof HTMLInputElement && !text.includes('\n')) return
       if (text.trim().length > 6) {
         event.preventDefault()
         textRef.current(text)
@@ -86,6 +89,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
         return
       }
 
+      setBatch(undefined)
       setScanning(true)
       setScanDone(false)
       setScanProgress(0)
@@ -98,6 +102,10 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
         })
 
         setImage(result.shot)
+        if (result.pages.length > 1) {
+          setBatch({source: file, count: result.pages.length})
+          return
+        }
         const filled: AutoFields = {}
         if (!brand && result.brand) {
           setBrand(result.brand.value)
@@ -141,7 +149,13 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
   scanRef.current = (file: File) => void scan(file)
 
   textRef.current = (raw: string) => {
-    const result = extractCard(raw)
+    const pages = extractCards(raw)
+    if (pages.length > 1) {
+      setBatch({source: raw, count: pages.length})
+      return
+    }
+    setBatch(undefined)
+    const result = pages[0] ?? extractCard(raw)
     if (result.brand && !brand.trim()) setBrand(result.brand.value)
     if (result.code && !code.trim()) setCode(result.code.value)
     if (result.pin && !pin.trim()) setPin(result.pin.value)
@@ -182,7 +196,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
       newCard({
         brand: cleanBrand,
         code: cleanCode,
-        pin: pin.replace(/\D/g, '').slice(0, 8),
+        pin: pin.trim(),
         value: amount,
         expiry,
         category,
@@ -209,7 +223,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
         aria-labelledby="add-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <header className="dialog__head" role="presentation">
+        <header className="dialog__head" role="presentation"><img className="sheet-prop" src="/props/wrapped.webp" alt=""/>
           <div>
             <p className="eyebrow eyebrow--sm">New record</p>
             <h2 id="add-title" className="dialog__title">
@@ -227,6 +241,12 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
         </header>
 
         <form className="form" onSubmit={submit} noValidate>
+          {batch && <div role="status">
+            <p>Found {batch.count} vouchers. Review them together or continue with manual entry.</p>
+            <button type="button" className="btn btn--primary" onClick={() => onReview(batch.source)}>
+              Review all {batch.count} vouchers
+            </button>
+          </div>}
           <div className="field">
             <label htmlFor="shot">Screenshot</label>
             {image ? (
@@ -376,8 +396,8 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
               name="pin"
               className="mono-input"
               value={pin}
-              inputMode="numeric"
-              onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
+              inputMode="text"
+              onChange={(event) => setPin(event.target.value)}
               placeholder={scanDone && !pin ? 'Not read — check' : 'Optional'}
               autoComplete="off"
               aria-describedby="pin-hint"
@@ -385,7 +405,7 @@ export function AddCardDialog({ existingCodes, initialBrand, initialImage, onClo
             <p className={`field__hint${scanDone && !pin ? ' field__hint--warn' : ''}`} id="pin-hint">
               {scanDone && !pin
                 ? 'The scan found no PIN — type the number printed next to the code.'
-                : 'Optional — the short number printed next to the code.'}
+                : 'Optional — the PIN printed next to the code.'}
             </p>
           </div>
 

@@ -7,7 +7,7 @@ import { folderClock } from '../lib/folders'
 import { BAND_META, CATEGORY_LIT, folderCategory } from '../lib/categories'
 import { brandColor, daysUntil, money } from '../lib/cards'
 import { BrandLogo, isWordmark } from './BrandLogo'
-import { CardStock } from './CardStock'
+
 import { VoucherTicket } from './VoucherTicket'
 import { ArrowIcon } from './Icons'
 import { COVER_H, COVER_W, coverFor } from './VoucherCover'
@@ -94,7 +94,7 @@ export function BrandFolders({
     const category = folderCategory(open)
     return (
       <section
-        className="folder-open"
+        className="folder-open" style={{'--tint':brandColor(open.brand)} as CSSProperties}
         aria-label={`${open.brand} folder`}
         data-cat={CATEGORY_LIT[category]}
       >
@@ -168,14 +168,14 @@ export function BrandFolders({
       {folders.map((folder) => {
         const category = folderCategory(folder)
         const meta = META_BY_CAT.get(category)
-        const art = coverFor(folder.brand, folder.cards[0]?.category ?? 'Other')
+        const art = coverFor(folder.brand, category)
         const count = countLabel(folder.count, t, 'shelf.voucherOne', 'shelf.voucherMany')
         const detail = folderDetail(folder, t)
         return (
           <button
             key={folder.key}
             type="button"
-            className="folder"
+            className="folder" data-stack={folder.count>1}
             data-cat={CATEGORY_LIT[category]}
             style={
               {
@@ -190,9 +190,6 @@ export function BrandFolders({
               folder.balance,
             )} ${t('folder.usable')}. ${detail}`}
           >
-            <span className="folder__tab" aria-hidden="true">
-              <span className="folder__tab-chip">{count}</span>
-            </span>
             <span className="folder__stack">
               <span className="folder__sheet">
                 <span
@@ -209,16 +206,10 @@ export function BrandFolders({
                     loading="lazy"
                     decoding="async"
                   />
-                  <CardStock tint={brandColor(folder.brand)} />
-                  <span className="folder__badge">{meta ? t(meta.labelKey) : t('band.other')}</span>
-                  <span
-                    className={`folder__mark${isWordmark(folder.brand) ? ' folder__mark--word' : ''}`}
-                  >
-                    <BrandLogo brand={folder.brand} size={34} />
-                  </span>
                 </span>
                 <span className="folder__body">
                   <span className="folder__title">
+                    <span className={`folder-logo${isWordmark(folder.brand)?' is-wide':''}`}><BrandLogo brand={folder.brand} size={31}/></span>
                     <span className="folder__name">{folder.brand}</span>
                   </span>
                   <span className="folder__foot">
@@ -231,7 +222,7 @@ export function BrandFolders({
                       {folderClock(folder)}
                     </span>
                   </span>
-                  <span className="folder__meta">{detail}</span>
+                  <span className="folder__meta">{folder.count>1?count+" · ":""}{detail}</span>
                 </span>
               </span>
             </span>

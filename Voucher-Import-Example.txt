@@ -1,0 +1,13 @@
+Brand Name: Blinkit
+Voucher Code: DEMO-BK-778899
+Voucher PIN: 0012
+Amount: 500
+Balance: 500
+Valid Till: 2031-12-31
+
+Brand Name: Flipkart
+Voucher Code: DEMO-FK-445566
+Voucher PIN: 0088
+Amount: 1000
+Balance: 650
+Valid Till: 2031-11-30

@@ -1,0 +1,71 @@
+/* Motion-free navigation with one hit target per tab. */
+:root { --ink-ghost:#594d46; --ink-soft:#403532; --rim: #30213821; --shade:#2d172010; --selected:#30233d; --on-selected:#fff; }
+:root[data-theme=dark] { --ink-ghost:#c1c1d0; --ink-soft:#e0dfe9; --rim:#ffffff26; --shade:#0002; --selected:#ffcd70; --on-selected:#201723; }
+body .main .page {animation:none!important}
+html,body,.main {scroll-behavior:auto!important}
+body :is(.dock,.rail__link,.category-strip,.poster-row,.folder,.chip,button[role=tab]),
+body :is(.dock,.rail__link,.category-strip,.poster-row,.folder,.chip,button[role=tab]) * {
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+body :is(.dock,.rail,.category-strip,.poster-row) button {touch-action:manipulation}
+body :is(.dock,.category-strip,.poster-row) button > *,body .rail__link > * {pointer-events:none}
+body .dock {background:var(--card);border:1px solid var(--rim);box-shadow:0 6px 22px #110c251f;backdrop-filter:none}
+body .dock .dock__link,body .dock .dock__link svg,body .dock .dock__link:active,body .dock .dock__scan:active,body .rail__link:active {
+  transform:none!important;transition:none!important;animation:none!important;
+}
+body .dock .dock__link {color:var(--ink-soft);background:transparent;box-shadow:none;min-width:0;letter-spacing:0}
+body .dock .dock__link.is-on {background:var(--selected);color:var(--on-selected)}
+body .dock .dock__link.is-on::before {content:none}
+body :is(.dock,.rail,.category-strip,.poster-row) button:focus:not(:focus-visible){outline:none}
+body :is(.dock,.rail,.category-strip,.poster-row) button:focus-visible {outline:3px solid var(--ink);outline-offset:1px}
+body :is(.setting-row__hint,.settings-hero__sub,.sample__hint,.zipcard__hint,.data-row__hint,.shelf__hint,.quick-card__hint) {color:var(--ink-soft);opacity:1}
+body :is(input,textarea)::placeholder{color:var(--ink-ghost);opacity:1}
+body .topbar__brand {box-shadow:none;border:1px solid var(--rim)}
+body .counter.lit,body .next-up article {border:1px solid var(--rim);box-shadow:0 6px 16px var(--shade);overflow:hidden}
+body .counter .btn {box-shadow:none;border:1px solid var(--rim)}
+body .category-strip,.poster-row {
+  display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain;
+  padding:5px 3px 8px;min-width:0;max-width:100%;scroll-snap-type:x proximity;
+}
+.category-strip::-webkit-scrollbar,.poster-row::-webkit-scrollbar{display:none}
+.category-strip button,.category-poster{flex:none;scroll-snap-align:start;color:var(--ink);background:var(--card);border:1px solid var(--rim)}
+.category-strip button{border-radius:100px;padding:0 16px;min-height:44px;font-size:14px;font-weight:700}
+.category-strip button[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
+.category-poster {width:clamp(150px,42vw,216px);text-align:left;border-radius:19px;overflow:hidden;padding:0 0 13px;box-shadow:0 3px 8px var(--shade)}
+.category-poster img {display:block;width:100%;aspect-ratio:2;object-fit:cover}
+.category-poster span,.category-poster strong {display:block;padding-inline:13px;overflow-wrap:anywhere}
+.category-poster span {margin:10px 0 2px;color:var(--ink-soft);font-size:14px;font-weight:650}
+.category-poster strong {font-size:19px;letter-spacing:-.025em}
+body .folder-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(156px,100%),1fr));gap:16px 12px}
+body .folder-grid .folder {position:relative;padding:0;margin:0;min-width:0;transform:none;background:none;border:none;box-shadow:none}
+body .folder .folder__stack {display:block;padding:0;margin:0;height:100%}
+body .folder .folder__stack::before,body .folder .folder__stack::after,body .folder .folder__sheet::before,body .folder .folder__sheet::after,
+body .folder .folder__tab::before,body .folder .folder__tab::after {display:none}
+body .folder .folder__sheet {border-radius:18px;overflow:hidden;display:block;height:100%;background:var(--card);border:1px solid var(--rim);box-shadow:0 4px 12px var(--shade);transform:none}
+body .folder .folder__cover {aspect-ratio:1.62;border:0;border-radius:0;display:block}
+body .folder .folder__body {background:var(--card);padding:11px 12px;display:grid;gap:4px;text-align:left}
+body .folder .folder__name {color:var(--ink);font-size:15px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+body .folder .folder__balance {font-weight:750;line-height:1.3;color:var(--ink);font-size:19px;font-family:inherit}
+body .folder .folder__clock:not(.is-hot),body .folder .folder__meta {color:var(--ink-ghost);opacity:1;font-size:12px}
+body .folder .folder__tab {position:absolute;inset:auto auto auto 9px;top:9px;z-index:4;display:block;padding:0;margin:0;background:none;border:none;box-shadow:none;height:auto;width:auto}
+body .folder .folder__tab-chip {display:block;font-size:11px;color:white;background:#21192be8;padding:4px 8px;border:0;border-radius:20px;line-height:1.25}
+body .folder .folder__mark {width:37px;height:37px;box-sizing:border-box;overflow:hidden;padding:3px;border-radius:11px}
+body .folder .folder__mark--word {width:50px;height:26px;border-radius:8px}
+body img.brand-mark {object-fit:contain!important;object-position:center;box-sizing:border-box;padding:2px;background-color:white;flex-shrink:0}
+body .folder .folder__mark img.brand-mark {padding:0;border-radius:7px!important}
+body .folder .folder__mark .brand-mark--logo {display:grid;place-items:center;overflow:hidden}
+body .folder .folder__mark .brand-mark--logo svg {transform:none!important}
+body .cover .cover__stage {aspect-ratio:1.68}
+@media(max-width:380px){body .folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}body .folder .folder__body{padding:9px}body .folder .folder__mark{top:5px;right:5px}body .folder .folder__tab{top:6px;left:5px}}
+body .folder .folder__meta {white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+body .folder .folder__balance {overflow-wrap:anywhere}
+body .folder .folder__cover .cardstock {display:none}
+body .folder .folder__cover {box-shadow:none}
+body .folder .folder__mark .brand-mark__letters {font-size:12px!important}
+@media(max-width:350px){
+  body .folder .folder__tab-chip {font-size:10px;padding:4px 6px}
+  body .folder .folder__mark {width:32px;height:32px}
+  body .dock .dock__link span {font-size:10px}
+}
+.poster-row .category-poster {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}

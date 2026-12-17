@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { categoryColor, money, numberText } from '../lib/cards.ts'
 import type { CategorySlice, MonthPoint } from '../lib/insights.ts'
 
-/** Counts a number up on mount and rolls to a new value when it changes. */
+/** Keep the first frame accurate and animate only actual changes. */
 export function useCountUp(target: number, duration = 900): number {
   const [value, setValue] = useState(target)
-  const from = useRef(0)
+  const from = useRef(target)
   const frame = useRef(0)
 
   useEffect(() => {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
+    if (from.current === target || reduce || document.documentElement.dataset.motion === 'reduced') {
+      from.current = target
       setValue(target)
       return
     }
@@ -19,7 +20,8 @@ export function useCountUp(target: number, duration = 900): number {
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - t, 3)
-      setValue(origin + (target - origin) * eased)
+      from.current = origin + (target - origin) * eased
+      setValue(from.current)
       if (t < 1) frame.current = requestAnimationFrame(tick)
       else from.current = target
     }

@@ -70,8 +70,14 @@ async function writeAll(cards: GiftCard[]): Promise<void> {
   const store = tx.objectStore(CARDS)
   const keep = new Set(cards.map((card) => card.id))
   const existing = (await wrap(store.getAllKeys())) as string[]
-  for (const key of existing) if (!keep.has(key)) store.delete(key)
-  for (const card of cards) store.put(card)
+  try {
+    for (const key of existing) if (!keep.has(key)) store.delete(key)
+    for (const card of cards) store.put(card)
+  } catch (error) {
+    // Synchronous clone errors must not commit the deletes or a partial batch.
+    tx.abort()
+    throw error
+  }
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error ?? new Error('Could not save the vault'))
@@ -85,23 +91,17 @@ async function writeAll(cards: GiftCard[]): Promise<void> {
  * for them, so a first run never silently doubles the totals.
  */
 export async function readCards(): Promise<GiftCard[]> {
+  if (!hasIdb()) return legacyCards() ?? []
+  // An unreadable database is not an empty vault. Never replace it with a stale copy.
+  const stored = await readAll()
+  if (localStorage.getItem(MIGRATED)) return stored
   const legacy = legacyCards()
-  if (!hasIdb()) return legacy ?? []
-  try {
-    const stored = await readAll()
-    if (stored.length > 0) {
-      if (legacy && !localStorage.getItem(MIGRATED)) localStorage.setItem(MIGRATED, '1')
-      return stored
-    }
-    if (legacy && legacy.length > 0) {
-      await writeAll(legacy)
-      localStorage.setItem(MIGRATED, '1')
-      return legacy
-    }
-    return []
-  } catch {
-    return legacy ?? []
+  if (legacy?.length) {
+    if (!stored.length) await writeAll(legacy)
+    localStorage.setItem(MIGRATED, '1')
+    if (!stored.length) return legacy
   }
+  return stored
 }
 
 export async function writeCards(cards: GiftCard[]): Promise<void> {
@@ -117,13 +117,9 @@ export async function readMeta<T>(key: string): Promise<T | null> {
     const raw = localStorage.getItem(`card-crate.meta.${key}`)
     return raw ? (JSON.parse(raw) as T) : null
   }
-  try {
-    const db = await openDb()
-    const value = await wrap(db.transaction(META, 'readonly').objectStore(META).get(key))
-    return (value as T) ?? null
-  } catch {
-    return null
-  }
+  const db = await openDb()
+  const value = await wrap(db.transaction(META, 'readonly').objectStore(META).get(key))
+  return (value as T) ?? null
 }
 
 export async function writeMeta<T>(key: string, value: T | null): Promise<void> {
@@ -149,13 +145,9 @@ export async function writeMeta<T>(key: string, value: T | null): Promise<void> 
 
 export async function readSealed(): Promise<string | null> {
   if (!hasIdb()) return localStorage.getItem('card-crate.sealed')
-  try {
-    const db = await openDb()
-    const value = await wrap(db.transaction(SEALED, 'readonly').objectStore(SEALED).get('vault'))
-    return typeof value === 'string' ? value : null
-  } catch {
-    return null
-  }
+  const db = await openDb()
+  const value = await wrap(db.transaction(SEALED, 'readonly').objectStore(SEALED).get('vault'))
+  return typeof value === 'string' ? value : null
 }
 
 export async function writeSealed(blob: string | null): Promise<void> {
@@ -223,11 +215,15 @@ export function writeSettings(settings: Settings): void {
 /** Removes every stored copy of the vault, including the legacy one. */
 export async function clearEverything(): Promise<void> {
   try {
+    localStorage.removeItem('card-crate.imports.v1')
+    localStorage.removeItem('card-crate.import.pending.v1')
+    localStorage.removeItem('card-crate.notified.v1')
     localStorage.removeItem(STORAGE_KEY)
     localStorage.removeItem(SETTINGS_KEY)
     localStorage.removeItem(MIGRATED)
     localStorage.removeItem('card-crate.sealed')
     localStorage.removeItem('card-crate.lock')
+    localStorage.removeItem('card-crate.meta.lock')
   } catch {
     /* nothing else to clean */
   }
@@ -240,5 +236,28 @@ export async function clearEverything(): Promise<void> {
   await new Promise<void>((resolve) => {
     tx.oncomplete = () => resolve()
     tx.onerror = () => resolve()
+  })
+}
+
+// Switching the PIN, the encrypted snapshot and the plain rows must be all-or-nothing.
+export async function commitLock(config:import('./crypto.ts').LockConfig|null, cards:GiftCard[], sealed:string|null, imports:string|null) {
+  if(!hasIdb())throw new Error('IndexedDB required to change app lock')
+  const db=await openDb()
+  const tx=db.transaction([CARDS,META,SEALED],'readwrite')
+  const store=tx.objectStore(CARDS)
+  try {
+    store.clear()
+    if(!sealed)for(const card of cards)store.put(card)
+    const meta=tx.objectStore(META)
+    if(config)meta.put(config,'lock')
+    else meta.delete('lock')
+    if(imports)meta.put(imports,'import-log')
+    else meta.delete('import-log')
+    if(sealed)tx.objectStore(SEALED).put(sealed,'vault')
+    else tx.objectStore(SEALED).delete('vault')
+  }catch(err){tx.abort();throw err}
+  await new Promise<void>((resolve,reject)=>{
+    tx.oncomplete=()=>resolve()
+    tx.onabort=()=>reject(tx.error??new Error('Lock change cancelled'))
   })
 }

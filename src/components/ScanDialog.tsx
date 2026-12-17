@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Category, GiftCard } from '../types'
 import { CATEGORIES } from '../types'
-import { ScanFrameDoodle } from './Doodles'
+
 import { newCard, normalizeCode } from '../lib/cards'
 import { parseAmount } from '../lib/money'
 import { prewarmOcr, scanParallelism, scanScreenshot, type ScanStage } from '../lib/ocr'
@@ -62,6 +62,9 @@ type Draft = {
 }
 
 type Props = {
+  manual:()=>void
+  bulk:()=>void
+  initialSource?: File | string
   existingCodes: Set<string>
   onClose: () => void
   onAdd: (cards: GiftCard[]) => void
@@ -186,7 +189,7 @@ function stateFor(draft: Draft, key: FieldKey): string {
   return checkScanFields(draft).find((entry) => entry.key === key)?.state ?? 'ok'
 }
 
-export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
+export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, onAdd }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [busy, setBusy] = useState(false)
@@ -214,6 +217,8 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
   useEffect(() => {
     const held = previews.current
     return () => {
+      abortRef.current?.abort()
+      queue.current.length = 0
       held.forEach((url) => URL.revokeObjectURL(url))
       held.clear()
     }
@@ -319,12 +324,14 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
         ),
       )
       let lastPaint = 0
+      let lastStage: ScanStage | undefined
       try {
         const result = await scanScreenshot(
           item.file,
           (stage, progress) => {
             const now = performance.now()
-            if (now - lastPaint < 120 && progress < 1) return
+            if (signal?.aborted || (lastStage === stage && now - lastPaint < 120 && progress < 1)) return
+            lastStage = stage
             lastPaint = now
             setDrafts((prev) =>
               prev.map((draft) =>
@@ -341,7 +348,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
           const cropFor = (page: ScanResult) => {
             const amount = page.value?.value
             if (!amount || !result.amountChecks) return undefined
-            return result.amountChecks.find((entry) => entry.uncertain && entry.chosen === amount)?.crop
+            return result.amountChecks.find((entry) => entry.uncertain && entry.chosen === amount && (entry.pageIndex == null || entry.pageIndex === pages.indexOf(page)))?.crop
           }
           const next = prev.map((draft) =>
             draft.key === item.key
@@ -393,7 +400,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
     }
   }
 
-  function accept(files: FileList | null) {
+  function accept(files: FileList | File[] | null) {
     if (!files || files.length === 0) return
     const images = Array.from(files)
       .filter((file) => file.type.startsWith('image/') || IMAGE_NAME.test(file.name))
@@ -464,6 +471,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
         .map((item) => item.getAsFile())
         .filter((file): file is File => Boolean(file))
       if (files.length === 0) {
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
         const text = event.clipboardData?.getData('text/plain') ?? ''
         if (text.trim().length > 0 && addText(text)) event.preventDefault()
         return
@@ -476,6 +484,16 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
   }, [])
+
+  // Wait until the dialog is mounted. StrictMode cancels the first scheduled pass.
+  useEffect(() => {
+    if (!initialSource) return
+    const timer = window.setTimeout(() => {
+      if (typeof initialSource === 'string') addText(initialSource)
+      else acceptRef.current([initialSource])
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [initialSource])
 
   function patch(key: string, changes: Partial<Draft>) {
     setDrafts((prev) =>
@@ -612,13 +630,11 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
               accept(event.dataTransfer.files)
             }}
           >
-            <ScanFrameDoodle className="scan-drop__doodle" />
+            <span className="scan-graphic"><img src="/props/pink.webp" alt=""/></span>
             <ImageIcon size={26} />
-            <span className="scan-drop__title">Shoot it or drop it here</span>
+            <span className="scan-drop__title">Scan a voucher</span>
             <span className="scan-drop__hint">
-              Take a photo of the card, or pick screenshots you already saved — or paste one with
-              Ctrl+V. Company, code, PIN, balance and expiry are read on this device — nothing
-              leaves your phone. Check against the screenshot before you save.
+              Keep the code and expiry in frame. Scanning stays on this device. Review the details before saving.
             </span>
             <span className="scan-drop__actions">
               <label className="btn btn--primary btn--sm">
@@ -647,6 +663,7 @@ export function ScanDialog({ existingCodes, onClose, onAdd }: Props) {
                 Paste text
               </button>
             </span>
+            {!busy && <div className="fallback-links"><button onClick={manual}>Enter manually</button><button onClick={bulk}>More imports →</button></div>}
             {pasteNote && <span className="scan-drop__hint field__hint--warn">{pasteNote}</span>}
           </div>
         ) : (

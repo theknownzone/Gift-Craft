@@ -1,3 +1,4 @@
+import {Peek,Price} from './Pulse'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import type { GiftCard } from '../types'
@@ -45,10 +46,11 @@ import {
  * Edit, pin, archive and delete live in the three-dot menu.
  */
 export type DrawerProps = {
+  onPrice:(paid?:number)=>void
   card: GiftCard
   onClose: () => void
-  onCopy: (card: GiftCard) => void | Promise<void>
-  onCopyPin?: (card: GiftCard) => void | Promise<void>
+  onCopy: (card: GiftCard) => void | Promise<boolean>
+  onCopyPin?: (card: GiftCard) => void | Promise<boolean>
   onSpend: (cardId: string, amount: number, note: string, at: string) => void
   onUndoSpend: (cardId: string, spendId: string) => void
   onMarkUsed: (card: GiftCard) => void
@@ -174,8 +176,9 @@ export function CardDrawer(props: DrawerProps) {
 
   async function copyField(field: 'code' | 'pin') {
     try {
-      if (field === 'code') await onCopy(card)
-      else await onCopyPin?.(card)
+      setFlash(null)
+      const ok = field === 'code' ? await onCopy(card) : await onCopyPin?.(card)
+      if (ok === false) return
       if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
       setFlash(field)
       flashTimer.current = window.setTimeout(() => setFlash(null), 1500)
@@ -386,6 +389,7 @@ Thank you,
         </div>
 
         <section className="vdet__cred" aria-label="Voucher code and PIN">
+          {card.status==='active' && card.code && <Peek key={'peek'+card.id} code={card.code}/>}
           <TearReveal
             key={card.id}
             code={card.code}
@@ -502,6 +506,7 @@ Thank you,
           </section>
         )}
 
+        {card.originalValue>0 && <Price key={card.id} card={card} save={props.onPrice}/>}
         <details className="drawer__section vfold">
           <summary className="vfold__head">
             <span className="drawer__title">Spend log</span>

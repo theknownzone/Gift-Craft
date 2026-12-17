@@ -443,20 +443,20 @@ export function cratoTone(expression: CratoExpression): CratoTone {
 }
 
 const LABELS: Record<CratoExpression, string> = {
-  sleeping: 'Crato is asleep',
-  idle: 'Crato is content',
-  curious: 'Crato is curious',
-  scanning: 'Crato is scanning',
-  excited: 'Crato found vouchers',
-  saved: 'Crato saved your vouchers',
-  duplicate: 'Crato spotted a duplicate',
-  expiring: 'Crato is worried about an expiry',
-  celebrate: 'Crato is celebrating',
-  empty: 'Crato is waiting for a first voucher',
-  failed: 'Crato could not read that',
-  love: 'Crato likes that',
-  question: 'Crato is not sure about a field',
-  wink: 'Crato winked',
+  sleeping: 'Neo is asleep',
+  idle: 'Neo is content',
+  curious: 'Neo is curious',
+  scanning: 'Neo is scanning',
+  excited: 'Neo found vouchers',
+  saved: 'Neo saved your vouchers',
+  duplicate: 'Neo spotted a duplicate',
+  expiring: 'Neo is worried about an expiry',
+  celebrate: 'Neo is celebrating',
+  empty: 'Neo is waiting for a first voucher',
+  failed: 'Neo could not read that',
+  love: 'Neo likes that',
+  question: 'Neo is not sure about a field',
+  wink: 'Neo winked',
 }
 
 export function cratoLabel(expression: CratoExpression): string {

@@ -1,12 +1,14 @@
+import {Showcase} from './Showcase'
+import {Brief} from './Pulse'
 import { useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
+
 import type { GiftCard, Language, View } from '../types'
 import type { Translate } from '../lib/i18n'
-import { daysUntil, expiryLabel, money } from '../lib/cards'
+import { currencySymbol, daysUntil, expiryLabel, money } from '../lib/cards'
 import { nextToSpend, type Totals } from '../lib/insights'
 import { buildIndex, searchCards } from '../lib/search'
 import { Crate, Crato } from './Crato'
-import { CategoryArt } from './CategoryArt'
+import { CATEGORY_COVERS } from './VoucherCover'
 import type { Band } from '../lib/categories'
 import type { Category } from '../types'
 import { WeekStrip } from './WeekStrip'
@@ -17,6 +19,7 @@ import { CountUp } from './Charts'
 import { ArrowIcon, PasteIcon, PlusIcon, ScanIcon, SearchIcon, VaultIcon } from './Icons'
 
 type Props = {
+  recent: string[]
   cards: GiftCard[]
   totals: Totals
   t: Translate
@@ -52,7 +55,7 @@ function greeting(t: Translate): string {
  * more. Reporting sits below, and the numbers themselves live in Insights.
  */
 export function HomePage({
-  cards,
+  recent, cards,
   totals,
   t,
   lang,
@@ -73,6 +76,7 @@ export function HomePage({
   bands,
   onGoBand,
 }: Props) {
+  const [slide,setSlide]=useState(0)
   const [query, setQuery] = useState('')
   const [activeHit, setActiveHit] = useState(0)
   const index = useMemo(() => buildIndex(cards), [cards])
@@ -94,6 +98,7 @@ export function HomePage({
   const nextReason = useMemo(() => {
     if (!next) return ''
     const days = daysUntil(next.expiry)
+    if (!Number.isFinite(days)) return expiryLabel(next)
     if (days < 0) return t('next.lapsed')
     if (days === 0) return t('pane.expiresToday')
     if (days === 1) return t('next.tomorrow')
@@ -126,74 +131,8 @@ export function HomePage({
 
   return (
     <section className="page page--home">
-      <header className="home-head">
-        <div className="home-head__text">
-          <p className="eyebrow">
-            {new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-          </p>
-          <h1 className="home__greeting">
-            {greeting(t)}
-            <span className="home__dot">.</span>
-          </h1>
-        </div>
-      </header>
-
-      <section className="counter lit" data-cat="shopping" aria-labelledby="counter-balance">
-        <div className="counter__top">
-          <div className="counter__balance">
-            <h2 className="counter__label" id="counter-balance">
-              {t('home.usable')}
-            </h2>
-            <p className="counter__value">
-              <span className="counter__currency" aria-hidden="true">
-                ₹
-              </span>
-              <CountUp value={totals.outstanding} />
-            </p>
-            <p className="counter__meta">
-              {totals.liveCards} {totals.liveCards === 1 ? t('home.liveCard') : t('home.liveCards')}
-              {totals.wasted > 0 && (
-                <>
-                  <span className="counter__sep">·</span>
-                  {money(totals.wasted)} {t('home.alreadyLapsed')}
-                </>
-              )}
-            </p>
-          </div>
-          <span className="counter__crate">
-            <Crate
-              size="md"
-              plate="CARD CRATE"
-              face={<Crato chrome="bare" label={t('home.usable')} />}
-              className={batchPulse > 0 ? 'crate--pulse' : undefined}
-            />
-          </span>
-        </div>
-
-        <div className="counter__acts">
-          <button type="button" className="btn btn--primary counter__paste" onClick={onImport}>
-            <VaultIcon size={19} /> {t('home.import')}
-          </button>
-          <div className="counter__row">
-            <button type="button" className="btn counter__scan" onClick={onScan}>
-              <ScanIcon size={18} /> {t('home.screenshot')}
-            </button>
-            <button type="button" className="btn counter__scan" onClick={onPaste}>
-              <PasteIcon size={18} /> {t('home.pasteText')}
-            </button>
-          </div>
-          {pendingReview > 0 && (
-            <button type="button" className="counter__review" onClick={onContinue}>
-              <span className="counter__reviewText">{t('home.continueReview')}</span>
-              <span className="counter__count">{pendingReview}</span>
-            </button>
-          )}
-        </div>
-
+      <Showcase cards={cards} value={totals.outstanding} hi={lang==='hi'} index={slide} select={setSlide}
+        go={onGoShelf} add={onAdd} searching={searching} search={
         <div className="counter__find">
           <form
             className="home-search counter__search"
@@ -252,11 +191,73 @@ export function HomePage({
               </button>
             )}
           </form>
+          {searching&&<Crato size="xs" expression="curious" gaze={Math.min(.8,trimmed.length*.15-.9)} />}
         </div>
+        }/>
+      {!searching && bands.length>0 && <div className="quick-bands" aria-label={t('shelf.bands')}>
+        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/covers/cat-other.webp"/>{lang==='hi'?'सभी':'All'}</button>
+        {bands.map(b=><button key={b.key} onClick={()=>onGoBand(b.key)}><img src={CATEGORY_COVERS[b.key].src} alt=""/>{t(b.labelKey)}</button>)}
+      </div>}
+      <section className="counter lit" hidden={searching} data-cat="shopping" aria-labelledby="counter-balance">
+        <div className="counter__top">
+          <div className="counter__balance">
+            <p className="salute">{greeting(t)}</p>
+            <h2 className="counter__label" id="counter-balance">
+              {t('home.usable')}
+            </h2>
+            <p className="counter__value">
+              <span className="counter__currency" aria-hidden="true">
+                {currencySymbol()}
+              </span>
+              <CountUp value={totals.outstanding} />
+            </p>
+            <p className="counter__meta">
+              {totals.liveCards} {totals.liveCards === 1 ? t('home.liveCard') : t('home.liveCards')}
+              {totals.wasted > 0 && (
+                <>
+                  <span className="counter__sep">·</span>
+                  {money(totals.wasted)} {t('home.alreadyLapsed')}
+                </>
+              )}
+            </p>
+          </div>
+          <span className="counter__crate">
+            {batchPulse>0 && <img key={batchPulse} className="added-spark" src="/props/crate.webp" alt=""/>}
+            <Crate
+              size="md"
+              plate="CARD CRATE"
+              face={<Crato chrome="bare" gaze={slide===2 ? .55 : slide===1 ? -.55 : undefined} gazeY={slide===0 ? undefined : -.45} label={t('home.usable')} />}
+              className={batchPulse > 0 ? 'crate--pulse' : undefined}
+            />
+          </span>
+        </div>
+
+        {!searching && <Brief cards={cards} open={onOpenCard} q="" hi={lang==='hi'}/>}
+        <div className="counter__acts">
+          <button type="button" className="btn btn--primary counter__paste" onClick={onImport}>
+            <VaultIcon size={19} /> {t('home.import')}
+          </button>
+          <div className="counter__row">
+            <button type="button" className="btn counter__scan" onClick={onScan}>
+              <ScanIcon size={18} /> {t('home.screenshot')}
+            </button>
+            <button type="button" className="btn counter__scan" onClick={onPaste}>
+              <PasteIcon size={18} /> {t('home.pasteText')}
+            </button>
+          </div>
+          {pendingReview > 0 && (
+            <button type="button" className="counter__review" onClick={onContinue}>
+              <span className="counter__reviewText">{t('home.continueReview')}</span>
+              <span className="counter__count">{pendingReview}</span>
+            </button>
+          )}
+        </div>
+
       </section>
 
       {searching && (
         <section className="hsearch" id="home-search-results" aria-label={t('home.searchResults')}>
+          <Brief cards={cards} open={onOpenCard} q={trimmed} hi={lang==='hi'}/>
           <div className="hsearch__head">
             <p className="hsearch__title">
               {hits.length > 0 ? t('home.searchResults') : t('home.searchNoMatch')}
@@ -315,6 +316,10 @@ export function HomePage({
         </section>
       )}
 
+      {!searching && recent.some(id=>cards.some(c=>c.id===id)) && <div className="recent-strip">
+        <b>{lang==='hi'?'हाल में देखे':'Recent'}</b>
+        {recent.map(id=>{const c=cards.find(x=>x.id===id);return c?<button key={id} onClick={()=>onOpenCard(id)}><BrandLogo brand={c.brand} size={22}/>{c.brand}</button>:null})}
+      </div>}
       <section className="next-up" aria-labelledby="next-up-title" hidden={searching}>
         <div className="next-up__head">
           <h2 className="next-up__title" id="next-up-title">
@@ -330,7 +335,7 @@ export function HomePage({
           />
         ) : (
           <article className="next-up__empty">
-            <span className="next-up__emptyArt" aria-hidden="true">
+            <span className="next-up__emptyArt" aria-hidden="true"><img src="/props/crate.webp" alt=""/>
               <Crato size="sm" expression="empty" chrome="bare" decorative className="next-up__emptyFace" />
             </span>
             <div>
@@ -342,9 +347,7 @@ export function HomePage({
                     <button type="button" className="btn btn--primary" onClick={onAdd}>
                       <PlusIcon size={18} /> {t('home.addFirst')}
                     </button>
-                    <button type="button" className="btn" onClick={onImport}>
-                      {t('home.import')}
-                    </button>
+
                     <button type="button" className="linkbtn" onClick={onLoadDemo}>
                       {t('home.loadDemo')}
                     </button>
@@ -370,30 +373,19 @@ export function HomePage({
         )}
       </section>
 
-      {bands.length > 0 && (
+      {!searching && bands.length > 0 && (
         <section className="home__bands" aria-labelledby="home-bands-title">
           <div className="panel__head">
             <h2 className="panel__title" id="home-bands-title">
               {t('shelf.bands')}
             </h2>
           </div>
-          <div
-            className="home__bandRow"
-            style={{ '--band-cols': Math.min(6, Math.max(2, bands.length)) } as CSSProperties}
-          >
-            {bands.slice(0, 6).map((band) => (
-              <button
-                key={band.key}
-                type="button"
-                className="homeband"
-                onClick={() => onGoBand(band.key)}
-                style={{ '--band': band.accent, '--band-ink': band.onAccent } as CSSProperties}
-              >
-                <span className="homeband__art" aria-hidden="true">
-                  <CategoryArt icon={band.icon} accent={band.accent} size={48} />
-                </span>
-                <span className="homeband__name">{t(band.labelKey)}</span>
-                <span className="homeband__money">{money(band.balance)}</span>
+          <div className="poster-row">
+            {bands.map(band => (
+              <button key={band.key} type="button" className="category-poster" onClick={() => onGoBand(band.key)}>
+                <img src={CATEGORY_COVERS[band.key].src} alt="" decoding="async" loading="lazy" />
+                <span>{t(band.labelKey)}</span>
+                <strong>{money(band.balance)}</strong>
               </button>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import type { GiftCard } from '../types'
 import { CATEGORIES } from '../types.ts'
+import { fromPaise } from './money.ts'
 import { formatDate, isoToday, money, normalizeCode } from './cards.ts'
 
 export type Backup = {
@@ -24,29 +25,31 @@ function cleanCard(raw: unknown): GiftCard {
   if (!card || typeof card.brand !== 'string' || typeof card.code !== 'string') {
     throw new Error('A card in this file is missing its company or code')
   }
+  if (!card.brand.trim() || !normalizeCode(card.code)) throw new Error('Missing company or voucher code')
   const value = Number(card.value)
-  if (!Number.isFinite(value) || value <= 0) {
+  if (card.value == null || String(card.value).trim() === '' || !Number.isFinite(value) || value < 0) {
     throw new Error(`"${card.brand}" has no readable balance`)
   }
   const expiry = typeof card.expiry === 'string' ? card.expiry : ''
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) {
+  if (expiry && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) {
     throw new Error(`"${card.brand}" has no readable expiry date`)
   }
   const category = CATEGORIES.includes(card.category as GiftCard['category'])
     ? (card.category as GiftCard['category'])
     : 'Other'
   return {
+    ...card,
     id: typeof card.id === 'string' && card.id ? card.id : `card-${Math.random().toString(36).slice(2, 10)}`,
     brand: card.brand.trim().slice(0, 60),
-    code: normalizeCode(card.code),
-    pin: typeof card.pin === 'string' ? card.pin.replace(/\D/g, '').slice(0, 8) : '',
-    value: Math.round(value),
-    originalValue: Math.round(Number(card.originalValue) || value),
+    code: card.codeRaw?.trim() || card.code.trim(),
+    pin: typeof card.pin === 'string' ? card.pin.trim() : '',
+    value,
+    originalValue: Number(card.originalValue) || value,
     expiry,
     category,
     note: typeof card.note === 'string' ? card.note.slice(0, 140) : '',
     image: typeof card.image === 'string' ? card.image : null,
-    status: card.status === 'used' ? 'used' : 'active',
+    status: card.status === 'archived' || card.status === 'used' ? card.status : 'active',
     addedAt: /^\d{4}-\d{2}-\d{2}$/.test(card.addedAt ?? '')
       ? (card.addedAt as string)
       : new Date().toISOString().slice(0, 10),
@@ -58,7 +61,7 @@ function cleanCard(raw: unknown): GiftCard {
               typeof spend.id === 'string' && spend.id
                 ? spend.id
                 : `spend-${Math.random().toString(36).slice(2, 10)}`,
-            amount: Math.round(Number(spend.amount)),
+            amount: Number(spend.amount),
             at: typeof spend.at === 'string' ? spend.at : new Date().toISOString(),
             note: typeof spend.note === 'string' ? spend.note.slice(0, 80) : '',
           }))
@@ -90,14 +93,14 @@ function cell(value: string | number): string {
 }
 
 export function cardsToCsv(cards: GiftCard[]): string {
-  const head = ['Company', 'Code', 'PIN', 'Balance', 'Original', 'Spent', 'Expires', 'Shelf', 'Status', 'Note', 'Added']
+  const head = ['Company', 'Code', 'PIN', 'Balance (INR)', 'Original (INR)', 'Spent (INR)', 'Expires', 'Category', 'Status', 'Note', 'Added']
   const rows = cards.map((card) => [
     card.brand,
     card.code,
     card.pin ?? '',
-    card.value,
-    card.originalValue,
-    card.originalValue - card.value,
+    fromPaise(card.value),
+    fromPaise(card.originalValue),
+    fromPaise(card.originalValue - card.value),
     card.expiry,
     card.category,
     card.status,
@@ -147,7 +150,36 @@ export function cardsToText(cards: GiftCard[], now = new Date()): string {
   return `${lines.join('\n')}\n`
 }
 
-export function downloadFile(name: string, body: string, type: string): void {
+export function mergeBackup(current:GiftCard[],incoming:GiftCard[]){
+  const keys=new Set(current.map(c=>normalizeCode(c.code)))
+  const ids=new Set(current.map(c=>c.id))
+  const merged=current.slice()
+  for(const card of incoming){
+    const key=normalizeCode(card.code)
+    if(!key || !card.brand.trim() || keys.has(key) || ids.has(card.id))continue
+    keys.add(key)
+    ids.add(card.id)
+    merged.push(card)
+  }
+  return merged
+}
+
+declare global {interface Window{CrateExport?:{save(name:string,body:string,mime:string):void}}}
+let busy=false
+export async function downloadFile(name: string, body: string, type: string):Promise<boolean> {
+  if(window.CrateExport){
+    if(busy)return false
+    busy=true
+    return new Promise(resolve=>{
+      const done=(e:Event)=>{
+        busy=false
+        window.removeEventListener('crate-export',done)
+        resolve((e as CustomEvent).detail===true)
+      }
+      window.addEventListener('crate-export',done)
+      try{window.CrateExport!.save(name,body,type)}catch{done(new Event('error'))}
+    })
+  }
   const url = URL.createObjectURL(new Blob([body], { type }))
   const link = document.createElement('a')
   link.href = url
@@ -156,4 +188,5 @@ export function downloadFile(name: string, body: string, type: string): void {
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return true
 }

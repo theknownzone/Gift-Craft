@@ -2,6 +2,9 @@ import type { GiftCard } from '../types.ts'
 import { CATEGORIES } from '../types.ts'
 import { isoIn, makeId, normalizeCard, normalizeCode } from './cards.ts'
 import { deriveKey, openJson, randomSalt, sealJson } from './crypto.ts'
+import { parseAmount } from './money.ts'
+import { readDate } from './voucherImport.ts'
+import { findBrand } from './brands.ts'
 import { parseBackup } from './backup.ts'
 
 const ITERATIONS = 210_000
@@ -111,7 +114,7 @@ const HINTS: Record<CsvField, string[]> = {
   pin: ['pin', 'cvv'],
   value: ['value', 'balance', 'amount', 'left'],
   expiry: ['expiry', 'expires', 'valid till', 'validity', 'date'],
-  category: ['category', 'type'],
+  category: ['category', 'type', 'shelf'],
   note: ['note', 'notes', 'comment'],
 }
 
@@ -120,54 +123,49 @@ export function guessMapping(headers: string[]): CsvMapping {
   const mapping: CsvMapping = {}
   const lower = headers.map((header) => header.trim().toLowerCase())
   for (const field of Object.keys(HINTS) as CsvField[]) {
-    const index = lower.findIndex((header) => HINTS[field].some((hint) => header.includes(hint)))
+    const candidates=lower.map((h,i)=>({h,i})).filter(({h})=>field!=='code'||!/(pin|cvv|amount|value|brand|date|expiry|balance|security)/.test(h))
+    const match=candidates.find(({h})=>HINTS[field].includes(h))??candidates.find(({h})=>HINTS[field].some(hint=>h.includes(hint)))
+    const index=match?.i??-1
     if (index >= 0) mapping[field] = index
   }
   return mapping
 }
 
 function toAmount(raw: string): number {
-  const clean = raw.replace(/[^0-9.]/g, '')
-  const value = Number.parseFloat(clean)
-  return Number.isFinite(value) ? Math.round(value) : 0
+  return parseAmount(raw.replace(/^(?:INR|Rs\.?)\s*/i, '')) ?? 0
 }
 
-function toExpiry(raw: string): string {
-  const value = raw.trim()
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
-  const slash = value.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/)
-  if (slash) {
-    const [, a, b, year] = slash
-    const day = Number(a) <= 31 && Number(b) <= 12 ? a : b
-    const month = Number(a) <= 31 && Number(b) <= 12 ? b : a
-    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
-  }
-  const parsed = new Date(value)
-  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10)
-  return isoIn(365)
+function toExpiry(raw:string){
+  const date=readDate(raw.trim())
+  return date?.iso??''
 }
 
 export function mapCsvRows(rows: string[][], mapping: CsvMapping, startIndex = 1): GiftCard[] {
   if (mapping.brand === undefined || mapping.code === undefined) {
     throw new Error('Pick which column holds the brand and which holds the code.')
   }
+  // Older Card Crate exports wrote integer paise under this exact header.
+  const oldExport = startIndex === 1 && rows[0]?.join(',') ===
+    'Company,Code,PIN,Balance,Original,Spent,Expires,Shelf,Status,Note,Added'
   const cards: GiftCard[] = []
   for (const row of rows.slice(startIndex)) {
     const brand = (row[mapping.brand] ?? '').trim()
     const code = normalizeCode(row[mapping.code] ?? '')
     if (!brand || code.length < 3) continue
-    const amount = mapping.value !== undefined ? toAmount(row[mapping.value] ?? '') : 0
+    const raw = mapping.value !== undefined ? row[mapping.value] ?? '' : ''
+    const amount = oldExport && mapping.value === 3 && /^\d+$/.test(raw) ? Number(raw) : toAmount(raw)
     const categoryRaw = mapping.category !== undefined ? (row[mapping.category] ?? '').trim() : ''
-    const category = CATEGORIES.find((entry) => entry.toLowerCase() === categoryRaw.toLowerCase()) ?? 'Other'
+    const category = CATEGORIES.find((entry) => entry.toLowerCase() === categoryRaw.toLowerCase()) ?? findBrand(brand)?.category ?? 'Other'
     cards.push(
       normalizeCard({
         id: makeId(),
         brand,
         code,
-        pin: mapping.pin !== undefined ? (row[mapping.pin] ?? '').replace(/\D/g, '').slice(0, 12) : '',
+        pin: mapping.pin !== undefined ? (row[mapping.pin] ?? '').trim() : '',
+        moneyUnit: 'paise',
         value: amount,
         originalValue: amount,
-        expiry: mapping.expiry !== undefined ? toExpiry(row[mapping.expiry] ?? '') : isoIn(365),
+        expiry: mapping.expiry !== undefined ? toExpiry(row[mapping.expiry] ?? '') : '',
         category,
         note: mapping.note !== undefined ? (row[mapping.note] ?? '').slice(0, 140) : '',
         image: null,

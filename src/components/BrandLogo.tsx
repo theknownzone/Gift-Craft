@@ -14,7 +14,7 @@ const WORDMARK_BOX: Record<string, { y: number; h: number; w: number }> = {
 /** True when the brand's logo is a wide wordmark, so the tile needs to be wide. */
 export function isWordmark(brand: string): boolean {
   const entry = findBrand(brand)
-  return Boolean(entry && WORDMARK_BOX[entry.name])
+  return Boolean(entry && !localIcons[entry.name] && WORDMARK_BOX[entry.name])
 }
 
 function contrastWithWhite(r: number, g: number, b: number): number {
@@ -153,6 +153,11 @@ function HandMark({ brand, size }: { brand: string; size: number }) {
   return null
 }
 
+const localIcons: Record<string, string> = {
+  Amazon:'amazon', BookMyShow:'bms', Myntra:'myntra', Nykaa:'nykaa', Zepto:'zepto', Zomato:'zomato', Croma:'croma', MakeMyTrip:'mmt',
+  Flipkart: 'fk', Blinkit: 'blinkit', Swiggy: 'swiggy', 'Google Play': 'play',
+}
+
 /**
  * The company's own mark when we have it, otherwise a colour-coded monogram.
  * Always decorative: the brand name is written next to it.
@@ -162,6 +167,11 @@ export function BrandLogo({ brand, size = 44, className }: Props) {
   const mark = entry ? BRAND_MARKS[entry.name] : undefined
   const color = entry?.color ?? brandColor(brand)
   const box = { width: size, height: size, borderRadius: Math.round(size * 0.28) }
+
+  const icon = entry && localIcons[entry.name]
+  if (icon) return <img aria-hidden="true" alt="" className={`brand-mark ${className ?? ''}`}
+    src={import.meta.env.BASE_URL + 'brand/' + icon + '.png'} width={size} height={size}
+    style={{ ...box, objectFit: 'contain', background: entry?.name === 'Flipkart' ? '#ffe600' : '#fff' }} />
 
   const handBrands = [
     'Amazon',
@@ -199,7 +209,7 @@ export function BrandLogo({ brand, size = 44, className }: Props) {
           height={size * 0.92}
           focusable="false"
         >
-          <path d={mark.path} fill={color} />
+          <path d={mark.path} fill={readablePlate(mark.hex)} />
         </svg>
       </span>
     )
@@ -213,7 +223,7 @@ export function BrandLogo({ brand, size = 44, className }: Props) {
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24" width={size * 0.66} height={size * 0.66} focusable="false">
-          <path d={mark.path} fill={color} />
+          <path d={mark.path} fill={readablePlate(mark.hex)} />
         </svg>
       </span>
     )

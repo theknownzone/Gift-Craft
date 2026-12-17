@@ -1,3 +1,4 @@
+import {coverFor} from './VoucherCover'
 import type { CSSProperties, ReactNode } from 'react'
 import React from 'react'
 import type { GiftCard, Category } from '../types'
@@ -238,6 +239,8 @@ function CategoryArt({ category }: { category: Category }) {
 }
 
 function TicketArt({ brand, category }: ArtProps) {
+  const art = coverFor(brand, category)
+  if (art.src.endsWith(".webp")) return <img src={art.src} alt="" decoding="async" className="ticketPhoto" />
   const entry = findBrand(brand)
   if (entry?.name === 'Zomato') return <ZomatoArt />
   if (entry?.name === 'Nykaa') return <NykaaArt />

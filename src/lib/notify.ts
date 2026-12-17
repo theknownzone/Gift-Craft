@@ -1,138 +1,117 @@
 import type { GiftCard, Settings } from '../types'
-import { daysUntil } from './cards.ts'
+import { isoToday, money } from './cards.ts'
 
-const SENT_KEY = 'card-crate.notified.v1'
-
-/** One notification now, so the person can see what reminders look like. */
-export async function sendTestNotification(): Promise<boolean> {
-  if (typeof window === 'undefined' || !('Notification' in window)) return false
-  if (Notification.permission !== 'granted') {
-    const granted = await Notification.requestPermission()
-    if (granted !== 'granted') return false
+declare global {
+  interface Window {
+    CrateAlerts?: {
+      allowed():boolean
+      request():void
+      test():boolean
+      schedule(plan:string,from:number,to:number):void
+    }
   }
-  new Notification('Card Crate · test', {
-    body: 'Reminders look like this: Zomato expires in 2 days.',
-    icon: '/icon.svg',
-    tag: 'card-crate-test',
+}
+const SENT_KEY='card-crate.notified.v1'
+export function allowed(){
+  if(typeof window!=='undefined' && window.CrateAlerts)return window.CrateAlerts.allowed()
+  return typeof Notification!=='undefined' && Notification.permission==='granted'
+}
+export function inQuietHours(settings:Settings,now=new Date()){
+  const q=settings.quietHours
+  if(!q||q.from===q.to)return false
+  const hour=now.getHours()
+  return q.from<q.to?hour>=q.from&&hour<q.to:hour>=q.from||hour<q.to
+}
+export type Reminder={key:string;card:GiftCard;days:number;title:string;body:string}
+function history():Record<string,string>{
+  try{return JSON.parse(localStorage.getItem(SENT_KEY)??'{}')??{}}catch{return {}}
+}
+function funded(c:GiftCard){
+  return c.status==='active' && (c.value>0 || c.amountUnknown===true) && !c.noExpiry && /^\d{4}-\d{2}-\d{2}$/.test(c.expiry) && isoToday(new Date(c.expiry+'T12:00:00'))===c.expiry
+}
+// Native storage gets only daily counts, never brand, balance, code or PIN.
+export function reminderPlan(cards:GiftCard[],s:Settings,now=new Date()){
+  const plan:Record<string,number>={}
+  const today=isoToday(now)
+  if(!s.notifications)return plan
+  for(const c of cards){
+    if(!funded(c)||c.expiry<today)continue
+    for(const offset of new Set(s.reminderDays)){
+      if(!Number.isInteger(offset)||offset<0||offset>365)continue
+      const d=new Date(c.expiry+'T12:00:00')
+      d.setDate(d.getDate()-offset)
+      const date=isoToday(d)
+      if(date>=today)plan[date]=(plan[date]??0)+1
+    }
+  }
+  return plan
+}
+export function dueReminders(cards:GiftCard[],s:Settings,now=new Date()):Reminder[]{
+  const today=isoToday(now),sent=history()
+  return cards.flatMap(card=>{
+    if(!funded(card))return []
+    const days=(Date.parse(card.expiry)-Date.parse(today))/86400000
+    if(days<0||!s.reminderDays.includes(days))return []
+    const key=card.id+':'+card.expiry+':'+days
+    if(sent[key]===today)return []
+    return [{card,key,days,title:days===0?card.brand+' expires today':card.brand+' expires in '+days+' day'+(days===1?'':'s'),
+      body:card.amountUnknown?'Check your voucher balance.':money(card.value)+' remaining. Open your shelf to use it.'}]
   })
-  return true
 }
-
-function sentToday(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(SENT_KEY) ?? '{}') as Record<string, string>
-  } catch {
-    return {}
-  }
+export async function registerServiceWorker():Promise<ServiceWorkerRegistration|null>{
+  if(typeof navigator==='undefined'||!('serviceWorker' in navigator)||location.hostname==='appassets.androidplatform.net')return null
+  try{return await navigator.serviceWorker.register('/sw.js')}catch{return null}
 }
-
-function remember(keys: string[]): void {
-  const today = new Date().toISOString().slice(0, 10)
-  const record = sentToday()
-  for (const key of keys) record[key] = today
-  try {
-    localStorage.setItem(SENT_KEY, JSON.stringify(record))
-  } catch {
-    /* storage full: reminders simply repeat */
-  }
-}
-
-export function inQuietHours(settings: Settings, now = new Date()): boolean {
-  const quiet = settings.quietHours
-  if (!quiet) return false
-  const hour = now.getHours()
-  if (quiet.from === quiet.to) return false
-  return quiet.from < quiet.to
-    ? hour >= quiet.from && hour < quiet.to
-    : hour >= quiet.from || hour < quiet.to
-}
-
-export type Reminder = { key: string; card: GiftCard; days: number; title: string; body: string }
-
-/** Cards due for a nudge today: the configured days before expiry, plus day 0. */
-export function dueReminders(cards: GiftCard[], settings: Settings, now = new Date()): Reminder[] {
-  const sent = sentToday()
-  const today = now.toISOString().slice(0, 10)
-  const days = settings.reminderDays.length ? settings.reminderDays : [7, 3, 1, 0]
-  const out: Reminder[] = []
-  for (const card of cards) {
-    if (card.status !== 'active' || card.value <= 0) continue
-    const left = daysUntil(card.expiry)
-    if (!days.includes(left)) continue
-    const key = `${card.id}:${left}:${today}`
-    if (sent[key] === today) continue
-    out.push({
-      key,
-      card,
-      days: left,
-      title: left === 0 ? `${card.brand} expires today` : `${card.brand} expires in ${left} day${left === 1 ? '' : 's'}`,
-      body:
-        left === 0
-          ? `Use it or lose ₹${Math.round(card.value).toLocaleString('en-IN')} today.`
-          : `₹${Math.round(card.value).toLocaleString('en-IN')} left — spend it before the deadline.`,
+export async function askNotificationPermission():Promise<boolean>{
+  if(allowed())return true
+  if(typeof window!=='undefined'&&window.CrateAlerts){
+    return new Promise(resolve=>{
+      const finish=()=>{clearTimeout(id);window.removeEventListener('crate-permission',finish);resolve(allowed())}
+      const id=window.setTimeout(finish,60000)
+      window.addEventListener('crate-permission',finish)
+      window.CrateAlerts!.request()
     })
   }
-  return out
+  try{return typeof Notification!=='undefined' && (await Notification.requestPermission())==='granted'}catch{return false}
 }
-
-export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null
-  try {
-    return await navigator.serviceWorker.register('/sw.js')
-  } catch {
-    return null
-  }
-}
-
-export async function askNotificationPermission(): Promise<boolean> {
-  if (typeof Notification === 'undefined') return false
-  if (Notification.permission === 'granted') return true
-  if (Notification.permission === 'denied') return false
-  const result = await Notification.requestPermission()
-  return result === 'granted'
-}
-
-/** Shows today's due reminders once, then remembers them for the day. */
-export async function fireReminders(cards: GiftCard[], settings: Settings): Promise<number> {
-  if (!settings.notifications) return 0
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return 0
-  if (inQuietHours(settings)) return 0
-  const due = dueReminders(cards, settings)
-  if (due.length === 0) return 0
-  const registration = await navigator.serviceWorker?.getRegistration()
-  for (const reminder of due.slice(0, 3)) {
-    const options: NotificationOptions = { body: reminder.body, icon: '/icon.svg', tag: reminder.key }
-    if (registration) await registration.showNotification(reminder.title, options)
-    else new Notification(reminder.title, options)
-  }
-  remember(due.map((reminder) => reminder.key))
-  return due.length
-}
-
-/**
- * A phone notification when a batch lands, so the person can put the phone down
- * while the reader works. Silent when notifications are off or not allowed —
- * this never asks for permission on its own.
- */
-export async function notifySaved(
-  saved: number,
-  settings: Settings,
-  total = 0,
-): Promise<boolean> {
-  if (saved <= 0) return false
-  if (!settings.notifications) return false
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false
-  if (inQuietHours(settings)) return false
-  const title = saved === 1 ? '1 voucher added' : `${saved} vouchers added`
-  const body =
-    total > 0 ? `${total} in the crate now — ready at the till.` : 'Ready at the till.'
-  try {
-    const registration = await navigator.serviceWorker?.getRegistration()
-    const options: NotificationOptions = { body, icon: '/icon.svg', tag: 'card-crate-import' }
-    if (registration) await registration.showNotification(title, options)
-    else new Notification(title, options)
+async function show(title:string,body:string,tag:string){
+  try{
+    const options={body,tag,icon:'/crato-192.png'}
+    const registration=await navigator.serviceWorker?.getRegistration()
+    if(registration?.active)await registration.showNotification(title,options)
+    else new Notification(title,options)
     return true
-  } catch {
-    return false
+  }catch{return false}
+}
+export async function sendTestNotification(){
+  if(!await askNotificationPermission())return false
+  if(window.CrateAlerts)return window.CrateAlerts.test()
+  return show('Card Crate · test','Expiry reminders are ready.','card-crate-test')
+}
+let sending=false
+export async function fireReminders(cards:GiftCard[],settings:Settings):Promise<number>{
+  if(typeof window!=='undefined' && window.CrateAlerts){
+    const q=settings.quietHours
+    window.CrateAlerts.schedule(JSON.stringify(reminderPlan(cards,settings)),q?.from??0,q?.to??0)
+    return 0
   }
+  if(sending||!settings.notifications||!allowed()||inQuietHours(settings))return 0
+  const due=dueReminders(cards,settings)
+  if(!due.length)return 0
+  sending=true
+  try{
+    const today=isoToday()
+    const group=due.length>1||settings.privacyMode
+    const title=group?'Card Crate · Expiry reminder':due[0].title
+    const body=group?due.length+' voucher'+(due.length===1?' needs':'s need')+' attention. Open your shelf.':due[0].body
+    if(!await show(title,body,'card-crate-expiry-'+today))return 0
+    const record=Object.fromEntries(Object.entries(history()).filter(([,v])=>v===today))
+    for(const r of due)record[r.key]=today
+    try{localStorage.setItem(SENT_KEY,JSON.stringify(record))}catch{/* storage unavailable */}
+    return due.length
+  }finally{sending=false}
+}
+export async function notifySaved(saved:number,settings:Settings,total=0){
+  if(saved<=0||!settings.notifications||!allowed()||inQuietHours(settings)||window.CrateAlerts)return false
+  return show(saved===1?'1 voucher added':saved+' vouchers added',total>0?total+' in the crate now.':'Ready to use.','card-crate-import')
 }

@@ -41,6 +41,7 @@ export type PendingImport = {
 const canStore = () => typeof localStorage !== 'undefined'
 
 export function readHistory(): ImportRecord[] {
+  if(protectedState)return protectedState.history
   if (!canStore()) return []
   try {
     const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]')
@@ -52,7 +53,8 @@ export function readHistory(): ImportRecord[] {
 
 export function pushHistory(record: ImportRecord): ImportRecord[] {
   const next = [record, ...readHistory()].slice(0, LIMIT)
-  if (canStore()) localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+  if(protectedState)protectedState.history=next
+  else if (canStore()) localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
   return next
 }
 
@@ -60,11 +62,13 @@ export function markUndone(id: string, removed: number): ImportRecord[] {
   const next = readHistory().map((record) =>
     record.id === id ? { ...record, undoneAt: new Date().toISOString(), undone: removed } : record,
   )
-  if (canStore()) localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+  if(protectedState)protectedState.history=next
+  else if (canStore()) localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
   return next
 }
 
 export function readPending(): PendingImport | null {
+  if(protectedState)return protectedState.pending
   if (!canStore()) return null
   try {
     const parsed = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null')
@@ -76,6 +80,7 @@ export function readPending(): PendingImport | null {
 }
 
 export function writePending(value: PendingImport | null) {
+  if(protectedState){protectedState.pending=value;return}
   if (!canStore()) return
   if (!value) localStorage.removeItem(PENDING_KEY)
   else localStorage.setItem(PENDING_KEY, JSON.stringify(value))
@@ -121,3 +126,26 @@ export function planUndo(record: ImportRecord, cards: GiftCard[]): UndoPlan {
   }
   return plan
 }
+
+type ImportState={history:ImportRecord[],pending:PendingImport|null}
+let protectedState:ImportState|null=null
+export function importState():ImportState {
+  return {history:readHistory(),pending:readPending()}
+}
+export function protectImports(state:ImportState){
+  protectedState=state
+  try{
+    localStorage.removeItem(HISTORY_KEY)
+    localStorage.removeItem(PENDING_KEY)
+  }catch{/* Web storage may be unavailable */}
+}
+export function releaseImports(){
+  if(!protectedState)return
+  const state=protectedState
+  protectedState=null
+  if(canStore()){
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(state.history))
+    writePending(state.pending)
+  }
+}
+export function forgetImports(){protectedState=null}

@@ -18,8 +18,8 @@ android {
     applicationId = "app.mlai.cardcrate"
     minSdk = 26
     targetSdk = 34
-    versionCode = 16
-    versionName = "1.3.12"
+    versionCode = 20
+    versionName = "1.3.16"
   }
 
   signingConfigs {
@@ -34,6 +34,10 @@ android {
   }
 
   buildTypes {
+    debug {
+      applicationIdSuffix = ".jacket2"
+      versionNameSuffix = "-jacket2"
+    }
     release {
       isMinifyEnabled = false
       isShrinkResources = false

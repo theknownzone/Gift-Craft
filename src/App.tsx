@@ -1,41 +1,44 @@
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { copyText } from './lib/clipboard'
+import { CATEGORY_COVERS } from './lib/art'
+import { Activity, useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Category, GiftCard, Page, Settings, View } from './types'
 import { CATEGORIES } from './types'
 import {
-  daysUntil,
+  daysUntil, formatDate,
   isoToday,
   money,
   normalizeCard,
+  normalizeCode,
   seedCards,
   setCurrency,
 } from './lib/cards'
-import { clearEverything, readCards, readSealed, writeCards, writeSealed } from './lib/db'
+import { commitLock,readMeta,writeMeta,clearEverything, readCards, readSealed, writeCards, writeSealed } from './lib/db'
 import { prewarmOcr } from './lib/ocr'
 import { DEFAULT_SETTINGS, applyFeel, applyTheme, readSettings, writeSettings } from './lib/settings'
-import { feedback, setSenses } from './lib/feedback'
+import { feedback, sound, setSenses } from './lib/feedback'
 import { openJson, sealJson } from './lib/crypto'
 import {
   biometricUnlock,
   createLock,
   enrolBiometric,
   readLock,
-  removeLock,
   setAutoLockMinutes,
   unlockWithPin,
   type LockConfig,
 } from './lib/lock'
-import { askNotificationPermission, fireReminders, notifySaved, sendTestNotification } from './lib/notify'
+import { allowed, askNotificationPermission, fireReminders, notifySaved, sendTestNotification } from './lib/notify'
 import { totals as computeTotals } from './lib/insights'
 import { brandFolders, sortFolders, type BrandFolder } from './lib/folders'
 import { BAND_META, bandCardCounts, categoryBands, folderCategory } from './lib/categories'
 import { shelfDepth, shelfNav, type ShelfNav, type ShelfNavAction } from './lib/shelfNav'
 import { makeSpend } from './lib/planner'
 import { createT } from './lib/i18n'
-import { cardsToCsv, cardsToText, downloadFile, makeBackup, parseBackup } from './lib/backup'
+import { cardsToCsv, cardsToText, downloadFile, mergeBackup, makeBackup, parseBackup } from './lib/backup'
 import { looksEncrypted, makeEncryptedBackup, parseCsv, parseEncryptedBackup } from './lib/transfer'
 import { CrateMark } from './components/Logo'
 import { groupByDate, groupByStore, pageOf, pinnedFirst } from './lib/shelf'
 import { cardMatches, isEmptyQuery, parseQuery } from './lib/query'
+import { Cover } from './components/Pulse'
 import { HomePage } from './components/HomePage'
 import { InsightsPage } from './components/InsightsPage'
 import { SettingsPage } from './components/SettingsPage'
@@ -57,6 +60,7 @@ import { claimFull, closeUnknown as closeUnknownCard, undoSpend } from './lib/sp
 import { nextVoucher } from './lib/nextVoucher'
 import { closeAllReveals } from './lib/revealGuard'
 import {
+  importState,protectImports,releaseImports,forgetImports,
   markUndone,
   planUndo,
   pushHistory,
@@ -171,7 +175,7 @@ function writeScrollTop(top: number): void {
 function matchesView(card: GiftCard, view: View): boolean {  const days = daysUntil(card.expiry)
   switch (view) {
     case 'soon':
-      return card.status === 'active' && days >= 0 && days <= 7 && card.value > 0
+      return card.status === 'active' && days >= 0 && days < 7 && card.value > 0
     case 'expired':
       return card.status === 'active' && days < 0
     case 'used':
@@ -205,14 +209,13 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [bootError, setBootError] = useState<string | null>(null)
 
+  useEffect(()=>{
+    const mask=()=>{if(document.hidden) closeAllReveals()}
+    document.addEventListener('visibilitychange',mask)
+    return ()=>document.removeEventListener('visibilitychange',mask)
+  },[])
   const [page, setPage] = useState<Page>('home')
-  /** The tab the finger last chose: the dock pill moves on the tap, and the
-   *  heavy page below renders at transition priority so the tap never waits. */
-  const [navPage, setNavPage] = useState<Page | null>(null)
-  const activePage = navPage ?? page
-  useEffect(() => {
-    if (navPage === page) setNavPage(null)
-  }, [navPage, page])
+  const activePage = page
   /* Where the shelf narrows: category, status and order live in the Filters
      sheet beside search. The shelf itself is merchant folders and money, so
      there is no chip wall above the first row. */
@@ -239,6 +242,8 @@ export default function App() {
   const roomySearch = useWide(560)
   const [addOpen, setAddOpen] = useState(false)
   const [scanOpen, setScanOpen] = useState(false)
+  const [reviewSource, setReviewSource] = useState<File | string>()
+  const closeScanner = () => { setScanOpen(false); setReviewSource(undefined) }
   const [importOpen, setImportOpen] = useState(false)
   const [importDrafts, setImportDrafts] = useState<Draft[] | undefined>(undefined)
   const [importPaste, setImportPaste] = useState(false)
@@ -270,6 +275,17 @@ export default function App() {
   const allowSave = useRef(false)
   const restoreRef = useRef<HTMLInputElement>(null)
   const csvRef = useRef<HTMLInputElement>(null)
+  // Observe actual transitions so repeated taps on the active tab stay quiet.
+  const sheet = drawerId || editId || addOpen || scanOpen || importOpen || plannerOpen || paletteOpen || filtersOpen
+  const previousView = useRef<{page: Page; sheet: typeof sheet} | null>(null)
+  useEffect(() => {
+    const prev = previousView.current
+    previousView.current = loading || locked || unboxOpen || introOpen ? null : {page, sheet}
+    if (!prev || !previousView.current) return
+    if (prev.page !== page) feedback('tab')
+    else if (prev.sheet !== sheet) sound(sheet ? 'slide' : 'close')
+  }, [loading, locked, page, sheet, unboxOpen, introOpen])
+
   const toastSeq = useRef(0)
   const copyTimer = useRef(0)
   const freshTimer = useRef(0)
@@ -331,7 +347,18 @@ export default function App() {
 
   const t = useMemo(() => createT(settings.language), [settings.language])
   const totals = useMemo(() => computeTotals(cards), [cards])
-  const existingCodes = useMemo(() => new Set(cards.map((card) => card.code)), [cards])
+  const [recent,setRecent]=useState<string[]>([])
+  useEffect(()=>{
+    if (locked || settings.privacyMode || !cards.length) setRecent(prev=>prev.length?[]:prev)
+    else if(drawerId) setRecent(prev=>prev[0]===drawerId?prev:[drawerId,...prev.filter(id=>id!==drawerId)].slice(0,4))
+  },[drawerId,locked,settings.privacyMode,cards.length])
+  useEffect(()=>{
+    if(!window.CrateWidget || loading)return
+    const share=settings.widget===true && !settings.privacyMode && !lockConfig && !locked
+    const due=cards.filter(c=>c.status==='active'&&c.value>0&&daysUntil(c.expiry)>=0&&daysUntil(c.expiry)<7)
+    window.CrateWidget.refresh(share?money(totals.outstanding):'',share?due.length:0)
+  },[settings,loading,locked,lockConfig,cards,totals])
+  const existingCodes = useMemo(() => new Set(cards.map((card) => normalizeCode(card.code))), [cards])
 
   const toast = useCallback(
     (
@@ -341,6 +368,7 @@ export default function App() {
       undo?: () => void,
       action?: Toast['action'],
     ) => {
+      if (tone === 'error') sound('error')
       const id = ++toastSeq.current
       setToasts((list) => [...list.slice(-2), { id, title, detail, tone, undo, action }])
       window.setTimeout(
@@ -363,9 +391,9 @@ export default function App() {
       applyTheme(stored.theme)
       setSenses({ haptics: stored.haptics, sound: stored.sounds })
 
-      const { page: startPage } = parseHash()
+      const { page: startPage, view: startView } = parseHash()
+      setView(startView)
       setPage(startPage)
-      if (!stored.onboarded) setIntroOpen(true)
       if (!stored.unboxed) setUnboxOpen(true)
 
       try {
@@ -380,13 +408,15 @@ export default function App() {
         }
         const saved = await readCards()
         if (!alive) return
-        setCards(saved.map(normalizeCard))
+        // Reading an existing vault must never rewrite the user's data on launch.
+        savedList.current = saved.map(normalizeCard)
+        setCards(savedList.current)
+        allowSave.current = true
       } catch (error) {
         if (alive) setBootError(error instanceof Error ? error.message : 'The vault could not be read.')
       } finally {
         if (alive) {
           setLoading(false)
-          allowSave.current = true
         }
       }
     }
@@ -398,7 +428,8 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      const { page: nextPage } = parseHash()
+      const { page: nextPage, view: nextView } = parseHash()
+      if (nextPage === 'shelf') setView(nextView)
       setPage(nextPage)
     }
     window.addEventListener('hashchange', onHash)
@@ -407,16 +438,16 @@ export default function App() {
 
   /* ---------------------------------------------------------------- persistence */
 
-  /**
-   * One writer for the vault. Batched saves wait 350ms, but the actions that
-   * change a balance (import, spend, undo) and a closing tab call this directly
-   * so a quick reload never comes back to an older vault.
-   */
-  const persistCards = useCallback(
-    async (list: GiftCard[]): Promise<boolean> => {
+  // Serialize asynchronous saves so an older snapshot cannot finish last.
+  const writes = useRef(Promise.resolve(true))
+  const persistCards = useCallback((list: GiftCard[]) => {
+    if (!allowSave.current || locked) return Promise.resolve(false)
+    const key = keyRef.current
+    writes.current = writes.current.then(async () => {
       try {
-        if (lockConfig && keyRef.current) {
-          await writeSealed(await sealJson(list, keyRef.current))
+        if(lockConfig && lockConfig.encrypted!==false && !key)throw new Error('Locked')
+        if (lockConfig && key) {
+          await writeSealed(await sealJson(list, key))
           await writeCards([])
         } else {
           await writeCards(list)
@@ -426,14 +457,15 @@ export default function App() {
         toast('Could not save to this device', 'error', 'Storage may be full.')
         return false
       }
-    },
-    [lockConfig, toast],
-  )
+    })
+    return writes.current
+  }, [lockConfig, locked, toast])
 
+  const savedList = useRef(cards)
   useEffect(() => {
-    if (!allowSave.current || locked) return
-    const timer = window.setTimeout(() => void persistCards(cards), 350)
-    return () => window.clearTimeout(timer)
+    if (!allowSave.current || locked || savedList.current === cards) return
+    savedList.current = cards
+    void persistCards(cards)
   }, [cards, locked, persistCards])
 
   useEffect(() => {
@@ -463,19 +495,28 @@ export default function App() {
     setCurrency(settings.currency)
     setSenses({ haptics: settings.haptics, sound: settings.sounds })
     document.documentElement.lang = settings.language
-  }, [settings])
+  }, [settings, loading])
 
   useEffect(() => {
     if (loading || locked) return
-    void fireReminders(cards, settings).catch(() => 0)
-  }, [cards, settings, loading, locked])
+    if(!allowSave.current)return
+    const check=()=>{
+      if(document.hidden && !window.CrateAlerts)return
+      setNotifGranted(allowed())
+      void fireReminders(cards,lockConfig?{...settings,privacyMode:true}:settings).catch(()=>0)
+    }
+    check()
+    const timer=window.CrateAlerts?undefined:window.setInterval(check,60000)
+    document.addEventListener('visibilitychange',check)
+    return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',check)}
+  }, [cards, settings, loading, locked,lockConfig])
 
   /* ---------------------------------------------------------------- lock lifecycle */
 
   const lockNow = useCallback(() => {
     if (!lockConfig) return
     setLocked(true)
-    feedback('tick')
+    feedback('lock')
   }, [lockConfig])
 
   useEffect(() => {
@@ -485,7 +526,7 @@ export default function App() {
       idleTimer.current = window.setTimeout(
         () => {
           setLocked(true)
-          feedback('tick')
+          feedback('lock')
         },
         Math.max(1, lockConfig.autoLockMinutes) * 60_000,
       )
@@ -542,7 +583,7 @@ export default function App() {
       else if (drawerId !== null) setDrawerId(null)
       else if (addOpen) setAddOpen(false)
       else if (importOpen) setImportOpen(false)
-      else if (scanOpen) setScanOpen(false)
+      else if (scanOpen) closeScanner()
       else closeFolderOnEscape.current()
     }
     window.addEventListener('keydown', onKey)
@@ -551,14 +592,34 @@ export default function App() {
 
   /* ---------------------------------------------------------------- navigation */
 
-  const go = useCallback((next: Page, nextView?: View, nextQuery?: string) => {
+  // Restore each tab before paint. Deep links with an explicit filter start at the top.
+  const tabPositions = useRef<Partial<Record<Page, number>>>({})
+  const pendingScroll = useRef<number | null>(null)
+  const currentTab = useRef(page)
+  useLayoutEffect(() => {
+    currentTab.current = page
+    if (pendingScroll.current !== null) {
+      writeScrollTop(pendingScroll.current)
+      pendingScroll.current = null
+    }
+  }, [page])
+
+  const go = useCallback((next: Page, nextView?: View, nextQuery?: string, tab = false) => {
+    const old = currentTab.current
+    if (tab && old === next) return
+    if (old !== next) {
+      tabPositions.current[old] = readScrollTop()
+      pendingScroll.current = tab ? tabPositions.current[next] ?? 0 : 0
+    }
     closeAllReveals()
-    setNavPage(next)
-    startTransition(() => setPage(next))
+    setCatOpen(false)
+    setMenuOpen(false)
+    if (next === 'shelf' && nextView !== undefined) {setView(nextView); setFolderKey(null); setCategory('all')}
+    setPage(next)
     if (nextQuery !== undefined) setQuery(nextQuery)
     const hash = next === 'shelf' && nextView && nextView !== 'all' ? `#/shelf?view=${nextView}` : `#/${next}`
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
-    writeScrollTop(0)
+    if (old === next) writeScrollTop(0)
   }, [])
 
   /**
@@ -588,7 +649,12 @@ export default function App() {
   }, [cards, loading])
 
   useEffect(() => {
-    const sync = () => mascot.setBase(walletBase(cardsRef.current))
+    let day = new Date().toDateString()
+    const sync = () => {
+      const today=new Date().toDateString()
+      if(day!==today && allowSave.current){day=today;setCards(list=>list.slice())}
+      mascot.setBase(walletBase(cardsRef.current))
+    }
     const onVisible = () => {
       if (!document.hidden) sync()
     }
@@ -610,24 +676,22 @@ export default function App() {
   }, [])
 
   const saveImport = useCallback(
-    (fresh: GiftCard[], record: ImportRecord, pending: Draft[]) => {
+    async (fresh: GiftCard[], record: ImportRecord, pending: Draft[]) => {
       const list = [...fresh, ...cardsRef.current]
+      if(!await persistCards(list)){
+        mascotEvent({type:'failed'})
+        return false
+      }
+      savedList.current=list
       setCards(list)
-      /* The face answers the save that resolved, and only the save: a commit
-         that fails gets the error expression instead of a false "saved". */
-      void persistCards(list).then((ok) => {
-        mascotEvent(
-          !ok
-            ? { type: 'failed' }
-            : pending.length > 0
-              ? { type: 'uncertain' }
-              : { type: 'saved', count: fresh.length },
-        )
-      })
-      pushHistory(record)
+      mascotEvent(pending.length?{type:'uncertain'}:{type:'saved',count:fresh.length})
       const nextPending: PendingImport | null =
         pending.length > 0 ? { at: new Date().toISOString(), label: record.label, rows: pending } : null
-      writePending(nextPending)
+      try{
+        pushHistory(record)
+        writePending(nextPending)
+        if(keyRef.current)await writeMeta('import-log',await sealJson(importState(),keyRef.current))
+      }catch{toast('Saved, but import history is unavailable','error')}
       setPendingImport(nextPending)
       setBatchPulse(fresh.length)
       toast(
@@ -635,9 +699,10 @@ export default function App() {
         'celebrate',
         pending.length > 0 ? `${pending.length} left to review` : 'All rows landed cleanly',
       )
-      void notifySaved(fresh.length, settingsRef.current, list.length + fresh.length)
+      void notifySaved(fresh.length, settingsRef.current, list.length)
+      return true
     },
-    [persistCards, toast],
+    [persistCards, toast, lockConfig],
   )
 
   const undoImport = useCallback(
@@ -650,6 +715,7 @@ export default function App() {
       const remove = new Set(plan.remove)
       setCards((list) => list.filter((card) => !remove.has(card.id)))
       markUndone(record.id, plan.remove.length)
+      if(keyRef.current)void sealJson(importState(),keyRef.current).then(blob=>writeMeta('import-log',blob)).catch(()=>toast('Undo history unavailable','error'))
       mascotEvent({ type: 'undo' })
       toast(
         `${plan.remove.length} cards removed`,
@@ -665,9 +731,13 @@ export default function App() {
   const addCards = useCallback(
     (incoming: GiftCard[], detail?: string) => {
       const list = cardsRef.current
-      const fresh = incoming
-        .map((card) => normalizeCard(card))
-        .filter((card) => !list.some((existing) => existing.code === card.code))
+      const seen = new Set(list.map(card => normalizeCode(card.code)))
+      const fresh = incoming.map(normalizeCard).filter(card => {
+        const code = normalizeCode(card.code)
+        if (!code || seen.has(code)) return false
+        seen.add(code)
+        return true
+      })
       if (fresh.length === 0) {
         mascotEvent({ type: 'duplicate' })
         toast('Already in the crate', 'error', 'Every scanned code was a duplicate.')
@@ -679,16 +749,18 @@ export default function App() {
       window.clearTimeout(freshTimer.current)
       freshTimer.current = window.setTimeout(() => setFreshId(null), 2600)
       feedback('success')
+      savedList.current = next
       void persistCards(next).then((ok) => {
         mascotEvent(ok ? { type: 'saved', count: fresh.length } : { type: 'failed' })
-      })
-      const worth = fresh.reduce((sum, card) => sum + card.value, 0)
-      toast(
+        if(!ok)return
+        const worth = fresh.reduce((sum, card) => sum + card.value, 0)
+        toast(
         fresh.length === 1 ? `${fresh[0].brand} added` : `${fresh.length} cards added`,
         'ok',
         detail ?? (fresh.length === 1 ? money(fresh[0].value) : `${money(worth)} in the crate`),
       )
       void notifySaved(fresh.length, settingsRef.current, list.length + fresh.length)
+      })
     },
     [persistCards, toast],
   )
@@ -729,7 +801,7 @@ export default function App() {
     (card: GiftCard) => {
       const pinned = !card.pinned
       setCards((list) => list.map((entry) => (entry.id === card.id ? { ...entry, pinned } : entry)))
-      feedback('tap')
+      feedback('snap')
       toast(
         pinned ? `${card.brand} pinned` : `${card.brand} unpinned`,
         'ok',
@@ -755,13 +827,14 @@ export default function App() {
 
   const logSpend = useCallback(
     (cardId: string, amount: number, note: string, date: string) => {
-      let closed = false
+      const current = cardsRef.current.find(entry => entry.id === cardId)
+      if (!current || amount <= 0 || amount > current.value) return
+      const closed = amount === current.value
       setCards((list) =>
         list.map((card) => {
           if (card.id !== cardId) return card
           const spend = makeSpend(amount, note, date)
           const value = Math.max(0, card.value - amount)
-          closed = value === 0
           return {
             ...card,
             value,
@@ -780,13 +853,12 @@ export default function App() {
 
   const undoSpendEntry = useCallback(
     (cardId: string, spendId: string) => {
-      let restored = 0
+      const restored = cardsRef.current.find(card => card.id === cardId)?.spends?.find(entry => entry.id === spendId)?.amount
       setCards((list) =>
         list.map((card) => {
           if (card.id !== cardId) return card
           const entry = (card.spends ?? []).find((spend) => spend.id === spendId)
           if (!entry) return card
-          restored = entry.amount
           return undoSpend(card, spendId)
         }),
       )
@@ -885,40 +957,34 @@ export default function App() {
   const copyCard = useCallback(
     async (card: GiftCard) => {
       const text = card.code
-      try {
-        await navigator.clipboard.writeText(text)
-      } catch {
-        const area = document.createElement('textarea')
-        area.value = text
-        document.body.appendChild(area)
-        area.select()
-        document.execCommand('copy')
-        area.remove()
+      if (!await copyText(text)) {
+        feedback('error')
+        toast('Could not copy code', 'error', 'Check clipboard access and try again.')
+        setCopiedId(null)
+        return false
       }
       setCopiedId(card.id)
       window.clearTimeout(copyTimer.current)
       copyTimer.current = window.setTimeout(() => setCopiedId(null), 1900)
       feedback('copy')
-      toast('Code copied', 'ok', `${card.brand} · ${text}`)
+      toast('Code copied', 'ok', card.brand)
+      return true
     },
     [toast],
   )
 
   const copyPin = useCallback(
     async (card: GiftCard) => {
-      if (!card.pin) return
-      try {
-        await navigator.clipboard.writeText(card.pin)
-      } catch {
-        const area = document.createElement('textarea')
-        area.value = card.pin
-        document.body.appendChild(area)
-        area.select()
-        document.execCommand('copy')
-        area.remove()
+      if (!card.pin) return false
+      if (!await copyText(card.pin)) {
+        feedback('error')
+        toast('Could not copy PIN', 'error', 'Check clipboard access and try again.')
+        setCopiedId(null)
+        return false
       }
       feedback('copy')
       toast('PIN copied', 'ok', `${card.brand} · PIN only`)
+      return true
     },
     [toast],
   )
@@ -927,13 +993,22 @@ export default function App() {
 
   async function unlock(pin: string): Promise<string | null> {
     if (!lockConfig) return null
+    await writes.current
     const result = await unlockWithPin(pin, lockConfig)
     if (!result.ok) return result.reason
     keyRef.current = result.key
     const blob = result.key ? await readSealed() : null
+    if (result.key && !blob) return 'The saved vault could not be read. Please retry.'
     if (blob && result.key) {
       try {
         const opened = await openJson<GiftCard[]>(blob, result.key)
+        try{
+          const log=await readMeta<string>('import-log')
+          const state=log?await openJson<ReturnType<typeof importState>>(log,result.key):importState()
+          if(!log)await writeMeta('import-log',await sealJson(state,result.key))
+          protectImports(state)
+          setPendingImport(state.pending)
+        }catch{toast('Could not load import history','error')}
         setCards(opened.map(normalizeCard))
       } catch {
         return 'The vault could not be opened with that PIN.'
@@ -943,7 +1018,7 @@ export default function App() {
       setCards(plain.map(normalizeCard))
     }
     setLocked(false)
-    feedback('success')
+    feedback('unlock')
     return null
   }
 
@@ -962,33 +1037,38 @@ export default function App() {
       const plain = await readCards()
       setCards(plain.map(normalizeCard))
       setLocked(false)
-      feedback('success')
+      feedback('unlock')
       return
     }
+    await writes.current
     const blob = await readSealed()
+    if (!blob) throw new Error('Vault unavailable')
     if (blob) {
       const opened = await openJson<GiftCard[]>(blob, keyRef.current)
       setCards(opened.map(normalizeCard))
     }
     setLocked(false)
-    feedback('success')
+    feedback('unlock')
   }
 
   async function saveLock(pin: string, minutes: number, biometrics: boolean): Promise<string | null> {
     try {
+      await writes.current
       const { config, key } = await createLock(pin, minutes)
-      keyRef.current = key
-      if (key) {
-        await writeSealed(await sealJson(cardsRef.current, key))
-        await writeCards([])
-      } else {
-        await writeCards(cardsRef.current)
-        await writeSealed(null)
-      }
+      const list=cardsRef.current
+      const state=importState()
+      const sealed=key?await sealJson(list,key):null
+      const log=key?await sealJson(state,key):null
       let next = config
       if (biometrics) {
         const enrolled = await enrolBiometric(config)
         if (enrolled) next = enrolled
+      }
+      await commitLock(next,list,sealed,log)
+      keyRef.current=key
+      if(key){
+        protectImports(state)
+        try{if(localStorage.getItem('card-crate.migrated.v2'))localStorage.removeItem('card-crate.cards.v1')}catch{/* already sealed */}
       }
       setLockConfig(next)
       setLockSetup(null)
@@ -1012,9 +1092,10 @@ export default function App() {
 
   async function turnOffLock() {
     if (!window.confirm('Remove the lock? Codes will be stored readable on this device again.')) return
-    await writeCards(cardsRef.current)
-    await writeSealed(null)
-    await removeLock()
+    await writes.current
+    try{await commitLock(null,cardsRef.current,null,null)}
+    catch{toast('Could not remove lock','error');return}
+    try{releaseImports()}catch{toast('Import history unavailable','error')}
     keyRef.current = null
     setLockConfig(null)
     toast('Lock removed')
@@ -1022,7 +1103,11 @@ export default function App() {
 
   async function resetVault() {
     if (!window.confirm('Reset the vault? Every card and setting is deleted — there is no recovery.')) return
+    await writes.current
+    window.CrateAlerts?.schedule('{}',0,0)
     await clearEverything()
+    forgetImports()
+    setPendingImport(null)
     keyRef.current = null
     setLockConfig(null)
     setCards([])
@@ -1033,7 +1118,7 @@ export default function App() {
 
   /* ---------------------------------------------------------------- data actions */
 
-  function loadDemo() {
+  const loadDemo = useCallback(() => {
     // Stable ids and codes, merged by code: tapping the demo twice must not
     // double the vault (or the money at risk shown next to it).
     const known = new Set(cardsRef.current.map((card) => card.code))
@@ -1047,7 +1132,7 @@ export default function App() {
     }
     setCards((list) => [...fresh, ...list])
     feedback('success')
-  }
+  }, [go,toast])
 
   async function exportEncrypted() {
     const password = window.prompt('Choose a password for this backup file (at least 6 characters):')
@@ -1057,28 +1142,28 @@ export default function App() {
       return
     }
     const body = await makeEncryptedBackup(cardsRef.current, password)
-    downloadFile(`card-crate-locked-${isoToday()}.json`, body, 'application/json')
-    toast('Encrypted backup saved', 'ok', 'Needs the password to restore')
+    if(!await downloadFile(`card-crate-locked-${isoToday()}.json`, body, 'application/json'))return toast('Export cancelled or failed','error')
+    toast(window.CrateExport?'Encrypted backup saved':'Encrypted download started', 'ok', 'Needs the password to restore')
   }
 
-  function exportBackup() {
-    downloadFile(`card-crate-${isoToday()}.json`, makeBackup(cardsRef.current), 'application/json')
-    toast('Backup saved', 'ok', `${cardsRef.current.length} cards`)
+  async function exportBackup() {
+    if(!await downloadFile(`card-crate-${isoToday()}.json`, makeBackup(cardsRef.current), 'application/json'))return toast('Export cancelled or failed','error')
+    toast(window.CrateExport?'Backup saved':'Backup download started', 'ok', `${cardsRef.current.length} cards`)
   }
 
-  function exportCsv() {
-    downloadFile(`card-crate-${isoToday()}.csv`, cardsToCsv(cardsRef.current), 'text/csv')
+  async function exportCsv() {
+    if(!await downloadFile(`card-crate-${isoToday()}.csv`, cardsToCsv(cardsRef.current), 'text/csv'))return toast('Export cancelled or failed','error')
     toast('Spreadsheet saved')
   }
 
-  function exportText() {
-    downloadFile(`card-crate-codes-${isoToday()}.txt`, cardsToText(cardsRef.current), 'text/plain')
+  async function exportText() {
+    if(!await downloadFile(`card-crate-codes-${isoToday()}.txt`, cardsToText(cardsRef.current), 'text/plain'))return toast('Export cancelled or failed','error')
     toast('Codes file saved')
   }
 
   async function restoreFile(file: File) {
-    const text = await file.text()
     try {
+      const text = await file.text()
       let imported: GiftCard[]
       if (looksEncrypted(text)) {
         const password = window.prompt('Password for this backup:')
@@ -1088,12 +1173,14 @@ export default function App() {
         imported = parseBackup(text)
       }
       const current = cardsRef.current
-      const merged = [
-        ...imported.map(normalizeCard),
-        ...current.filter((card) => !imported.some((entry) => entry.code === card.code)),
-      ]
+      const restored = imported.map(normalizeCard)
+      const merged=mergeBackup(current,restored)
+      const count=merged.length-current.length
+      if(!count)return toast('No new vouchers','ok','Current balances and PINs were kept')
+      if(!await persistCards(merged))return
+      savedList.current=merged
       setCards(merged)
-      toast(`Restored ${imported.length} cards`, 'celebrate', 'Existing cards kept')
+      toast(`Restored ${count} cards`, 'celebrate', 'Existing cards kept')
     } catch (error) {
       toast('Could not restore that file', 'error', error instanceof Error ? error.message : 'Unreadable backup')
     }
@@ -1112,7 +1199,11 @@ export default function App() {
 
   async function clearData() {
     if (!window.confirm('Delete every card, setting and the sealed vault on this device?')) return
+    await writes.current
+    window.CrateAlerts?.schedule('{}',0,0)
     await clearEverything()
+    forgetImports()
+    setPendingImport(null)
     keyRef.current = null
     setLockConfig(null)
     setLocked(false)
@@ -1126,25 +1217,24 @@ export default function App() {
     setNotifGranted(ok)
     setSettings((current) => ({ ...current, notifications: ok }))
     if (ok) {
-      const sent = await fireReminders(cardsRef.current, { ...settings, notifications: true })
-      toast(sent > 0 ? `${sent} reminders sent` : 'Reminders are on', 'ok', 'Fires on the days you picked')
+      toast('Reminders are on', 'ok', window.CrateAlerts?'Scheduled locally on this phone':'Checked while the app is open')
     } else {
-      toast('Notifications stay off', 'error', 'The browser blocked the request.')
+      toast('Notifications stay off', 'error', 'Allow Card Crate notifications in device or browser settings.')
     }
   }
 
   async function testNotification() {
     const ok = await sendTestNotification()
-    setNotifGranted(typeof Notification !== 'undefined' && Notification.permission === 'granted')
+    setNotifGranted(allowed())
     toast(
       ok ? 'Test sent' : 'Notifications are blocked',
       ok ? 'ok' : 'error',
-      ok ? 'Check the notification shade' : 'Allow notifications in the browser first.',
+      ok ? 'Check the notification shade' : 'Allow notifications in device or browser settings first.',
     )
   }
 
   useEffect(() => {
-    if (typeof Notification !== 'undefined') setNotifGranted(Notification.permission === 'granted')
+    setNotifGranted(allowed())
   }, [])
 
   /* ---------------------------------------------------------------- shelf */
@@ -1184,12 +1274,10 @@ export default function App() {
 
   /* The shelf is merchant folders; the Filters sheet narrows them by category
      and status, and picks their order. Opening a folder keeps its vouchers. */
+  const allFolders = useMemo(() => brandFolders(cards), [cards])
   const folders = useMemo(() => {
-    let list = brandFolders(cards)
+    let list = view === 'all' ? allFolders : brandFolders(cards.filter(c => matchesView(c, view)))
     if (category !== 'all') list = list.filter((folder) => folderCategory(folder) === category)
-    if (view !== 'all') {
-      list = list.filter((folder) => folder.cards.some((card) => matchesView(card, view)))
-    }
     if (sort === 'brand') return [...list].sort((a, b) => a.brand.localeCompare(b.brand))
     if (sort === 'recent') {
       const last = (folder: BrandFolder) =>
@@ -1197,9 +1285,9 @@ export default function App() {
       return [...list].sort((a, b) => last(b) - last(a))
     }
     return sortFolders(list, sort === 'value' ? 'balance' : 'expiry')
-  }, [cards, category, view, sort])
+  }, [cards, category, view, sort, allFolders])
   /** Categories that hold vouchers right now, in the fixed order. */
-  const bands = useMemo(() => categoryBands(brandFolders(cards)), [cards])
+  const bands = useMemo(() => categoryBands(allFolders), [allFolders])
   /* Counts for the category menu: search and status narrow them, the category
      being viewed never does. */
   const catCounts = useMemo(
@@ -1252,6 +1340,7 @@ export default function App() {
   pageRef.current = page
 
   const applyShelfNav = useCallback((action: ShelfNavAction): ShelfNav => {
+    closeAllReveals()
     const next = shelfNav(shelfRef.current, action)
     shelfRef.current = next
     setCategory(next.band)
@@ -1268,6 +1357,7 @@ export default function App() {
     (key: Category | 'all') => {
       const was = shelfRef.current
       if (was.band === key && was.folder === null) return
+      feedback('filter')
       scrollMemory.current = readScrollTop()
       pendingFolderScroll.current = null
       applyShelfNav({ type: 'band', key })
@@ -1288,6 +1378,7 @@ export default function App() {
   const openShelfFolder = useCallback(
     (key: string) => {
       if (shelfRef.current.folder === key) return
+      feedback('folder')
       scrollMemory.current = readScrollTop()
       applyShelfNav({ type: 'folder', key })
       window.history.pushState({ shelf: shelfDepth(shelfRef.current) }, '')
@@ -1362,12 +1453,75 @@ export default function App() {
     [go, settings.theme, lockConfig, lockNow],
   )
 
+  const walletPage = useMemo(() => (
+    <HomePage recent={recent}
+              cards={cards}
+              totals={totals}
+              t={t}
+              lang={settings.language}
+              loading={loading}
+              pendingReview={pendingImport ? pendingImport.rows.length : 0}
+              batchPulse={batchPulse}
+              onImport={() => openImport()}
+              onPaste={() => openImport(undefined, 'paste')}
+              onContinue={() => openImport(pendingImport?.rows)}
+              onAdd={() => setAddOpen(true)}
+              onScan={() => setScanOpen(true)}
+              onOpenCard={setDrawerId}
+              onCopy={copyCard}
+              onCopyPin={(card) => void copyPin(card)}
+              onGoShelf={(nextView, nextQuery) => go('shelf', nextView ?? 'all', nextQuery ?? '')}
+              onGoInsights={() => go('insights')}
+              onLoadDemo={loadDemo}
+              bands={bands}
+              onGoBand={(key) => {
+                go('shelf')
+                setView('all')
+                setQuery('')
+                selectBand(key)
+              }}
+            />
+  ), [recent,cards,totals,t,settings.language,loading,pendingImport,batchPulse,openImport,copyCard,copyPin,go,loadDemo,bands,selectBand])
+
+  const merchantGrid = useMemo(() => (
+    <BrandFolders
+                  folders={folders}
+                  openKey={folderKey}
+                  onOpen={openShelfFolder}
+                  onClose={() => {
+                    pendingFolderScroll.current = scrollMemory.current
+                    applyShelfNav({ type: 'closeFolder' })
+                  }}
+                  copiedId={copiedId}
+                  freshId={freshId}
+                  onCardOpen={(id) => {
+                    scrollMemory.current = readScrollTop()
+                    setDrawerId(id)
+                  }}
+                  onCardCopy={copyCard}
+                  onCardCopyPin={copyPin}
+                  emptyLabel={selectedBandMeta ? t(selectedBandMeta.labelKey) : null}
+                  vaultEmpty={cards.length === 0}
+                  backLabel={selectedBandMeta ? t(selectedBandMeta.labelKey) : null}
+                  t={t}
+                />
+  ), [folders,folderKey,openShelfFolder,applyShelfNav,copiedId,freshId,copyCard,copyPin,selectedBandMeta,t,cards.length])
+
+  if (bootError) {
+    return <main className="crash" role="alert">
+      <h1>The vault could not be opened</h1>
+      <p>{bootError}</p>
+      <p>Saving is paused to protect your existing cards.</p>
+      <button className="btn btn--primary" onClick={() => location.reload()}>Retry</button>
+    </main>
+  }
+
   if (locked && lockConfig) {
     return (
       <LockScreen
         canBiometric={Boolean(lockConfig.biometricId)}
-        onUnlock={unlock}
-        onBiometric={biometric}
+        onUnlock={pin => unlock(pin).catch(() => 'The vault could not be read. Please retry.')}
+        onBiometric={() => biometric().catch(() => window.alert('The vault could not be read. Please retry.'))}
         onReset={() => void resetVault()}
       />
     )
@@ -1375,6 +1529,7 @@ export default function App() {
 
   return (
     <div className={`app ${blurred ? 'is-blurred' : ''}`} data-page={page}>
+      <Cover enabled={!!settings.shakeCover && !introOpen && !unboxOpen}/>
       <aside className="rail" aria-label="Main navigation">
         <button type="button" className="rail__brand" onClick={() => go('home')}>
           <span className="rail__mark">
@@ -1399,7 +1554,7 @@ export default function App() {
               className={`rail__link ${page === item.key ? 'is-on' : ''}`}
               aria-current={page === item.key ? 'page' : undefined}
               aria-label={item.label}
-              onClick={() => go(item.key)}
+              onClick={() => go(item.key, undefined, undefined, true)}
             >
               {item.icon}
               <span aria-hidden="true">{item.label}</span>
@@ -1486,12 +1641,12 @@ export default function App() {
           aria-hidden={modalOpen ? true : undefined}
         >
           {unboxOpen && (
-            <Unboxing
+            <Unboxing sound={settings.sounds}
               t={t}
               reducedMotion={settings.reduceMotion}
               onDone={() => {
                 setUnboxOpen(false)
-                setSettings((current) => (current.unboxed ? current : { ...current, unboxed: true }))
+                setSettings((current) => ({ ...current, unboxed: true, onboarded: true }))
               }}
             />
           )}
@@ -1508,59 +1663,33 @@ export default function App() {
             />
           )}
 
-          {bootError && (
-            <div className="banner banner--error" role="alert">
-              <div className="banner__text">
-                <p className="banner__title">The vault could not be opened</p>
-                <p className="banner__body">{bootError}</p>
-              </div>
-            </div>
-          )}
+          {settings.privacyMode && page !== 'settings' && !unboxOpen && !introOpen &&
+            <section className="privacy-screen"><CrateMark size={74}/><h1>Privacy Mode</h1>
+              <p>{cards.length} cards · Balances and codes hidden</p><button className="btn btn--primary" onClick={()=>go('settings')}>Open settings</button>
+            </section>}
+          <Activity mode={!settings.privacyMode && page === 'home' ? 'visible' : 'hidden'}>
+            {walletPage}
+          </Activity>
 
-          {page === 'home' && (
-            <HomePage
-              cards={cards}
-              totals={totals}
-              t={t}
-              lang={settings.language}
-              loading={loading}
-              pendingReview={pendingImport ? pendingImport.rows.length : 0}
-              batchPulse={batchPulse}
-              onImport={() => openImport()}
-              onPaste={() => openImport(undefined, 'paste')}
-              onContinue={() => openImport(pendingImport?.rows)}
-              onAdd={() => setAddOpen(true)}
-              onScan={() => setScanOpen(true)}
-              onOpenCard={setDrawerId}
-              onCopy={copyCard}
-              onCopyPin={(card) => void copyPin(card)}
-              onGoShelf={(nextView, nextQuery) => go('shelf', nextView ?? 'all', nextQuery ?? '')}
-              onGoInsights={() => go('insights')}
-              onLoadDemo={loadDemo}
-              bands={bands}
-              onGoBand={(key) => {
-                go('shelf', 'all')
-                setQuery('')
-                selectBand(key)
-              }}
-            />
-          )}
-
-          {page === 'insights' && (
-            <InsightsPage
+          <Activity mode={!settings.privacyMode && page === 'insights' ? 'visible' : 'hidden'}>
+            <InsightsPage onExpired={()=>go('shelf','expired','')}
               cards={cards}
               t={t}
               loading={loading}
               onOpenShelf={() => go('shelf')}
               onOpenPlan={() => setPlannerOpen(true)}
             />
-          )}
+          </Activity>
 
-          {page === 'settings' && (
+          <Activity mode={page === 'settings' ? 'visible' : 'hidden'}>
             <SettingsPage
               settings={settings}
               t={t}
-              onChange={(patch) => setSettings((current) => ({ ...current, ...patch }))}
+              onChange={(patch) => {
+                if (patch.sounds === undefined && Object.entries(patch).some(([k,v]) =>
+                  typeof v === 'boolean' && settings[k as keyof Settings] !== v)) sound('switch')
+                setSettings(current => ({ ...current, ...patch }))
+              }}
               cardCount={cards.length}
               lockEnabled={Boolean(lockConfig)}
               lockEncrypted={lockConfig?.encrypted !== false}
@@ -1586,14 +1715,12 @@ export default function App() {
                 setIntroOpen(true)
               }}
               onReplayIntro={() => {
-                setIntroReplay(true)
-                setIntroOpen(true)
                 setUnboxOpen(true)
               }}
             />
-          )}
+          </Activity>
 
-          {page === 'shelf' && (
+          <Activity mode={!settings.privacyMode && page === 'shelf' ? 'visible' : 'hidden'}>
             <section className="page page--shelf">
               <header className="shelf__head">
                 <div className="shelf__titleRow">
@@ -1679,7 +1806,7 @@ export default function App() {
                       <span className="shelf__catName">
                         {loading
                           ? t('shelf.reading')
-                          : t(selectedBandMeta?.labelKey ?? 'shelf.allBands')}
+                          : view==='expired' && !selectedBandMeta ? t('pane.urgency.expired') : t(selectedBandMeta?.labelKey ?? 'shelf.allBands')}
                       </span>
                       <span className="shelf__catCount">
                         {shelfCards.length}{' '}
@@ -1808,6 +1935,16 @@ export default function App() {
                 </div>
               </header>
 
+              {showStacks && !folderKey && bands.length > 1 && (
+                <div className="category-strip" role="group" aria-label={t('shelf.bands')}>
+                  <button type="button" aria-pressed={category === 'all'} onClick={() => selectBand('all')}><img src="/covers/cat-other.webp" alt=""/>{t('shelf.allBands')}</button>
+                  {bands.map(band => (
+                    <button type="button" key={band.key} aria-pressed={category === band.key}
+                      onClick={() => selectBand(band.key)}><img src={CATEGORY_COVERS[band.key].src} alt=""/>{t(band.labelKey)}</button>
+                  ))}
+                </div>
+              )}
+
               {query.trim() !== '' && (
                 <div className="shelf__active" role="group" aria-label={t('shelf.clearFilters')}>
                   <button type="button" className="chip chip--active" onClick={() => setQuery('')}>
@@ -1829,28 +1966,15 @@ export default function App() {
                 className={`shelf__body${shelfWide && selectedCard ? ' shelf__body--split' : ''}`}
               >
                 <div className="shelf__results">
-              {showStacks ? (
-                <BrandFolders
-                  folders={folders}
-                  openKey={folderKey}
-                  onOpen={openShelfFolder}
-                  onClose={() => {
-                    pendingFolderScroll.current = scrollMemory.current
-                    applyShelfNav({ type: 'closeFolder' })
-                  }}
-                  copiedId={copiedId}
-                  freshId={freshId}
-                  onCardOpen={(id) => {
-                    scrollMemory.current = readScrollTop()
-                    setDrawerId(id)
-                  }}
-                  onCardCopy={copyCard}
-                  onCardCopyPin={copyPin}
-                  emptyLabel={selectedBandMeta ? t(selectedBandMeta.labelKey) : null}
-                  vaultEmpty={cards.length === 0}
-                  backLabel={selectedBandMeta ? t(selectedBandMeta.labelKey) : null}
-                  t={t}
-                />
+              {view==='expired' && shelfCards.length>0 ? (
+                <div className="pulse shop">
+                  <strong>{t('insights.wasted')} · {money(shelfCards.reduce((sum,c)=>sum+c.value,0))}</strong>
+                  {shelfCards.slice(0,limit).map(c=><button key={c.id} onClick={()=>setDrawerId(c.id)}>
+                    <span>{c.brand}<small>{t('pane.urgency.expired')} · {formatDate(c.expiry)}</small></span><b>{money(c.value)} ↗</b>
+                  </button>)}
+                </div>
+              ) : showStacks ? (
+                merchantGrid
               ) : shelfCards.length === 0 ? (
                 <div className="empty">
                   <TicketStubDoodle />
@@ -1986,16 +2110,17 @@ export default function App() {
 
 
             </section>
-          )}
+          </Activity>
         </main>
 
         <nav className="dock" aria-label={t('dock.pages')}>
+          <span className="runner" aria-hidden="true" />
           <button
             type="button"
             className={`dock__link ${activePage === 'home' ? 'is-on' : ''}`}
             aria-current={activePage === 'home' ? 'page' : undefined}
             aria-label={t('nav.home')}
-            onClick={() => go('home')}
+            onClick={() => go('home', undefined, undefined, true)}
           >
             <HomeTabIcon size={22} />
             <span>{t('nav.home')}</span>
@@ -2005,7 +2130,7 @@ export default function App() {
             className={`dock__link ${activePage === 'shelf' ? 'is-on' : ''}`}
             aria-current={activePage === 'shelf' ? 'page' : undefined}
             aria-label={t('nav.shelf')}
-            onClick={() => go('shelf')}
+            onClick={() => go('shelf', undefined, undefined, true)}
           >
             <ShelfTabIcon size={22} />
             <span>{t('nav.shelf')}</span>
@@ -2019,7 +2144,7 @@ export default function App() {
             className={`dock__link ${activePage === 'insights' ? 'is-on' : ''}`}
             aria-current={activePage === 'insights' ? 'page' : undefined}
             aria-label={t('nav.insights')}
-            onClick={() => go('insights')}
+            onClick={() => go('insights', undefined, undefined, true)}
           >
             <InsightsTabIcon size={22} />
             <span>{t('nav.insights')}</span>
@@ -2029,7 +2154,7 @@ export default function App() {
             className={`dock__link ${activePage === 'settings' ? 'is-on' : ''}`}
             aria-current={activePage === 'settings' ? 'page' : undefined}
             aria-label={t('nav.settings')}
-            onClick={() => go('settings')}
+            onClick={() => go('settings', undefined, undefined, true)}
           >
             <SettingsTabIcon size={22} />
             <span>{t('nav.settings')}</span>
@@ -2079,7 +2204,10 @@ export default function App() {
       </div>
 
       {drawerCard && (
-        <CardDrawer
+        <CardDrawer onPrice={paid=>{
+          setCards(list=>list.map(c=>c.id===drawerCard.id?{...c,paid}:c))
+          feedback('success')
+        }}
           card={drawerCard}
           onClose={() => setDrawerId(null)}
           onCopy={copyCard}
@@ -2098,13 +2226,19 @@ export default function App() {
       )}
 
       {editCard && (
-        <EditCardDialog card={editCard} onClose={() => setEditId(null)} onSave={saveEdit} onDelete={deleteCard} />
+        <EditCardDialog existingCodes={existingCodes} card={editCard} onClose={() => setEditId(null)} onSave={saveEdit} onDelete={deleteCard} />
       )}
 
       {addOpen && (
         <AddCardDialog
           existingCodes={existingCodes}
           initialBrand={addBrand}
+          onReview={(source) => {
+            setAddOpen(false)
+            setAddBrand(undefined)
+            setReviewSource(source)
+            setScanOpen(true)
+          }}
           onClose={() => {
             setAddOpen(false)
             setAddBrand(undefined)
@@ -2113,7 +2247,7 @@ export default function App() {
             addCards([card])
             setAddOpen(false)
             setAddBrand(undefined)
-            go('shelf')
+            go('shelf', 'all', '')
           }}
         />
       )}
@@ -2144,19 +2278,20 @@ export default function App() {
           }}
           onViewShelf={() => {
             setImportOpen(false)
-            setPage('shelf')
+            go('shelf', 'all', '')
           }}
         />
       )}
 
       {scanOpen && (
-        <ScanDialog
+        <ScanDialog manual={()=>{closeScanner();setAddOpen(true)}} bulk={()=>{closeScanner();openImport()}}
           existingCodes={existingCodes}
-          onClose={() => setScanOpen(false)}
+          initialSource={reviewSource}
+          onClose={closeScanner}
           onAdd={(incoming) => {
             addCards(incoming)
-            setScanOpen(false)
-            go('shelf')
+            closeScanner()
+            go('shelf', 'all', '')
           }}
         />
       )}
@@ -2185,10 +2320,11 @@ export default function App() {
             setLimit(SHELF_PAGE)
           }}
           onView={(next) => {
+            if (view !== next) feedback('filter')
             setView(next)
             setLimit(SHELF_PAGE)
           }}
-          onSort={setSort}
+          onSort={next => { if (sort !== next) feedback('filter'); setSort(next) }}
           onClear={clearShelfFilters}
           onClose={() => setFiltersOpen(false)}
           t={t}
@@ -2217,7 +2353,7 @@ export default function App() {
           onImport={(imported) => {
             addCards(imported)
             setCsv(null)
-            go('shelf')
+            go('shelf', 'all', '')
           }}
         />
       )}

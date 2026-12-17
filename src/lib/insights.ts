@@ -155,7 +155,7 @@ export function monthlySeries(cards: GiftCard[], months = 6, now = new Date()): 
 export function categoryBreakdown(cards: GiftCard[]): CategorySlice[] {
   const sums = new Map<Category, number>()
   for (const card of cards) {
-    if (card.status === 'used' || isLapsed(card)) continue
+    if (card.status !== 'active' || isLapsed(card)) continue
     sums.set(card.category, (sums.get(card.category) ?? 0) + liveValue(card))
   }
   const total = [...sums.values()].reduce((sum, value) => sum + value, 0)
@@ -173,7 +173,7 @@ export type BrandTotal = { brand: string; value: number; cards: number }
 export function topBrands(cards: GiftCard[], limit = 5): BrandTotal[] {
   const map = new Map<string, BrandTotal>()
   for (const card of cards) {
-    if (card.status === 'used' || isLapsed(card)) continue
+    if (card.status !== 'active' || isLapsed(card)) continue
     const key = card.brand.trim()
     const entry = map.get(key) ?? { brand: key, value: 0, cards: 0 }
     entry.value += liveValue(card)

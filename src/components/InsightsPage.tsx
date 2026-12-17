@@ -1,7 +1,8 @@
+import {Calendar} from './Pulse'
 import { useMemo } from 'react'
 import type { GiftCard } from '../types'
 import type { Translate } from '../lib/i18n'
-import { categoryColor, money } from '../lib/cards'
+import { currencySymbol, categoryColor, money } from '../lib/cards'
 import { DoodleScene } from './Doodles'
 import { BrandLogo } from './BrandLogo'
 import {
@@ -18,6 +19,7 @@ import { recentActivity } from '../lib/activity'
 import { vaultHealth } from '../lib/health'
 
 type Props = {
+  onExpired:()=>void
   cards: GiftCard[]
   t: Translate
   loading: boolean
@@ -26,7 +28,7 @@ type Props = {
 }
 
 /** Four numbers, two charts and the counter that says how much was saved in time. */
-export function InsightsPage({ cards, t, loading, onOpenShelf, onOpenPlan }: Props) {
+export function InsightsPage({ onExpired,cards, t, loading, onOpenShelf, onOpenPlan }: Props) {
   const totals: Totals = useMemo(() => computeTotals(cards), [cards])
   const months = useMemo(() => monthlySeries(cards, 6), [cards])
   const slices = useMemo(() => categoryBreakdown(cards), [cards])
@@ -58,33 +60,33 @@ export function InsightsPage({ cards, t, loading, onOpenShelf, onOpenPlan }: Pro
       </header>
 
       <div className="stat-cards">
-        <article className="stat-card stat-card--in">
+        <article className="stat-card stat-card--in"><img className="stat-prop" src="/props/coins.webp" alt=""/>
           <p className="stat-card__label">{t('insights.received')}</p>
           <p className="stat-card__value">
-            <CountUp value={totals.received} prefix="₹" />
+            <CountUp value={totals.received} prefix={currencySymbol()} />
           </p>
           <p className="stat-card__foot">{t('insights.footReceived')}</p>
         </article>
-        <article className="stat-card stat-card--used">
+        <article className="stat-card stat-card--used"><img className="stat-prop" src="/props/tickets.webp" alt=""/>
           <p className="stat-card__label">{t('insights.used')}</p>
           <p className="stat-card__value">
-            <CountUp value={totals.used} prefix="₹" />
+            <CountUp value={totals.used} prefix={currencySymbol()} />
           </p>
           <p className="stat-card__foot">{t('insights.footUsed')}</p>
         </article>
-        <article className="stat-card stat-card--wasted">
+        <article className="stat-card stat-card--wasted"><img className="stat-prop" src="/props/clock.webp" alt=""/>
           <p className="stat-card__label">{t('insights.wasted')}</p>
           <p className="stat-card__value">
-            <CountUp value={totals.wasted} prefix="₹" />
+            <CountUp value={totals.wasted} prefix={currencySymbol()} />
           </p>
           <p className="stat-card__foot">
             {totals.lapsedCards} {t('insights.footWasted')}
           </p>
         </article>
-        <article className="stat-card stat-card--saved">
+        <article className="stat-card stat-card--saved"><img className="stat-prop" src="/props/piggy.webp" alt=""/>
           <p className="stat-card__label">{t('insights.saved')}</p>
           <p className="stat-card__value">
-            <CountUp value={totals.saved} prefix="₹" />
+            <CountUp value={totals.saved} prefix={currencySymbol()} />
           </p>
           <p className="stat-card__foot">
             {totals.rescuedCount === 0
@@ -128,6 +130,7 @@ export function InsightsPage({ cards, t, loading, onOpenShelf, onOpenPlan }: Pro
         {totals.adjusted > 0 && <p className="reconcile__note">{t('insights.reconcileNote')}</p>}
       </section>
 
+      <Calendar cards={cards} count={totals.lapsedCards} lost={totals.wasted} archive={onExpired}/>
       <div className="insights__grid">
         <div className="panel panel--chart">
           <div className="panel__head">

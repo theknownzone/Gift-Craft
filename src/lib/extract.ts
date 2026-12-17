@@ -521,10 +521,13 @@ export function detectExpiry(rawText: string, now = Date.now()): Field | null {
     )
     .join('\n')
 
-  function push(date: Date, hintNearby: boolean, exactDay: boolean) {
+  function push(date: Date, hintNearby: boolean, exactDay: boolean, index = -1) {
     const time = date.getTime()
     if (Number.isNaN(time)) return
-    if (time < now - 2 * DAY) return
+    // Preserve explicitly printed expiry dates even after they lapse.
+    // Issued and payment dates must never create a new validity period.
+    if (time < now - 2 * DAY && (index < 0 ||
+      !/(?:expir(?:es|y|ation|ed)?|valid(?:ity)?|use by|till|until)\s*(?:date|on|by|till|thru|through|until|to)?[\s:.-]*$/i.test(text.slice(Math.max(0,index-44),index)))) return
     if (time > now + 12 * 365 * DAY) return
     let confidence = 0.5
     if (hintNearby) confidence += 0.3
@@ -545,14 +548,14 @@ export function detectExpiry(rawText: string, now = Date.now()): Field | null {
   for (const match of text.matchAll(/\b(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/g)) {
     const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])]
     if (month < 1 || month > 12 || !safeDay(day)) continue
-    push(new Date(year, month - 1, day), near(match.index ?? 0), true)
+    push(new Date(year, month - 1, day), near(match.index ?? 0), true, match.index)
   }
 
   // 28/02/2027 and 28-02-27 — printed with either a full or a short year.
   for (const match of text.matchAll(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/g)) {
     const [day, month, year] = [Number(match[1]), Number(match[2]), fullYear(Number(match[3]))]
     if (month < 1 || month > 12 || !safeDay(day)) continue
-    push(new Date(year, month - 1, day), near(match.index ?? 0), true)
+    push(new Date(year, month - 1, day), near(match.index ?? 0), true, match.index)
   }
 
   const seen = new Set<string>()
@@ -585,7 +588,7 @@ export function detectExpiry(rawText: string, now = Date.now()): Field | null {
     if (!month) continue
     const day = Number(match[1])
     if (!safeDay(day)) continue
-    push(new Date(fullYear(Number(match[3])), month - 1, day), near(match.index ?? 0), true)
+    push(new Date(fullYear(Number(match[3])), month - 1, day), near(match.index ?? 0), true, match.index)
   }
 
   for (const match of text.matchAll(/\b([A-Za-z]{3,9})[\s,.'-]*(\d{2,4})\b/g)) {

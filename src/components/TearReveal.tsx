@@ -1,3 +1,4 @@
+import { Jacket } from './Jacket'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { feedback, zipFinish, zipHold, zipMove, zipStart, zipStop } from '../lib/feedback'
@@ -17,8 +18,8 @@ type Props = {
   details?: (hide: () => void) => ReactNode
 }
 
-const OPEN_AT = 0.82
-const OPEN_MS = 380
+const OPEN_AT = 0.80
+const OPEN_MS = 310
 const CLOSE_MS = 300
 /** A press that travels less than this is a tap, not a drag. */
 const TAP_SLOP = 8
@@ -32,7 +33,7 @@ function reduceMotion(): boolean {
 }
 
 /**
- * "Unzip to reveal": the code sits behind a zip that follows the thumb. One tap
+ * "Unzip to reveal": the code sits behind a zip that follows the thumb. A long enough pull
  * opens it, a pull slides the runner along with the finger, and a short drag
  * springs shut again. The keyboard and screen-reader path is the same button,
  * labelled "Reveal code", so no gesture is required. The rasp follows movement
@@ -46,7 +47,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
   const [burst, setBurst] = useState(0)
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const boxRef = useRef<HTMLDivElement | null>(null)
-  const drag = useRef({ x: 0, y: 0, at: 0, from: 0, lastX: 0, lastAt: 0, moved: 0, live: false })
+  const drag = useRef({ travel: 116, x: 0, y: 0, at: 0, from: 0, lastX: 0, lastAt: 0, moved: 0, live: false })
   const progressRef = useRef(0)
   const runRef = useRef<number | null>(null)
   const busyRef = useRef(false)
@@ -91,6 +92,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       const width = boxRef.current?.clientWidth || 180
       const start = performance.now()
       let lastX = from * width
+      let lastTime = start
       zipStart()
       const step = (now: number) => {
         const t = Math.min(1, Math.max(0, (now - start) / ms))
@@ -98,7 +100,8 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
         const value = from + (to - from) * eased
         setZip(value)
         const x = value * width
-        zipMove(x - lastX, 16)
+        zipMove(x - lastX, now - lastTime)
+        lastTime = now
         lastX = x
         if (t < 1) {
           runRef.current = requestAnimationFrame(step)
@@ -140,7 +143,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     busyRef.current = true
     setAnimating('opening')
     // A drag that is already half way open finishes in less time than a cold tap.
-    runZip(1, Math.max(150, Math.round(OPEN_MS * (1 - from))), () => {
+    runZip(1, Math.max(105, Math.round(OPEN_MS * (1 - from))), () => {
       busyRef.current = false
       setAnimating(null)
       setOpen(true)
@@ -182,7 +185,11 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
   useEffect(
     () =>
       registerReveal(uid, () => {
-        if (!openRef.current && progressRef.current === 0) return
+        if (!openRef.current && !busyRef.current && !drag.current.live && progressRef.current === 0) return
+        drag.current.live = false
+        setDragging(false)
+        stopQuietTimer()
+        setBurst(0)
         stopRun()
         busyRef.current = false
         setAnimating(null)
@@ -190,14 +197,15 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
         setZip(0)
         zipStop()
       }),
-    [setZip, stopRun, uid],
+    [setZip, stopQuietTimer, stopRun, uid],
   )
 
   const down = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    if (busyRef.current) return
+    if (!event.isPrimary || busyRef.current) return
     const now = performance.now()
     drag.current = {
+      travel: Math.max(60, (boxRef.current?.clientWidth ?? 150) - 34),
       x: event.clientX,
       y: event.clientY,
       at: now,
@@ -229,8 +237,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       setZip(run.from)
       return
     }
-    const width = boxRef.current?.clientWidth ?? 150
-    const travel = Math.max(60, width - 34)
+    const travel = run.travel
     const next = Math.max(0, Math.min(1, run.from + dx / travel))
     const now = performance.now()
     zipMove(event.clientX - run.lastX, now - run.lastAt)
@@ -247,7 +254,8 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     }
   }
 
-  const letGo = () => {
+  const letGo = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (drag.current.live && event.clientX !== drag.current.lastX) move(event)
     const run = drag.current
     if (!run.live) return
     run.live = false
@@ -255,16 +263,17 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     stopQuietTimer()
     zipStop()
     if (run.moved < TAP_SLOP) {
-      // One tap opens the strip, the same way the "Reveal code" button does.
-      reveal()
+      setZip(0)
       return
     }
     if (progressRef.current >= OPEN_AT) {
       reveal()
       return
     }
-    // A short drag springs back shut, so a half pull never leaves a gap.
-    setZip(0)
+    if (reduceMotion()) { setZip(0); return }
+    busyRef.current = true
+    setAnimating('closing')
+    runZip(0,180,()=>{ busyRef.current=false; setAnimating(null) })
   }
 
   const cancel = () => {
@@ -275,28 +284,8 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
     setZip(0)
   }
 
-  /**
-   * A pointer tap is already handled when the pull is let go. This click path
-   * covers keyboard and assistive activation, so the zip is never gesture-only.
-   */
-  const tapZip = () => {
-    if (open || busyRef.current) return
-    if (performance.now() - drag.current.at < 700) return
-    reveal()
-  }
-
-  const name = brand ? `${brand} ` : ''
-  /**
-   * Two vouchers from one merchant share a brand, so the label carries the
-   * masked tail to keep every reveal button unique on a screen. It still opens
-   * with the visible words ("Reveal code"), so voice control hits it by name
-   * (WCAG 2.5.3), and never shows the secret before the user asks for it.
-   */
+  const name = brand ? brand + ' ' : ''
   const tail = code.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase()
-  const revealAria = (t ? t(pin ? 'zip.revealPinAria' : 'zip.revealAria') : 'Reveal code {tail} — {name}')
-    .replace('{tail}', tail)
-    .replace('{name}', brand ?? '')
-    .replace(/\s*—\s*$/, '')
   const cls = [
     'zip',
     open ? 'is-open' : '',
@@ -313,7 +302,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
       ref={boxRef}
       className={cls}
       style={{ '--zip': progress } as CSSProperties}
-      onClick={tapZip}
+      onClick={e=>e.stopPropagation()}
     >
       {open ? (
         <div className="zip__inside">
@@ -350,17 +339,7 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
         <>
           <div className="zip__bar">
             <div className="zip__track">
-              <span className="zip__stop zip__stop--head" aria-hidden="true" />
-              <span className="zip__stop zip__stop--tail" aria-hidden="true" />
-              <span className="zip__closed" aria-hidden="true">
-                <span className="zip__row zip__row--top" />
-                <span className="zip__row zip__row--bottom" />
-              </span>
-              <span className="zip__parted" aria-hidden="true">
-                <span className="zip__seam" />
-                <span className="zip__row zip__row--top" />
-                <span className="zip__row zip__row--bottom" />
-              </span>
+              <Jacket p={progress} id={uid}/>
               {burst > 0 && (
                 <span className="zip__sparks" key={burst} aria-hidden="true">
                   <span className="zip__spark zip__spark--1" />
@@ -374,6 +353,8 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
               <button
                 type="button"
                 className="zip__hit"
+                onClick={e=>{ e.stopPropagation(); if(e.detail===0) reveal() }}
+                onLostPointerCapture={()=>{if(drag.current.live)cancel()}}
                 onPointerDown={down}
                 onPointerMove={move}
                 onPointerUp={letGo}
@@ -384,61 +365,12 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
                 )
                   .replace('{name}', name)
                   .replace('{tail}', tail)}
-                aria-expanded={open}
-              >
-                <span className="zip__pull" aria-hidden="true">
-                  <svg viewBox="0 0 30 42" width="30" height="42" focusable="false">
-                    <path d="M6 3h18a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="var(--zip-metal)" stroke="var(--ink)" strokeWidth="2.4" />
-                    <path d="M6 5h18a1 1 0 0 1 1 1v4H5V6a1 1 0 0 1 1-1Z" fill="var(--zip-metal-hi)" opacity=".8" />
-                    <path d="M11 8v13M19 8v13" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" opacity=".55" />
-                    <path d="M10 23h10l-2.4 15h-5.2Z" fill="var(--zip-metal)" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
-                    <circle cx="15" cy="30" r="2.6" fill="none" stroke="var(--ink)" strokeWidth="2" />
-                  </svg>
-                </span>
-              </button>
-              <span className="zip__chain" aria-hidden="true">
-                <svg viewBox="0 0 28 46" width="22" height="36" focusable="false">
-                  <defs>
-                    <linearGradient id={`${uid}-kc`} x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#fff1b8" />
-                      <stop offset="0.45" stopColor="#f2c14a" />
-                      <stop offset="1" stopColor="#a86f12" />
-                    </linearGradient>
-                    <linearGradient id={`${uid}-charm`} x1="0" y1="0" x2="0.7" y2="1">
-                      <stop offset="0" stopColor="#ff9ec8" />
-                      <stop offset="0.55" stopColor="#ff3e84" />
-                      <stop offset="1" stopColor="#8b4dff" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="14" cy="6" r="4.6" fill="none" stroke={`url(#${uid}-kc)`} strokeWidth="2.8" />
-                  <circle cx="14" cy="6" r="4.6" fill="none" stroke="var(--ink)" strokeWidth=".9" opacity=".55" />
-                  <circle cx="14" cy="15" r="3.4" fill="none" stroke={`url(#${uid}-kc)`} strokeWidth="2.4" />
-                  <path d="M14 18.4v6" stroke={`url(#${uid}-kc)`} strokeWidth="2.2" strokeLinecap="round" />
-                  <path
-                    d="M14 42.5c-.4 0-8.4-5.6-8.4-11.4 0-3 2.1-5 4.7-5 1.7 0 3 .8 3.7 2.1.7-1.3 2-2.1 3.7-2.1 2.6 0 4.7 2 4.7 5 0 5.8-8 11.4-8.4 11.4Z"
-                    fill={`url(#${uid}-charm)`}
-                    stroke="var(--ink)"
-                    strokeWidth="1.7"
-                    strokeLinejoin="round"
-                  />
-                  <ellipse cx="11" cy="29.6" rx="2.2" ry="1.4" fill="#fff" opacity=".72" transform="rotate(-24 11 29.6)" />
-                </svg>
-              </span>
+                aria-expanded={open} />
             </div>
           </div>
           <div className="zip__guide">
             {<p className="zip__hint">{t ? t('zip.slide') : 'Slide to reveal'}</p>}
-            <button
-              type="button"
-              className="zip__reveal"
-              onClick={(event) => {
-                event.stopPropagation()
-                reveal()
-              }}
-              aria-label={revealAria}
-            >
-              {compact ? t?.('zip.revealShort') ?? 'Reveal' : t?.('zip.reveal') ?? 'Reveal code'}
-            </button>
+            <span aria-hidden="true" className="pull-distance">80% →</span>
           </div>
         </>
       )}

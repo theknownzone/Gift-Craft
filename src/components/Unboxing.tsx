@@ -1,236 +1,170 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Translate } from '../lib/i18n'
-import type { CratoExpression } from '../lib/crato'
-import {
-  INTRO_CARDS,
-  INTRO_CUES,
-  INTRO_DURATION,
-  INTRO_HANDOFF,
-  INTRO_STAGES,
-} from '../lib/intro'
-import type { IntroCue } from '../lib/intro'
-import {
-  cardLand,
-  goldenSweep,
-  ledStartup,
-  logoReveal,
-  mechanicalClose,
-  paperSlide,
-  scanBeam,
-} from '../lib/feedback'
-import { Crato, Crate } from './Crato'
-import { coverFor } from './VoucherCover'
+import {useCallback, useLayoutEffect, useRef, useState} from 'react'
+import type {Translate} from '../lib/i18n'
+import {INTRO_AUDIO, INTRO_DURATION, INTRO_FONTS, INTRO_IMAGES, LANDING_SECONDS} from '../lib/intro'
+import {cratoFrame} from '../lib/crato'
+import {makeScene} from '../../production/motion.js'
+import './welcome.css'
 
 type Props = {
-  onDone: () => void
-  t: Translate
-  reducedMotion?: boolean
+  onDone:()=>void
+  t:Translate
+  reducedMotion?:boolean
+  sound?:boolean
+  asset?:(url:string)=>string
 }
+const local = (url:string) => url
 
-/** One short original cue per beat. Nothing here loops. */
-const CUES: Record<IntroCue, () => void> = {
-  power: ledStartup,
-  paper: paperSlide,
-  scan: scanBeam,
-  land: cardLand,
-  close: mechanicalClose,
-  sweep: goldenSweep,
-  logo: logoReveal,
-}
-
-/** The face follows the shot, not a random timer. */
-const MOODS: readonly { at: number; face: CratoExpression }[] = [
-  { at: 0, face: 'sleeping' },
-  { at: 1240, face: 'curious' },
-  { at: 3000, face: 'excited' },
-  { at: 4820, face: 'excited' },
-  { at: 6400, face: 'saved' },
-  { at: 6840, face: 'wink' },
-  { at: 7120, face: 'love' },
-]
-
-const LEAVE_AT = INTRO_DURATION - 240
-
-/**
- * Where the eyes point at each shot: up at the screenshot that is sliding in,
- * then over at the turning cards, then down into the crate as they land.
- */
-const GAZE: readonly { x: number; y: number }[] = [
-  { x: 0, y: 0 },
-  { x: -0.55, y: -0.6 },
-  { x: 0, y: -0.32 },
-  { x: 0, y: 0.58 },
-  { x: 0, y: 0.18 },
-  { x: 0, y: 0 },
-]
-
-/**
- * The first-install film: an 8.6 s single shot in eight beats.
- *
- * 0.0  a mango crate sleeps in a midnight room, LED face dim
- * 1.2  a screenshot of two vouchers slides in with motion blur
- * 1.8  a scan beam crosses it and splits it into two cards
- * 2.8  the cards turn in perspective while the lids open
- * 4.8  each card arcs behind the front edge and lands on contact
- * 6.3  the lids shut, the LED smiles, winks, shows a heart, metal is swept
- * 7.5  the same crate becomes the mark under the wordmark
- *
- * The counter is a demonstration only: `INTRO_CARDS` is synthetic and this
- * component never reads or writes the wallet.
- */
-export function Unboxing({ onDone, t, reducedMotion = false }: Props) {
-  const [stage, setStage] = useState(() => (reducedMotion ? 5 : 0))
-  const [count, setCount] = useState(() => (reducedMotion ? INTRO_CARDS.length : 0))
-  const [face, setFace] = useState<CratoExpression>(() => (reducedMotion ? 'love' : 'sleeping'))
-  const [leaving, setLeaving] = useState(false)
-  const timers = useRef<number[]>([])
-  const finished = useRef(false)
-
+export function Unboxing({onDone,t,sound=true,reducedMotion,asset=local}:Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const done = useRef(onDone)
+  done.current = onDone
+  const complete = useRef(false)
+  const [muted,setMuted] = useState(!sound)
+  const [needsTap,setNeedsTap] = useState(false)
+  const [silent,setSilent] = useState(false)
+  const changeSound = useRef<((quiet:boolean)=>void)|null>(null)
   const finish = useCallback(() => {
-    if (finished.current) return
-    finished.current = true
-    setLeaving(true)
-    timers.current.push(window.setTimeout(onDone, reducedMotion ? 200 : 280))
-  }, [onDone, reducedMotion])
-
-  useEffect(() => {
-    const at = (delay: number, run: () => void) => {
-      timers.current.push(window.setTimeout(run, delay))
-    }
-
-    if (reducedMotion) {
-      at(1400, finish)
-    } else {
-      INTRO_STAGES.forEach((boundary, index) => {
-        if (index === 0) return
-        at(boundary, () => setStage(index))
-      })
-      MOODS.forEach((mood) => at(mood.at, () => setFace(mood.face)))
-      INTRO_CARDS.forEach((card) => at(card.at, () => setCount((value) => Math.max(value, INTRO_CARDS.indexOf(card) + 1))))
-      INTRO_CUES.forEach((shot) => at(shot.at, CUES[shot.cue]))
-      at(LEAVE_AT, () => setLeaving(true))
-      at(INTRO_HANDOFF, finish)
-    }
-
-    return () => {
-      timers.current.forEach((timer) => window.clearTimeout(timer))
-      timers.current = []
-    }
-  }, [finish, reducedMotion])
-
-  useEffect(() => {
-    document.documentElement.classList.add('is-reeling')
-    return () => document.documentElement.classList.remove('is-reeling')
+    if (complete.current) return
+    complete.current = true
+    done.current()
   }, [])
 
-  return (
-    <div
-      className={`reel${reducedMotion ? ' is-still' : ''}${leaving ? ' is-leaving' : ''}`}
-      data-stage={stage}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Card Crate introduction"
-    >
-      <span className="reel__grain" aria-hidden="true" />
-      <span className="reel__glow reel__glow--violet" aria-hidden="true" />
-      <span className="reel__glow reel__glow--amber" aria-hidden="true" />
-      <span className="reel__dust" aria-hidden="true">
-        {Array.from({ length: 14 }, (_, index) => (
-          <span
-            key={index}
-            className="reel__mote"
-            style={{
-              left: `${8 + (index * 37) % 84}%`,
-              top: `${12 + (index * 53) % 72}%`,
-              animationDelay: `${(index % 7) * 380}ms`,
-              animationDuration: `${6800 + (index % 5) * 900}ms`,
-            }}
-          />
-        ))}
-      </span>
+  useLayoutEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    if (reducedMotion || motion.matches) { finish(); return }
+    const root=dialog.current!, surface=canvas.current!
+    const abort=new AbortController()
+    const score=new Audio()
+    score.muted=!sound
+    const fonts:FontFace[]=[]
+    let active=true, ready=false, blocked=false, noAudio=false
+    let frame=0, url='', seconds=0, origin=0, lastChange=0
+    let paint: (time:number)=>void
+    const running = () => active && !complete.current
+    if (root.showModal) root.showModal()
+    else root.setAttribute('open','')
+    root.focus({preventScroll:true})
+    const resize=()=>{
+      // Cap the backing store on high-DPI phones without cropping the stage.
+      const scale=Math.min(2, Math.max(1, surface.clientWidth*devicePixelRatio/360))
+      surface.width=Math.round(360*scale)
+      surface.height=Math.max(Math.round(640*scale),Math.round(surface.width*surface.clientHeight/Math.max(1,surface.clientWidth)))
+      if(ready) paint(seconds)
+    }
+    const fallback=()=>{
+      if (!running() || noAudio) return
+      score.pause()
+      noAudio=true
+      blocked=false
+      setSilent(true)
+      setNeedsTap(false)
+      origin=performance.now()-seconds*1000
+    }
+    const tick=(now:number)=>{
+      if(!running() || document.hidden || blocked) return
+      // Never accumulate frame deltas. A slow frame catches up on the next paint.
+      if (!noAudio && now-lastChange>2600) fallback()
+      const next=noAudio ? (now-origin)/1000 : score.currentTime
+      if(next>=INTRO_DURATION/1000 || (!noAudio && score.ended)){ finish(); return }
+      if(next>seconds){
+        seconds=next
+        lastChange=now
+        try { paint(seconds) } catch { finish(); return }
+        if(seconds>=INTRO_DURATION/1000-LANDING_SECONDS) root.classList.add('wc-landing')
+      }
+      frame=requestAnimationFrame(tick)
+    }
+    const play=()=>{
+      if(!running() || !ready || document.hidden) return
+      cancelAnimationFrame(frame)
+      blocked=false
+      setNeedsTap(false)
+      lastChange=performance.now()
+      origin=lastChange-seconds*1000
+      if(!noAudio) void score.play().catch((error:Error)=>{
+        if (!running() || document.hidden || noAudio) return
+        if(error.name==='NotAllowedError' && !score.muted){
+          blocked=true
+          setNeedsTap(true)
+          cancelAnimationFrame(frame)
+        } else fallback()
+      })
+      frame=requestAnimationFrame(tick)
+    }
+    changeSound.current=quiet=>{
+      score.muted=quiet
+      setMuted(quiet)
+      if(blocked) play()
+    }
+    const visibility=()=>{
+      if(document.hidden){ cancelAnimationFrame(frame); score.pause() }
+      else if(!blocked) play()
+    }
+    const reduce=()=>{ if(motion.matches) finish() }
+    motion.addEventListener?.('change',reduce)
+    document.addEventListener('visibilitychange',visibility)
+    window.addEventListener('resize',resize)
+    const timeout=window.setTimeout(()=>{ if(running()&&!ready) finish() },12000)
+    async function setup(){
+      const images: Record<string, HTMLImageElement>={}
+      const artwork=Object.entries(INTRO_IMAGES).map(async ([name,path])=>{
+        const img=new Image()
+        img.src=asset(path)
+        await img.decode()
+        images[name]=img
+      })
+      const type=Object.entries(INTRO_FONTS).map(async ([name,path])=>{
+        const font=new FontFace(name,'url("'+asset(path)+'")')
+        await font.load()
+        if(running()){ fonts.push(font); document.fonts.add(font) }
+      })
+      // Blob playback avoids range requests in the offline worker and Android WebView.
+      const audio=fetch(asset(INTRO_AUDIO),{signal:abort.signal}).then(async response=>{
+        if(!response.ok) throw Error('Score unavailable')
+        const bytes=await response.blob()
+        if(!running()) return
+        url=URL.createObjectURL(new Blob([bytes],{type:'audio/mp4'}))
+        score.src=url
+      }).catch(fallback)
+      await Promise.all([...artwork,...type,audio])
+      if(!running()) return
+      resize()
+      paint=makeScene(surface,images,{cratoFrame})
+      paint(0)
+      ready=true
+      clearTimeout(timeout)
+      play()
+    }
+    void setup().catch(()=>{ if(running()) finish() })
+    return ()=>{
+      active=false
+      clearTimeout(timeout)
+      cancelAnimationFrame(frame)
+      abort.abort()
+      score.pause()
+      score.removeAttribute('src')
+      score.load()
+      if(url) URL.revokeObjectURL(url)
+      for(const font of fonts) document.fonts.delete(font)
+      motion.removeEventListener?.('change',reduce)
+      document.removeEventListener('visibilitychange',visibility)
+      window.removeEventListener('resize',resize)
+      changeSound.current=null
+      root.close?.()
+    }
+  },[finish,reducedMotion,sound,asset])
 
-      <button type="button" className="reel__skip" onClick={finish} aria-label={t('unbox.skip')} autoFocus>
-        {t('unbox.skip')}
-      </button>
-
-      <div className="reel__scene">
-        <div className="reel__shot" aria-hidden="true">
-          <span className="reel__shot-bar">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="reel__shot-body">
-            {INTRO_CARDS.map((card) => {
-              const art = coverFor(card.brand, card.category)
-              return (
-                <span className="reel__slip" key={card.brand}>
-                  <img src={art.src} alt="" width={390} height={220} />
-                  <span className="reel__slip-code" />
-                  <span className="reel__slip-code reel__slip-code--short" />
-                </span>
-              )
-            })}
-          </span>
-        </div>
-        <span className="reel__beam" aria-hidden="true" />
-
-        <span className="reel__crateWrap">
-          <span className="reel__bounce">
-            <Crate
-              className="reel__crate"
-              size="lg"
-              open={stage >= 2 && stage < 4}
-              sweep={stage >= 4}
-              plate="CARD CRATE"
-              /* The cards land inside the crate, so the front wall hides them as
-                 they drop: they enter through the opening, never through a side. */
-              slot={
-                <span className="reel__cards">
-                  {INTRO_CARDS.map((card, index) => {
-                    const art = coverFor(card.brand, card.category)
-                    return (
-                      <span className={`reel__card reel__card--${index}`} key={card.brand}>
-                        <span className="reel__card-art">
-                          <img src={art.src} alt="" width={390} height={220} />
-                        </span>
-                        <span className="reel__card-plate">
-                          <span className="reel__card-brand">{card.brand}</span>
-                          <span className="reel__card-amount">{card.amount}</span>
-                        </span>
-                      </span>
-                    )
-                  })}
-                </span>
-              }
-              face={
-                <Crato
-                  expression={face}
-                  chrome="bare"
-                  decorative
-                  size="lg"
-                  label="Crato"
-                  gaze={GAZE[stage]?.x ?? 0}
-                  gazeY={GAZE[stage]?.y ?? 0}
-                />
-              }
-            />
-          </span>
-          <span className={`reel__counter${stage >= 3 ? ' is-up' : ''}`} aria-hidden="true">
-            <span className="reel__counter-num" key={count}>
-              {count}
-            </span>
-            <span className="reel__counter-label">vouchers in the crate</span>
-          </span>
-        </span>
-      </div>
-
-      <div className="reel__lockup" aria-hidden={stage < 5}>
-        <span className="reel__word">
-          Card <span className="reel__word-em">Crate</span>
-        </span>
-        <span className="reel__tag">Every voucher. One safe place.</span>
-      </div>
+  return <dialog className="wc-intro wc-studio" ref={dialog} tabIndex={-1}
+    aria-label={t('unbox.label')} onCancel={finish}>
+    <canvas ref={canvas} width={720} height={1280} role="img" aria-label={t('unbox.tagline')}/>
+    {needsTap && <button type="button" className="signal-start"
+      onClick={()=>changeSound.current?.(false)}>{t('unbox.start')} ♪</button>}
+    <div className="wc-bar">
+      {!silent && <button type="button" onClick={()=>changeSound.current?.(!muted)}>
+        {t(needsTap?'unbox.quiet':muted?'unbox.sound':'unbox.mute')}
+      </button>}
+      <button type="button" onClick={finish}>{t('unbox.skip')} ›</button>
     </div>
-  )
+  </dialog>
 }

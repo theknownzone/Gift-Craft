@@ -122,9 +122,14 @@ export const BRANDS: BrandEntry[] = [
 
 const BY_NAME = new Map(BRANDS.map((brand) => [brand.name.toLowerCase(), brand]))
 
+const BY_ALIAS = new Map(BRANDS.flatMap(brand =>
+  brand.aliases.map(alias => [alias.trim().toLowerCase(), brand] as const)
+))
+
 export function findBrand(name: string): BrandEntry | undefined {
   const needle = name.trim().toLowerCase()
-  return BY_NAME.get(needle) ?? BRANDS.find((brand) => brand.name.toLowerCase().startsWith(needle))
+  if (!needle) return undefined
+  return BY_NAME.get(needle) ?? BY_ALIAS.get(needle)
 }
 
 export function brandColor(brand: string): string {

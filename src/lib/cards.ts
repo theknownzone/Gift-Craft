@@ -91,10 +91,19 @@ export function activeCurrencyCode(): Currency {
  * amount with paise keeps both digits (₹99.50) so a partial redemption is never
  * rounded into a different number.
  */
+const formats=new Map<string,Intl.NumberFormat>()
+function cachedFormat(key:string, options:Intl.NumberFormatOptions){
+  const id=activeCurrency+key
+  const cached=formats.get(id)
+  if(cached)return cached
+  const fmt=new Intl.NumberFormat(CURRENCY_LOCALE[activeCurrency],options)
+  formats.set(id,fmt)
+  return fmt
+}
 export function money(paise: number): string {
   const safe = Number.isFinite(paise) ? Math.round(paise) : 0
   const digits = activeCurrency === 'INR' ? (Math.abs(safe) % PAISE === 0 ? 0 : 2) : 2
-  return new Intl.NumberFormat(CURRENCY_LOCALE[activeCurrency], {
+  return cachedFormat('money'+digits, {
     style: 'currency',
     currency: activeCurrency,
     minimumFractionDigits: digits,
@@ -105,7 +114,7 @@ export function money(paise: number): string {
 /** Just the number, for big display figures that carry their own currency mark. */
 export function numberText(paise: number): string {
   const safe = Number.isFinite(paise) ? Math.round(paise) : 0
-  return new Intl.NumberFormat(CURRENCY_LOCALE[activeCurrency], {
+  return cachedFormat('num'+(safe%PAISE===0), {
     maximumFractionDigits: Math.abs(safe) % PAISE === 0 ? 0 : 2,
   }).format(fromPaise(safe))
 }
@@ -411,6 +420,7 @@ export function normalizeCard(raw: GiftCard): GiftCard {
     raw.barcodeFormat === 'qr' || raw.barcodeFormat === 'none' ? raw.barcodeFormat : 'code128'
   return {
     ...raw,
+    paid: typeof raw.paid === 'number' && Number.isSafeInteger(raw.paid) && raw.paid >= 0 && raw.paid <= Math.max(originalPaise,valuePaise) ? raw.paid : undefined,
     id: raw.id || makeId(),
     brand: (raw.brand ?? '').trim(),
     code,

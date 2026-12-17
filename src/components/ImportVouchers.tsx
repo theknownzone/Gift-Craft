@@ -12,7 +12,7 @@ import { EXAMPLE_TEXT, classify, parseVoucherText } from '../lib/voucherImport'
 import { readHistory } from '../lib/importHistory'
 import { GiftTagDoodle, StampDoodle } from './Doodles'
 import { ImportArt } from './ImportArt'
-import { Crato } from './Crato'
+
 import { mascotEvent } from '../lib/mascotState'
 import type { ImportRecord } from '../lib/importHistory'
 import type { Translate } from '../lib/i18n'
@@ -124,7 +124,7 @@ export function ImportVouchers({
   /** Open straight on the paste editor, skipping the method chooser. */
   startOnPaste?: boolean
   onClose: () => void
-  onSaved: (cards: GiftCard[], record: ImportRecord, pending: Draft[]) => void
+  onSaved: (cards: GiftCard[], record: ImportRecord, pending: Draft[]) => Promise<boolean>
   onUndo: (record: ImportRecord) => void
   onManual: () => void
   onScan: () => void
@@ -291,7 +291,7 @@ export function ImportVouchers({
   function update(id: string, patch: Partial<Draft>) {
     const next = rows.map((row) => {
       if (row.id !== id) return row
-      const merged = { ...row, ...patch }
+      const merged = { ...row, ...patch, confirmed:false }
       if (patch.code !== undefined) merged.codeNormalized = patch.code.toUpperCase().replace(/[^A-Z0-9]/g, '')
       merged.problems = row.problems
       return merged
@@ -309,7 +309,7 @@ export function ImportVouchers({
     feedback('tap')
   }
 
-  function saveAll() {
+  async function saveAll() {
     if (saving.current) return
     const ready = rows.filter((row) => row.status === 'ready')
     if (ready.length === 0) return
@@ -334,11 +334,15 @@ export function ImportVouchers({
       undone: 0,
     }
     const pending = rows.filter((row) => row.status === 'review' || row.status === 'conflict')
+    if(!await onSaved(fresh,record,pending)){
+      saving.current=false
+      setError('Not saved. Keep this list and retry after checking device storage.')
+      return
+    }
     setRows((list) => list.map((row) => (row.status === 'ready' ? { ...row, status: 'duplicate' } : row)))
     setResult({ saved: fresh.length, skipped: record.skipped, review: pending.length })
     setHistory((list) => [record, ...list])
     feedback('success')
-    onSaved(fresh, record, pending)
     setStep('saved')
     // Nothing left to review means the job is done: land back on the wallet,
     // where the new total and the "2 cards saved" toast are, instead of
@@ -373,7 +377,7 @@ export function ImportVouchers({
       <div className="import__stage" ref={dialog} onMouseDown={(event) => event.stopPropagation()}>
         <header className="import__head">
           <div className="import__headMain">
-            <Crato size="xxs" className="import__mascot" />
+            <img className="sheet-prop" src="/props/tickets.webp" alt=""/>
             <div>
               <p className="import__eyebrow">{language === 'hi' ? 'स्टिकर एल्बम' : 'Sticker album'}</p>
               <h2 className="import__title">{c.title}</h2>
@@ -470,10 +474,13 @@ export function ImportVouchers({
             <label className="import__label" htmlFor="import-text">
               {language === 'hi' ? 'वाउचर टेक्स्ट' : 'Voucher text'}
             </label>
+            <p className="setting-note">{language==='hi'?'हर वाउचर के बीच एक खाली लाइन रखें। टेबल में कॉलम का नाम ज़रूर दें।':'Separate vouchers with a blank line or include column names in any order.'}</p>
+            <code style={{display:'block',whiteSpace:'pre-wrap',fontSize:13,marginBottom:10}}>Brand | Code | PIN | Amount | Expiry</code>
             <textarea
               id="import-text"
               ref={firstField}
               className="import__text bulk__textarea"
+              onPaste={event => { if (event.clipboardData.getData("text/plain")) feedback("tick") }}
               value={text}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={(event) => {
@@ -644,7 +651,7 @@ export function ImportVouchers({
                   <li key={row.id} className={`import__row import__row--${row.status}`}>
                     <div className="import__rowHead">
                       <span className="import__brand">{row.brand || (language === 'hi' ? 'बिना नाम' : 'No merchant')}</span>
-                      <span className="import__amount">{money(toPaise(row.balance || row.value))}</span>
+                      <span className="import__amount">{money(toPaise(row.balance ?? row.value))}</span>
                       <span className="import__date">
                         {row.noExpiry ? c.noExpiry : row.expiry ? DAY(row.expiry) : c.notRecorded}
                       </span>
@@ -736,7 +743,7 @@ export function ImportVouchers({
                           <input
                             type="text"
                             inputMode="decimal"
-                            value={row.amountText ?? (row.balance || row.value ? String(row.balance || row.value) : '')}
+                            value={row.amountText ?? (row.balance || row.value ? String(row.balance ?? row.value) : '')}
                             onChange={(event) => {
                               const text = event.target.value
                               const paise = parseAmount(text)

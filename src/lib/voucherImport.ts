@@ -91,6 +91,35 @@ const labelKey = (label: string) => label.toLowerCase().replace(/[^a-z0-9]/g, ''
 const LABELS: Record<string, Field> = {
   brand: 'brand',
   brands: 'brand',
+  brandname: 'brand',
+  egiftcardnumber: 'code',
+  egiftcardno: 'code',
+  egiftcardcode: 'code',
+  egiftcardpin: 'pin',
+  evouchercode: 'code',
+  evoucherpin: 'pin',
+  redeemcode: 'code',
+  voucherexpiry: 'expiry',
+  giftcardvalue: 'value',
+  gcvalue: 'value',
+  pinno: 'pin',
+  storename: 'brand',
+  voucherbrand: 'brand',
+  voucherpin: 'pin',
+  giftcardpin: 'pin',
+  cardpin: 'pin',
+  gvpin: 'pin',
+  gcpin: 'pin',
+  gcnumber: 'code',
+  gccode: 'code',
+  cardno: 'code',
+  giftcardno: 'code',
+  voucheramount: 'value',
+  vouchervalue: 'value',
+  cardvalue: 'value',
+  validthrough: 'expiry',
+  expirationdate: 'expiry',
+  expdate: 'expiry',
   merchant: 'brand',
   merchantname: 'brand',
   store: 'brand',
@@ -338,6 +367,7 @@ type Parsed = {
   pin?: string
   /** A "Pin" label was printed, whether or not its number could be read. */
   pinLabelSeen?: boolean
+  ambiguousSecret?: boolean
   /** A label stood alone on its line; the value is the next line down. */
   pending?: Field
   pendingLabel?: string
@@ -371,6 +401,7 @@ function applyLabel(fields: Parsed, label: string, rawValue: string) {
     case 'code':
       // A labelled code replaces an earlier guessed token ("Zomato voucher"
       // headings yield guesses; the Code: line is the truth).
+      if (fields.codeLabelled && fields.code !== cleanCode(value)) fields.ambiguousSecret = true
       if (!fields.code || !fields.codeLabelled) {
         fields.code = cleanCode(value)
         fields.codeLabelled = true
@@ -380,7 +411,8 @@ function applyLabel(fields: Parsed, label: string, rawValue: string) {
       fields.pinLabelSeen = true
       // A BookMyShow PIN is fifteen digits, so the cap has to clear it: cutting
       // at twelve quietly turned 001234567890123 into a different PIN.
-      if (!fields.pin) fields.pin = value.replace(/[^\w]/g, '').slice(0, 20)
+      if (fields.pin && fields.pin !== value.replace(/\s+/g, '')) fields.ambiguousSecret = true
+      if (!fields.pin) fields.pin = value.replace(/\s+/g, '')
       return
     case 'value':
       if (!fields.valueRaw) {
@@ -417,7 +449,7 @@ function parseLineInto(fields: Parsed, line: string): boolean {
      it. Without this the number below was harvested as an anonymous token and
      the PIN vanished while the row still read Ready. */
   const lone = line.trim().replace(/[\s:=\-–—.]+$/, '')
-  const loneField = lone && !/\s/.test(lone) ? LABELS[labelKey(lone)] : undefined
+  const loneField = lone && /^[A-Za-z ._-]+$/.test(lone) ? LABELS[labelKey(lone)] : undefined
   if (loneField && loneField !== 'ignore') {
     if (loneField === 'pin') fields.pinLabelSeen = true
     fields.pending = loneField
@@ -440,7 +472,9 @@ function parseLineInto(fields: Parsed, line: string): boolean {
   if (found.length > 0) {
     found.forEach((entry, index) => {
       const end = index + 1 < found.length ? found[index + 1].from : line.length
-      applyLabel(fields, entry.label, line.slice(entry.to, end))
+      const raw = line.slice(entry.to, end).trim().replace(/[|;,]+$/, '').trim()
+      if (!raw && LABELS[labelKey(entry.label)]==='pin') fields.pinLabelSeen=true
+      applyLabel(fields, entry.label, raw)
     })
     return true
   }
@@ -469,7 +503,7 @@ function parseLineInto(fields: Parsed, line: string): boolean {
  */
 function lineIsLabelled(line: string): boolean {
   const lone = line.trim().replace(/[\s:=\-–—.]+$/, '')
-  if (lone && !/\s/.test(lone) && LABELS[labelKey(lone)]) return true
+  if (lone && /^[A-Za-z ._-]+$/.test(lone) && LABELS[labelKey(lone)]) return true
   const inline = /([A-Za-z][A-Za-z ./&_-]{0,28}?)\s*[:=]\s*/g
   let match: RegExpExecArray | null
   while ((match = inline.exec(line)) !== null) {
@@ -540,9 +574,10 @@ function splitBlocks(lines: string[]): { line: number; text: string }[][] {
     }
     const startsNumbered = NUMBERED.test(line)
     const startsHeading = HEADING.test(line) && /voucher|card|entry/i.test(line)
-    const isBrandLabel = /^\s*(brand|merchant|store|shop|company)\s*(?::|=|\t|\s{2,}|–|—)/i.test(line)
-    const alreadyHasIdentity = Boolean(fields.code || fields.brand)
-    if (current.length > 0 && (startsNumbered || startsHeading || (isBrandLabel && alreadyHasIdentity))) {
+    const isBrandLabel = /^\s*(brand(?: name)?|merchant(?: name)?|store(?: name)?|shop|company)\s*(?::|=|\t|\s{2,}|–|—)/i.test(line)
+    const alreadyHasIdentity = Boolean(fields.brand)
+    const repeatsCode = Boolean(fields.codeLabelled && /^\s*(?:(?:voucher|gift card|gc|gv)\s*)?(?:code|number|no)\s*[:=]/i.test(line))
+    if (current.length > 0 && (startsNumbered || startsHeading || repeatsCode || (isBrandLabel && alreadyHasIdentity))) {
       flush()
     }
     current.push({ line: index + 1, text: line })
@@ -644,6 +679,7 @@ function rowFromBlock(block: { line: number; text: string }[], entryNo: number, 
   }
   if (draft.itemType === 'giftcard' && /gift\s*card/i.test(combined)) draft.itemType = 'giftcard'
 
+  if (fields.ambiguousSecret) draft.problems.push('Different codes or PINs in one voucher. Check the original message.')
   if (fields.pinLabelSeen && !draft.pin) {
     draft.problems.push('Check the PIN — the label is printed but its number was not read')
   }
@@ -673,10 +709,10 @@ function isChatter(fields: Parsed, combined: string): boolean {
 function parseDelimited(text: string): Draft[] | null {
   const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0)
   if (lines.length < 2) return null
-  const delimiter = lines[0].includes('\t') ? '\t' : lines[0].split(';').length > 4 ? ';' : lines[0].includes('|') ? '|' : ','
+  const delimiter = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : lines[0].includes('|') ? '|' : ','
   const header = splitRow(lines[0], delimiter).map((cell) => labelKey(cell))
   const known = header.filter((cell) => LABELS[cell])
-  if (known.length < 2) return null
+  if (known.length < 2 || !known.some(k=>LABELS[k]==='code')) return null
   const rows: Draft[] = []
   lines.slice(1).forEach((line, index) => {
     const cells = splitRow(line, delimiter)
@@ -689,6 +725,11 @@ function parseDelimited(text: string): Draft[] | null {
     draft.entryNo = rows.length + 1
     draft.line = index + 2
     draft.raw = line.slice(0, 500)
+    if(cells.length!==header.length) draft.problems.push('Columns do not match the header. Check the code and PIN.')
+    const mapped = known.map(k=>LABELS[k]).filter(k=>k!=='ignore')
+    if(new Set(mapped).size!==mapped.length) draft.problems.push('Repeated column. Check the field mapping.')
+    if(fields.pin && !/^[A-Za-z0-9]{4,20}$/.test(fields.pin)) draft.problems.push('Check the PIN format')
+    if(amountLooksUncertain(fields.valueRaw)||amountLooksUncertain(fields.balanceRaw)) draft.problems.push('Check the amount')
     draft.brand = fields.brand?.trim() ?? ''
     draft.source = fields.source?.trim() ?? ''
     draft.code = fields.code ? cleanCode(fields.code) : ''
@@ -703,7 +744,8 @@ function parseDelimited(text: string): Draft[] | null {
       draft.expiry = date.iso
       if (date.ambiguous) draft.problems.push(date.ambiguous)
     }
-    if (!draft.code) draft.problems.push('No voucher code found')
+    else if (fields.expiryRaw) draft.problems.push('Check the expiry date')
+    if (!draft.codeNormalized) draft.problems.push('No voucher code found')
     if (!draft.brand) draft.problems.push('No merchant name found')
     if (!draft.value && !draft.balance) draft.problems.push('No amount found — set the value')
     if (!draft.value && !draft.balance) draft.amountMissing = true
@@ -742,13 +784,34 @@ function splitRow(line: string, delimiter: string): string[] {
 
 /** Parse pasted or uploaded text into reviewable drafts. */
 export function parseVoucherText(text: string): Batch {
-  const source = text.replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ')
+  const source = text.replace(/^\uFEFF/,'').replace(/[\u200B\u200E\u200F]/g,'').replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ')
+    // Only remove chat metadata before a known field. Leave free text and CSV untouched.
+    .replace(/^(?:\[\d{1,2}[:.]\d{2}(?::\d{2})?(?:\s?[ap]m)?,\s*\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4}\]\s*[^:\n]{1,50}:\s*)?(?:[•🎁🔑📅💳💰][ \t]*)?\*?([a-z][a-z ._-]{0,26}?)\*?[ \t]*:\*?[ \t]*/gimu,
+      (prefix, name: string) => LABELS[labelKey(name)] ? name + ': ' : prefix)
   if (!source.trim()) return { rows: [], sourceLabel: 'empty', note: '' }
 
+  // Split paired labels before flattening. Each column owns its PIN.
+  const grid = source.split('\n').map(line => line.trim().split(/\s{2,}|\t+/))
+  const twice = (re: RegExp) => grid.some(row => row.length === 2 && row.every(cell => re.test(cell)))
+  if (twice(/^(?:voucher )?code\s*:?$/i)) {
+    const pair = grid.filter(row => row.length === 2)
+    const drafts = [0,1].flatMap(col => parseVoucherText(pair.map(row=>row[col]).join('\n')).rows)
+      .filter(row=>row.code).map((row,i)=>({...row,entryNo:i+1}))
+    if (drafts.length === 2 && drafts[0].codeNormalized !== drafts[1].codeNormalized) {
+      return {rows:drafts,sourceLabel:'list',note:''}
+    }
+    if (drafts.length) return { rows:drafts.map(r=>({...r,problems:[...r.problems,'Check the second voucher']})),sourceLabel:'list',note:'Two columns detected. Check each code and PIN.' }
+  }
   const table = parseDelimited(source)
   if (table) return { rows: table, sourceLabel: 'table', note: 'Read as a table with a header row.' }
 
   const lines = source.split('\n')
+  // Without a header, suggest the common order but require a human check.
+  const compact = lines.filter(l=>l.trim())
+  if(compact.every(line=>/^[^|:=]+\|[^|:=]+\|[^|:=]*\|[^|:=]+(?:\|[^|:=]+)?$/.test(line))){
+    const suggested=parseDelimited('Brand|Code|PIN|Amount|Expiry\n'+compact.map(l=>l.split('|').length===4?l+'|':l).join('\n'))
+    if(suggested) return {rows:suggested.map(r=>({...r,status:'review' as const,problems:[...r.problems,'No column names. Verify Brand, Code, PIN, Amount and Expiry.']})),sourceLabel:'table',note:'Suggested column order only. Check each row before saving.'}
+  }
   const blocks = splitBlocks(lines)
   const rows = blocks
     .filter((block) => block.some((entry) => entry.text.trim().length > 0))
@@ -756,6 +819,12 @@ export function parseVoucherText(text: string): Batch {
     .filter((row): row is Draft => row !== null)
 
   const usable = rows.filter((row) => row.code || row.brand || row.value || row.pin)
+  const expected = Number(source.match(/\bvoucher\s*\d+\s*\/\s*(\d+)/i)?.[1] ?? 0)
+  if(expected > new Set(usable.map(row=>row.codeNormalized).filter(Boolean)).size && usable.length){
+    const warning = 'Expected '+expected+' vouchers. Check for missing codes before saving.'
+    usable[0].problems.push(warning)
+    return {rows:usable,sourceLabel:'list',note:warning}
+  }
   const dropped = rows.length - usable.length
   return {
     rows: usable,
@@ -772,6 +841,15 @@ export function classify(rows: Draft[], saved: GiftCard[]): Draft[] {
     if (key && !byCode.has(key)) byCode.set(key, card)
   }
   const seen = new Map<string, Draft>()
+  const conflicts=new Set<string>()
+  const signatures=new Map<string,string>()
+  for(const row of rows){
+    if(row.status==='skipped'||!row.codeNormalized)continue
+    const signature=JSON.stringify([row.pin,row.balance,row.brand.trim().toLowerCase(),row.expiry])
+    const previous=signatures.get(row.codeNormalized)
+    if(previous && previous!==signature)conflicts.add(row.codeNormalized)
+    signatures.set(row.codeNormalized,signature)
+  }
 
   return rows.map((row) => {
     if (row.status === 'skipped') return row
@@ -779,10 +857,13 @@ export function classify(rows: Draft[], saved: GiftCard[]): Draft[] {
     let status: ImportStatus = problems.length > 0 && !row.confirmed ? 'review' : 'ready'
     let matchId: string | undefined
 
-    if (!row.code) {
+    if (!row.code || !row.codeNormalized || !row.brand.trim()) {
       return { ...row, status: 'review', problems }
     }
 
+    if(conflicts.has(row.codeNormalized)){
+      return {...row,status:'conflict',problems:['Same code, different details. Skip the incorrect row or correct the code before saving.']}
+    }
     const twin = seen.get(row.codeNormalized)
     if (twin) {
       return {
@@ -800,9 +881,9 @@ export function classify(rows: Draft[], saved: GiftCard[]): Draft[] {
       matchId = existing.id
       const pinDiffers = (existing.pin || '') !== (row.pin || '')
       const savedBalance = existing.value || 0
-      const listedBalance = toPaise(row.balance || row.value || 0)
+      const listedBalance = toPaise(row.balance ?? row.value ?? 0)
       const balanceDiffers = Math.abs(savedBalance - listedBalance) > 0
-      if (pinDiffers || balanceDiffers) {
+      if (pinDiffers || balanceDiffers || existing.brand.trim().toLowerCase()!==row.brand.toLowerCase().trim() || Boolean(existing.expiry && row.expiry && existing.expiry!==row.expiry)) {
         const bits = [
           `Saved card: PIN ${existing.pin ? '••••' : 'none'}, balance ${money(savedBalance)}`,
           `This list: PIN ${row.pin ? '••••' : 'none'}, balance ${money(listedBalance)}`,
@@ -843,14 +924,14 @@ export const summarize = (rows: Draft[]) => ({
   total: rows.length,
   readyValue: rows
     .filter((row) => row.status === 'ready')
-    .reduce((sum, row) => sum + (row.balance || row.value), 0),
+    .reduce((sum, row) => sum + (row.balance ?? row.value), 0),
 })
 
 /** Saved card for one reviewed draft. */
 export function draftToCard(row: Draft, batchId: string): GiftCard {
   // Drafts carry printed rupees ("750"); the wallet stores integer paise.
   const original = toPaise(Math.max(row.value || 0, row.balance || 0))
-  const balance = toPaise(row.balance || row.value || 0)
+  const balance = toPaise(row.balance ?? row.value ?? 0)
   return normalizeCard({
     id: makeId(),
     brand: row.brand.trim(),
@@ -892,13 +973,13 @@ Voucher code: ZOM-0912-7781
 PIN: 0457
 Amount: ₹500
 Balance: ₹500
-Valid till: 31 Dec 2026
+Valid till: 31 Dec 2030
 
 Brand: Amazon
 Gift card number: AMZ0 4471 9020 0013
 PIN: 1122
 Value: ₹1,000
-Expiry: 14/02/27
+Expiry: 14/02/30
 
 2) Brand: Myntra
 Code: MYNTR500X

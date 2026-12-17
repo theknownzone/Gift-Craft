@@ -2,6 +2,10 @@ import { Component, StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
+import './studio.css'
+import './quick-tabs.css'
+import './plus.css'
+import './showcase.css'
 import { registerServiceWorker } from './lib/notify'
 
 type State = { error: Error | null }

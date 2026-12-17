@@ -1,6 +1,14 @@
 /* Card Crate service worker: offline shell, install prompts, reminder taps. */
-const CACHE = 'card-crate-v2'
-const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest']
+const CACHE = 'card-crate-jacket17-sfx1-photo3-intro-live-pocket-vault-7'
+const posters = 'food fashion groceries shopping travel beauty electronics entertainment gaming apps other'
+  .split(' ').map(category => '/covers/cat-' + category + '.webp')
+const pocket = [
+  '/pocket/score.m4a', '/pocket/inter.ttf', '/pocket/caveat.woff2', '/pocket/ibm-plex-mono.woff2',
+  ...Array.from({length:12},(_,i)=>'/pocket/n'+i+'.webp'),
+  ...['head','row3','row9','row19','row21','row23'].map(name=>'/pocket/'+name+'.png'),
+  '/fonts/gabarito.woff2',
+]
+const SHELL = [...posters, '/brand/amazon.png', '/brand/myntra.png', '/brand/fk.png', '/brand/swiggy.png', '/crate-sfx-v2.wav', '/', '/index.html', '/icon.svg', '/crato-192.png', '/crato-512.png', '/crato-mask.png', '/manifest.webmanifest']
 // The OCR engine is ~11 MB of wasm and model files; a phone on a slow link
 // re-downloading them at every launch sits minutes on "Starting the reader".
 // They only change when the vendored tesseract version changes: bump
@@ -59,8 +67,19 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
-      .catch(() => undefined)
+      .then(async (cache) => {
+        await cache.addAll(SHELL)
+        // On first visit the hashed bundles loaded before the worker claimed the page.
+        const html = await (await cache.match('/index.html')).text()
+        const paths = [...html.matchAll(/(?:src|href)="(\/(?:assets|fonts)\/[^"]+)"/g)].map(m => m[1])
+        await cache.addAll([...new Set(paths)])
+        const brands = 'amazon blinkit bms croma fk mmt myntra nykaa play swiggy zepto zomato'
+          .split(' ').map(name => '/brand/' + name + '.png')
+        const art = 'burger handbag produce bags luggage perfume headphones popcorn controller phone present starbucks blinkit zepto croma makemytrip zomato swiggy amazon flipkart bookmyshow myntra nykaa lenskart chicken sandwich tacos coldcoffee chai grill sweets bigbasket taxi scooter bus train hotel cottage music video console handheld gamingheadset payments sofa gold sport jacket ribbon'
+          .split(' ').map(name => '/covers/' + name + '.webp')
+        await Promise.all([...brands, ...art, ...pocket, ...'crate tickets rupee clock pink wrapped piggy coins paint bell lock sound'.split(' ').map(name=>'/props/'+name+'.webp'), '/covers/bigbasket.svg', '/covers/lenskart.svg',
+          '/generated/hero-props.jpg', '/generated/dark-crate.jpg'].map(path => cache.add(path).catch(() => undefined)))
+      })
       .then(() => self.skipWaiting()),
   )
 })
@@ -71,7 +90,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE && key !== ENGINE_CACHE)
+          .filter((key) => key.startsWith('card-crate-') && key !== CACHE && key !== ENGINE_CACHE)
           .map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),
@@ -106,7 +125,7 @@ self.addEventListener('fetch', (event) => {
         return cacheEngineFile(request, url)
       }
       return fetch(request).then((response) => {
-        if (response.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/'))) {
+        if (response.ok && (url.pathname.startsWith('/pocket/') || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/covers/') || url.pathname.startsWith('/brand/'))) {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined)
         }

@@ -53,6 +53,9 @@ public class MainActivity extends Activity {
 
     // Release downloads and installs run natively; see UpdateBridge.
     web.addJavascriptInterface(new UpdateBridge(this, web), "CardCrateUpdates");
+    web.addJavascriptInterface(new ExpiryAlarm.Bridge(this), "CrateAlerts");
+    web.addJavascriptInterface(new ExportBridge(), "CrateExport");
+    web.addJavascriptInterface(new VaultWidget.Bridge(this), "CrateWidget");
 
     // Screenshot, recording, TXT/CSV import and backup restore are all file
     // inputs; without a chooser they silently do nothing inside the APK.
@@ -118,8 +121,51 @@ public class MainActivity extends Activity {
     }
   }
 
+  void alertPermissionResult(){
+    web.evaluateJavascript("window.dispatchEvent(new Event('crate-permission'))",null);
+  }
+
+  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+    super.onRequestPermissionsResult(code,permissions,results);
+    if(code==ExpiryAlarm.PERMISSION)alertPermissionResult();
+  }
+
+  private static final int SAVE_FILE=4255;
+  private String pendingFile;
+  public final class ExportBridge {
+    @android.webkit.JavascriptInterface public void save(String name,String body,String mime){
+      runOnUiThread(()->{
+        if(pendingFile!=null || body==null || name==null || !name.matches("card-crate-[a-z0-9.-]+")){
+          exportResult(false);return;
+        }
+        pendingFile=body;
+        Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(mime).putExtra(Intent.EXTRA_TITLE,name);
+        try{startActivityForResult(picker,SAVE_FILE);}
+        catch(ActivityNotFoundException missing){pendingFile=null;exportResult(false);}
+      });
+    }
+  }
+  private void exportResult(boolean success){
+    web.evaluateJavascript("window.dispatchEvent(new CustomEvent('crate-export',{detail:"+success+"}))",null);
+  }
+
   @Override
   protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    if(requestCode==SAVE_FILE){
+      final String body=pendingFile;
+      pendingFile=null;
+      final Uri file=data==null?null:data.getData();
+      if(resultCode!=RESULT_OK || file==null || body==null){exportResult(false);return;}
+      new Thread(()->{
+        try(java.io.OutputStream output=getContentResolver().openOutputStream(file,"wt")){
+          if(output==null)throw new java.io.IOException("Unavailable destination");
+          output.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }catch(Exception error){runOnUiThread(()->exportResult(false));return;}
+        runOnUiThread(()->exportResult(true));
+      },"crate-export").start();
+      return;
+    }
     if (requestCode == REQ_FILE) {
       Uri[] uris = null;
       if (resultCode == RESULT_OK && data != null) {

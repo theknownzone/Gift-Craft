@@ -1,0 +1,67 @@
+body .app .dock{position:relative;gap:0;isolation:isolate;padding:6px}
+.runner{position:absolute;inset:6px auto 6px 6px;width:calc((100% - 12px)/5);pointer-events:none;border-radius:50px;background:color-mix(in srgb,var(--selected) 14%,var(--card));z-index:-1}
+.runner:after{content:"";position:absolute;bottom:0;left:37%;width:26%;height:3px;background:var(--selected);border-radius:5px}
+[data-page=shelf] .runner{transform:translateX(100%)}
+[data-page=insights] .runner{transform:translateX(300%)}
+[data-page=settings] .runner{transform:translateX(400%)}
+body .dock .dock__link.is-on{background:transparent;color:var(--selected)}
+body .dock .dock__link{min-height:48px}
+body .dock .dock__scan{box-shadow:0 4px 10px var(--shade);border:2px solid var(--card)}
+body .app :is(button,.btn,summary){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body .app :is(.settings-hero,.quick-card,.settings-group,.settings-jump__item,.stat-card,.panel,.reconcile,.folder-open__head,.dialog:has(.scan-drop)){
+ border:1px solid var(--rim);box-shadow:0 5px 15px var(--shade)}
+body .app :is(.settings-group,.panel,.stat-card,.settings-hero,.reconcile,.quick-card){border-radius:20px}
+body .settings-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body .settings-jump .settings-jump__item{background:var(--card);color:var(--ink);min-height:44px;font-weight:650;padding:8px}
+body .app :is(.settings-group,.settings-hero,.quick-card,.settings-jump__item){scroll-margin-top:18px}
+body .app :is(.folder-open__head,.shop){background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--tint) 20%,transparent),transparent 78%),var(--card)}
+body .app .folder-open__head{padding:14px;border-radius:18px}
+body .folder[data-stack=true] .folder__sheet{box-shadow:0 4px 0 -1px color-mix(in srgb,var(--brand) 45%,var(--card)),0 8px 0 -2px color-mix(in srgb,var(--brand) 23%,var(--card)),0 10px 14px var(--shade)}
+body .folder-grid{row-gap:22px}
+body .folder .folder__mark img,.app .brand-mark img{object-fit:contain;object-position:center}
+body .folder .folder__meta,body .folder .folder__clock:not(.is-hot),body .stat-card__foot{color:var(--ink-soft);opacity:1}
+.pulse,.cost,.privacy-tools,.recent-strip,.brief,.peek,.fallback-links{font:inherit;color:var(--ink);font-size:14px;min-width:0}
+.pulse,.cost,.privacy-tools{padding:16px;border:1px solid var(--rim);border-radius:18px;background:var(--card);margin-block:12px;line-height:1.4;overflow-wrap:anywhere}
+.pulse p,.privacy-tools p,.cost small,.shop small{display:block;font-size:13px;color:var(--ink-soft);margin:6px 0}
+.pulse strong{font-size:19px;letter-spacing:-.03em}
+.pulse button,.brief,.peek,.recent-strip button,.privacy-tools button,.fallback-links button{background:transparent;border:0;color:inherit;min-height:44px;font-weight:650}
+.shop>div{max-height:218px;overflow:auto}
+.shop button,.brief,.lost,.recent-strip,.recent-strip button,.privacy-tools button,.fallback-links,.cost>div{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.shop button,.lost{border-top:1px solid var(--rim);padding:8px 0}
+.shop button span,.brief span{flex:1;min-width:0;overflow-wrap:anywhere}
+.brief{background:color-mix(in srgb,var(--card) 70%,transparent);padding:6px 12px;border:1px solid var(--rim);border-radius:14px;position:relative;z-index:1;color:var(--ink)}
+.brief b,.privacy-tools b{font-size:11px;letter-spacing:.08em;border-radius:7px;color:var(--on-selected);background:var(--selected);padding:5px 8px}
+.recent-strip{overflow:auto;justify-content:flex-start;scrollbar-width:none}
+.recent-strip button{background:var(--card);border-radius:50px;padding:6px 13px;width:auto;flex:none;border:1px solid var(--rim)}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:16px 0}
+.heat button{min-height:36px;background:color-mix(in srgb,#ff9e24 var(--heat),var(--card));border:1px solid var(--rim);border-radius:10px}
+.heat button:disabled{opacity:.48}
+.heat button[aria-pressed=true]{background:var(--selected);color:var(--on-selected)}
+.cost input{min-width:0;width:100%;background:var(--card);color:var(--ink);padding:10px;border-radius:12px;border:1px solid var(--rim);font-size:16px}
+.cost>div{margin-top:6px}
+.peek{width:100%;margin-bottom:10px;border:1px solid var(--rim);background:var(--card);border-radius:14px;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.privacy-tools{margin:12px}
+.screen-cover[open],.screen-cover::backdrop{background:#161326}
+.screen-cover[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;border:0;padding:0}
+.screen-cover button{width:100%;height:100%;color:white;background:none;font-weight:750;font-size:22px;border:0}
+.screen-cover small{display:block;font-size:15px;margin-top:10px}
+body .app .scan-drop,body .dialog .scan-drop{border:1px solid var(--rim);border-radius:22px;background:radial-gradient(ellipse at top,#ffac372b,transparent 62%),var(--card);padding:22px 15px 8px;gap:12px}
+body .scan-drop__doodle{width:66px;height:66px;opacity:1;color:var(--ink)}
+body .scan-drop>svg:nth-child(2){display:none}
+body .scan-drop__title{font-size:22px;letter-spacing:-.04em}
+body .scan-drop__hint{color:var(--ink-soft);opacity:1;font-size:14px;line-height:1.5;max-width:36ch}
+body .scan-drop__actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:9px}
+body .scan-drop__actions .btn{min-height:46px;box-shadow:none;border:1px solid var(--rim);border-radius:14px;white-space:normal;padding:8px}
+body .scan-drop__actions .btn:first-child{grid-column:1/-1}
+.fallback-links{justify-content:space-around;border-top:1px solid var(--rim)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .runner{transition:transform .21s cubic-bezier(.22,.8,.26,1)}
+ html:not([data-motion=reduced]) .app :is(.folder,.btn,.brief,.quick-card,.category-strip button){transition:scale .12s ease}
+ html:not([data-motion=reduced]) .app :is(.folder,.btn,.brief,.quick-card,.category-strip button):active{scale:.98}
+}
+body .next-up__emptyArt{display:grid;place-items:center;width:66px;height:54px;background:#241f32;border-radius:18px;margin-bottom:8px}
+body .app .zip__hit{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body .app .zip.is-dragging .zip__pull{transition:none!important;animation:none!important}
+body .app .zip__guide{color:var(--ink-soft)}
+body .shelf__results>.shop{background:var(--card);margin:0}
+body .scan-drop .scan-drop__doodle{opacity:1;filter:none}

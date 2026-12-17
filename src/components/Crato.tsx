@@ -8,7 +8,7 @@ import {
   cratoTone,
 } from '../lib/crato.ts'
 import type { CratoExpression, CratoTone } from '../lib/crato.ts'
-import { haptic } from '../lib/feedback.ts'
+import { feedback } from '../lib/feedback.ts'
 import { mascot } from '../lib/mascotState.ts'
 
 /**
@@ -116,7 +116,8 @@ export function Crato({
   const [wink, setWink] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
-  const face = wink ? 'wink' : (expression ?? (live ? snapshot.expression : 'idle'))
+  const night = new Date().getHours() < 6 || new Date().getHours() >= 23
+  const face = wink ? 'wink' : (expression ?? (live ? night && snapshot.expression==='idle'?'sleeping':snapshot.expression : 'idle'))
   const badge = wink ? undefined : (count ?? (expression ? undefined : snapshot.count))
   const tone = cratoTone(face)
   const colour = TONE[tone]
@@ -236,7 +237,7 @@ export function Crato({
 
   const greet = () => {
     setWink(true)
-    haptic('tap')
+    feedback('snap')
   }
 
   const panel = (
