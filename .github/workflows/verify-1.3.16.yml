@@ -1,0 +1,38 @@
+name: Verify signed Card Crate 1.3.16
+on:
+  push:
+    branches: [build/card-crate-1.3.16]
+    paths: ['.github/workflows/verify-1.3.16.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CardCrate-1.3.16-unsigned
+          run-id: 50076499996
+          github-token: ${{ github.token }}
+      - name: Reconstruct the exact APK using its public signature and verify with Android SDK
+        run: |
+          echo '80cc06636c2f39b971d580c72a82da137355497d16e4a1cd1da8b0e826447fdb  app-release-unsigned.apk' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, struct
+          data = Path('app-release-unsigned.apk').read_bytes()
+          block = base64.b64decode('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')
+          pos = data.rindex(b'PK\x05\x06')+16
+          start = struct.unpack_from('<I',data,pos)[0]
+          Path('CardCrate-1.3.16.apk').write_bytes(data[:start]+block+data[start:pos]+struct.pack('<I',start+len(block))+data[pos+4:])
+          PY
+          echo 'fb49272adad68a9b2b965e4242dfa959ed69265324f3ce58a6b0334132a13c00  CardCrate-1.3.16.apk' | sha256sum -c -
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose --print-certs CardCrate-1.3.16.apk
+          "$tools/zipalign" -c 4 CardCrate-1.3.16.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CardCrate-1.3.16-signed
+          path: CardCrate-1.3.16.apk
+          retention-days: 30
