@@ -1,0 +1,79 @@
+/* The Android tint and toolbar share the same campaign colour. */
+body .app[data-page=home][data-campaign] .topbar{background:linear-gradient(var(--cap),color-mix(in srgb,var(--cap),#000 7%))!important;padding-block:8px}
+body .app .topbar__brand img{border-radius:29%;object-fit:contain}
+body .app[data-page=home] .page--home .showcase[data-slide]{border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--deep),black 7%),var(--deep) 26%,var(--mid))!important}
+body .app .showcase[data-slide] .counter__find{padding:8px 16px 6px;min-height:0}
+body .app .showcase[data-slide] .home-search.wallet-glow{height:54px;min-height:54px;box-sizing:border-box;box-shadow:0 0 14px color-mix(in srgb,var(--rimlight,#ba86ff) 36%,transparent);border-radius:12px;isolation:isolate}
+body .app .showcase[data-slide] .wallet-glow input#home-search{height:100%;padding:0 49px 0 44px;font-size:clamp(14px,4.15vw,18px);border-radius:11px;background:#050509}
+body .app .showcase[data-slide] .wallet-glow .wg-edge{inset:-1.5px;filter:none;border-radius:12px;background:linear-gradient(105deg,#ffe6fc,var(--rimlight,#9654ed),#ffffff4a,var(--rimlight,#9654ed))}
+body .app .showcase[data-slide] .wallet-glow :is(.wg-frame,.wg-mask){display:none}
+body .app .showcase[data-slide] .wallet-glow .wg-filter{top:7px;right:6px}
+body .app .showcase[data-slide] .wallet-glow .wg-search{left:13px;top:50%;transform:translateY(-50%)}
+body .app .showcase[data-slide] .showcase__stage{height:clamp(196px,59vw,366px)}
+body .app .showcase[data-slide] .showcase__stage:before{inset:-21% 0 0;mask-image:linear-gradient(transparent,#000 21%);-webkit-mask-image:linear-gradient(transparent,#000 21%)}
+body .app .showcase[data-slide="0"] .showcase__stage:before{background:repeating-radial-gradient(circle at 50% 77%,#ffffff0b 0 2px,transparent 3px 34px),radial-gradient(ellipse at 50% 77%,#ab7ff6,#6230ac 48%,var(--deep) 89%)}
+body .app .showcase[data-slide] .ccfilm.f0 .ccword>*:not(.flow-count){display:block;left:50%;transform:translate(-50%,-50%);font-weight:950;color:white;text-shadow:0 2px 1px #1c083b}
+body .app .showcase[data-slide] .ccfilm.f0 .ccword b{top:14%;font-size:3.45cqw;letter-spacing:.085em}
+body .app .showcase[data-slide] .ccfilm.f0 .ccword .ccbig{top:32%;font-size:6.85cqw;line-height:1.14;padding:.8cqw 3.9cqw 1.15cqw;background:linear-gradient(172deg,#e0ffff,#7ceaff 92%);box-shadow:inset 0 1px white,0 1cqw #ff96b4,0 1.5cqw #340755,0 2cqw 3cqw #26084899;color:#140b22;text-shadow:none;-webkit-text-stroke:0;font-style:italic;border-radius:2cqw;transform:translate(-50%,-50%) rotate(-3deg)}
+body .app .showcase[data-slide] .ccfilm.f0 .ccword .ccsub{top:55%;font-size:7.2cqw;letter-spacing:-.055em;text-shadow:0 .65cqw #1d073c,0 1.4cqw 2cqw #231147}
+body .app .showcase[data-slide] .ccfilm.f0 img.ccobj:nth-child(1){top:auto;bottom:6%;width:23%;height:41%}
+body .app .showcase[data-slide] .ccfilm.f0 img.ccobj:nth-child(2){bottom:6%;height:41%;width:23%}
+body .app .showcase[data-slide] .ccfilm.f0 img.ccobj:nth-child(3){top:8%;bottom:auto;width:17%;height:24%}
+body .app .showcase[data-slide] .ccfilm.f0 img.ccobj:nth-child(4){top:8%;width:17%;height:24%}
+body .app .showcase[data-slide] .showcase__go{bottom:10%;font-size:clamp(13px,3.7cqw,18px);min-height:clamp(34px,9cqw,48px);background:#100b19;color:white;border:1px solid #ffffffdf;padding:5px 12px}
+body .app .showcase[data-slide="1"] .showcase__go{background:white;color:#110e24}
+body .app .showcase[data-slide] .showcase__dots{height:10%}
+body .app .showcase[data-slide] .ccfilm:is(.f1,.f2) .fxRain i{--drop:clamp(196px,59cqw,366px)}
+body .app .showcase[data-slide] .ccfilm.f1 .ccword .ccbig{top:50%;font-size:min(10cqw,calc(70cqw / var(--chars)))}
+body .app .showcase[data-slide] :is(.scenelayer0,.scenelayer4) img.ccobj:nth-child(-n+2){width:24%;height:36%;bottom:24%}
+body .app .showcase[data-slide] :is(.scenelayer0,.scenelayer4) img.ccobj:nth-child(n+3){width:19%;height:20%;bottom:3%}
+body .app .showcase[data-slide] .ccfilm.f3 .ccword .ccbig[data-wide="2"]{font-size:clamp(11px,3.7cqw,18px);white-space:normal;overflow-wrap:anywhere;width:48%;max-height:3.5em;overflow:hidden}
+body .app .page--home{gap:13px}
+body .app .page--home .quick-bands{background:none;grid-auto-columns:calc((100% - 15px)/4);gap:5px!important;padding:4px 0!important;align-items:stretch}
+body .app :is(.quick-bands,.category-strip) button[aria-pressed]{--shine:#a272ff;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border:1px solid transparent;border-radius:15px;box-shadow:none;background:none;color:var(--ink);min-height:0;padding:5px 1px 9px!important;font-size:clamp(11px,3.2vw,14px);font-weight:750;transition:box-shadow .28s,border-color .28s}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Food]{--shine:#ff7849}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Groceries]{--shine:#18c781}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Shopping]{--shine:#ff4895}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Travel]{--shine:#0fbdda}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Entertainment]{--shine:#e94545}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Beauty]{--shine:#f19a2b}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Electronics]{--shine:#5994ff}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Gaming]{--shine:#a0d445}
+body .app :is(.quick-bands,.category-strip) button[data-kind=Fashion]{--shine:#dc60ed}
+body .app :is(.quick-bands,.category-strip) button[aria-pressed]:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--shine) 42%,transparent),transparent 88%);transform:scaleY(.2);transform-origin:bottom;opacity:0;transition:opacity .25s,transform .32s ease-out}
+body .app :is(.quick-bands,.category-strip) button[aria-pressed=true]:before{opacity:1;transform:scaleY(1)}
+body .app :is(.quick-bands,.category-strip) button[aria-pressed=true]{border-color:color-mix(in srgb,var(--shine),transparent 30%);box-shadow:inset 0 -4px 14px color-mix(in srgb,var(--shine) 20%,transparent)}
+body .app :is(.quick-bands,.category-strip) button[aria-pressed]:after{background:var(--shine);bottom:0;left:13%;right:13%;height:3px}
+body .app .quick-bands button[aria-pressed] span{height:clamp(45px,13vw,64px)!important;background:none;display:flex;justify-content:center;align-items:center}
+body .app .quick-bands button[aria-pressed] span img{width:100%!important;height:100%!important;min-height:0;margin:0;position:static;display:block;padding:0!important}
+body .app .category-strip button[aria-pressed] img{order:-1;height:clamp(55px,17vw,90px)!important;margin:0;box-sizing:border-box;border-radius:13px!important;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:5px!important}
+body .app .category-strip:has(>button:nth-child(4n+3):last-child)>button:first-child{grid-column:span 2}
+.quickActions{display:flex;gap:7px;flex-wrap:wrap}
+.quickActions button,.dueNow button{border:1px solid var(--rim);background:var(--card);color:var(--ink);border-radius:12px;font:700 clamp(12px,3.25vw,15px)/1.2 var(--display);padding:10px 7px;min-height:41px;flex:auto}
+.quickActions button:first-child{background:var(--ink);color:var(--card)}
+.quickActions button:nth-child(2){background:color-mix(in srgb,#ff905a 16%,var(--card))}
+.dueNow h2{font:800 18px var(--display);margin:0 0 8px}
+.dueNow>div{display:flex;overflow-x:auto;gap:9px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dueNow button{scroll-snap-align:start;text-align:left;flex:1 0 80%;display:flex;align-items:center;gap:10px;padding:11px 13px;font-size:16px;background:linear-gradient(118deg,#ff884525,#ff548712),var(--card)}
+.dueNow button>span:last-of-type{display:grid;min-width:0;overflow-wrap:anywhere}
+.dueNow small{color:var(--ink-soft);font-weight:600;margin-top:4px}
+.dueNow b{margin-left:auto}
+body .app .weekPanel[hidden]{display:none!important}
+body .app .weekPanel{background:none;box-shadow:none;border:0;padding:0;margin:0;gap:8px}
+body .app .weekPanel .panel__head{margin:0}
+body .app .weekPanel .week{width:100%;margin:0;box-sizing:border-box;gap:13px;padding:18px 13px 14px;border:1.5px solid transparent;background:radial-gradient(ellipse at 105% 105%,#587719,transparent 44%),linear-gradient(145deg,#2e291e,#141414) padding-box,linear-gradient(116deg,#ffd183,#70684a 46%,#c8ff55) border-box;box-shadow:0 4px 17px #93c82b27,inset 0 0 24px #eeff9010}
+body .app .weekPanel .week__big{font-size:clamp(27px,8vw,41px)}
+body .app .weekPanel .week__glow{height:3px;background:linear-gradient(90deg,transparent,#fffbbd,transparent)}
+body .app .folder .folder__sheet .folder__cover{width:100%;display:block;position:relative;isolation:isolate;aspect-ratio:374/327;height:auto!important;flex:none;overflow:hidden;border:none!important;padding:0}
+body .app .folder .folder__sheet .folder__cover:before{content:"";position:absolute;inset:-12%;background:var(--back) center/cover;filter:blur(10px);opacity:.85;z-index:-1}
+body .app .folder .folder__sheet .folder__cover img.folder__art[src]{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important}
+body .app .folder .folder__sheet .folder__body{border-top:0;padding:11px;gap:7px}
+body .app .folder .folder__sheet .folder__name{white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+body .app .cc-focus{margin:0}
+body .app .cc-rail button>img[src]{display:block;position:static;flex:none;width:100%;height:auto!important;aspect-ratio:auto;max-height:none;object-fit:contain!important;padding:0!important}
+body .app .cover .cover__stage img.cover__art[src]{object-fit:contain!important;clip-path:none!important;padding:0!important;aspect-ratio:756/500}
+body .app .page--home .mintOrigin{padding:0;margin:3px 0 0;opacity:.43;mask-image:linear-gradient(black,#0007)}
+body .app[data-page=home] .stage .main:has(.mintOrigin){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body .app .cc-ending{min-height:126px;padding-top:20px;background:linear-gradient(115deg,#292849,#4e4b6a)}
+body .app .cc-ending strong{font-weight:800;letter-spacing:-.025em}
+@media(prefers-reduced-motion:reduce){.app :is(.quick-bands,.category-strip) button[aria-pressed]:before{transition:none!important}}

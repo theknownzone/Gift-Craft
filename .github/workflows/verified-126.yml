@@ -1,0 +1,70 @@
+name: Card Crate 1.3.26 verified release
+on:
+  push:
+    branches: [card-crate-1.3.26]
+    paths: ['coral/**','.github/workflows/verified-126.yml']
+permissions:
+  contents: write
+concurrency: verified-126
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: coral
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Rebuild using the pinned Android 1.3.25 preview
+        run: |
+          curl -fLsS --retry 3 -O https://github.com/theknownzone/Gift-Craft/releases/download/mint-1.3.25/Crate-Mint-1.3.25.apk
+          python -m pip install -q cairosvg==2.7.1
+          python release.py
+          unzip -q base.apk 'assets/*'
+          node --check main.mjs
+          npm install --prefix "$RUNNER_TEMP/test" --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          NODE_PATH="$RUNNER_TEMP/test/node_modules" RENDER=1 node qa.cjs
+      - name: Check package and version
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          echo "TOOLS=$tools" >> "$GITHUB_ENV"
+          "$tools/aapt" dump badging base.apk > badging.txt
+          head -1 badging.txt
+          grep -q "^package: name='app.mlai.cardcrate' versionCode='30' versionName='1.3.26'" badging.txt
+          "$tools/zipalign" -P 16 -f 4 base.apk aligned.apk
+      - name: Sign with the existing Android release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -eu
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out CardCrate-1.3.26.apk aligned.apk
+      - name: Verify against the original 1.3.25 certificate
+        run: |
+          "$TOOLS/apksigner" verify --print-certs CardCrate-1.3.26.apk > cert.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: b48a7d344a4f1af7d9c4fd87cdbe3fb3182b4ef118cb771d99ea141d1be9b660' cert.txt
+          "$TOOLS/zipalign" -c -P 16 4 CardCrate-1.3.26.apk
+          sha256sum CardCrate-1.3.26.apk
+      - name: Publish only a verified stable upgrade
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view --json tagName -q .tagName)" = 'v1.3.22'
+          gh release create v1.3.26 CardCrate-1.3.26.apk --target "$GITHUB_SHA" --latest --title 'Card Crate 1.3.26' --notes 'Android update for the original Card Crate app. Keep the original app installed. Crate Mint is a separate test app and its data is not migrated automatically.
+
+          - New ticket icon, rounded campaign banners and a blue gift card sign.
+          - Restored quick actions and direct access to vouchers expiring in the next seven days.
+          - Updated category selection, merchant images, weekly summary and footer spacing.
+
+          This release applies the coral/ packaging scripts to a pinned 1.3.25 build. The older Gradle project on main does not reproduce this APK.'
