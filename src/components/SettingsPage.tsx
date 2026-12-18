@@ -526,6 +526,7 @@ export function SettingsPage({
             </div>
           </Row>
           <p className="setting-note">
+            {window.CrateAlerts?.settings && !notificationsGranted && <button type="button" className="link" onClick={()=>window.CrateAlerts?.settings?.()}>Open Android notification settings</button>}
             {!reminders.length?'Choose at least one day to receive reminders.':settings.notifications&&notificationsGranted?'Reminders enabled · '+reminders.map(d=>d===0?'Expiry day':d+'d before').join(' · '):'Reminders are off.'}
           </p>
         </Group>

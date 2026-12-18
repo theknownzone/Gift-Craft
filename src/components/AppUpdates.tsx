@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useSyncExternalStore, useState } from 'react'
 import type { Translate } from '../lib/i18n'
 import { APP_VERSION, UPDATE_REPO, checkForUpdate, downloadApk } from '../lib/updates'
 import type { CheckResult, Release } from '../lib/updates'
@@ -29,6 +29,13 @@ declare global {
      *  the APK shell downloads the release itself and calls back into the page. */
     CardCrateUpdates?: {
       download: (url: string, digest: string | null, name: string) => void
+      installReady?:()=>void
+      takeOpen?:()=>boolean
+      alertsEnabled?:()=>boolean
+      alertsAllowed?:()=>boolean
+      setAlerts?:(on:boolean)=>void
+      alertSettings?:()=>void
+      requestAlerts?:()=>void
       cancel: () => void
     }
     __ccUpdateProgress?: (received: number, total: number) => void
@@ -43,24 +50,51 @@ function clearNative(): void {
   delete window.__ccUpdateFailed
 }
 
-export function AppUpdates({ t }: { t: Translate }) {
-  const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
-  const abort = useRef<AbortController | null>(null)
-
-  useEffect(() => {
-    return () => {
+// React Activity hides the settings tree when switching tabs. The transfer owns
+// its callbacks so returning to Settings always shows the latest byte count.
+let current:Phase={kind:'idle'}
+const abort:{current:AbortController|null}={current:null}
+const listeners=new Set<()=>void>()
+function subscribe(fn:()=>void){listeners.add(fn);return ()=>{listeners.delete(fn)}}
+let watchdog:ReturnType<typeof setTimeout>|undefined
+function setPhase(next:Phase){
+  clearTimeout(watchdog)
+  if(current.kind==='ready' && current.url.startsWith('blob:'))URL.revokeObjectURL(current.url)
+  current=next
+  if(next.kind==='checking'||next.kind==='downloading'){
+    watchdog=setTimeout(()=>{
+      if(current!==next)return
       abort.current?.abort()
       clearNative()
-    }
-  }, [])
+      if(next.kind==='downloading')window.CardCrateUpdates?.cancel()
+      setPhase({kind:'error',message:'No network response. Check your connection and retry.'})
+    },next.kind==='checking'?20000:45000)
+  }
+  listeners.forEach(fn=>fn())
+}
+export function AppUpdates({ t }: { t: Translate }) {
+  const phase=useSyncExternalStore(subscribe,()=>current)
+  const bridge=window.CardCrateUpdates
+  const [enabled,setEnabled]=useState(()=>!!bridge?.alertsEnabled?.())
+  const [allowed,setAllowed]=useState(()=>!!bridge?.alertsAllowed?.())
+  const hi=document.documentElement.lang==='hi'
+  useEffect(()=>{
+    const refresh=()=>{setAllowed(!!bridge?.alertsAllowed?.());setEnabled(!!bridge?.alertsEnabled?.())}
+    refresh()
+    window.addEventListener('crate-permission',refresh)
+    window.addEventListener('crate-resume',refresh)
+    return ()=>{window.removeEventListener('crate-permission',refresh);window.removeEventListener('crate-resume',refresh)}
+  },[bridge])
 
   const check = async () => {
+    if(current.kind==='downloading'||current.kind==='checking')return
     abort.current?.abort()
     const controller = new AbortController()
     abort.current = controller
     setPhase({ kind: 'checking' })
     try {
       const result: CheckResult = await checkForUpdate(APP_VERSION, controller.signal)
+      if(controller.signal.aborted)return
       if (result.kind === 'available') {
         const later = window.localStorage.getItem(LATER_KEY)
         setPhase(later === result.release.tag ? { kind: 'later', release: result.release } : { kind: 'available', release: result.release })
@@ -91,7 +125,8 @@ export function AppUpdates({ t }: { t: Translate }) {
         clearNative()
         setPhase({ kind: 'error', message })
       }
-      bridge.download(asset.url, asset.digest, asset.name)
+      try{bridge.download(asset.url, asset.digest, asset.name)}
+      catch{clearNative();setPhase({kind:'error',message:'Could not start download. Retry.'})}
       return
     }
     const controller = new AbortController()
@@ -106,7 +141,8 @@ export function AppUpdates({ t }: { t: Translate }) {
         )
         setPhase({ kind: 'ready', release, url: URL.createObjectURL(blob), verified })
       } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
+        if(controller.signal.aborted)return
+      if (error instanceof DOMException && error.name === 'AbortError') {
           setPhase({ kind: 'available', release })
           return
         }
@@ -115,6 +151,17 @@ export function AppUpdates({ t }: { t: Translate }) {
     })()
   }
 
+  useEffect(()=>{
+    const review=()=>{
+      if(!sessionStorage.getItem('cc.update.open'))return
+      sessionStorage.removeItem('cc.update.open')
+      document.getElementById('set-updates')?.scrollIntoView({block:'center'})
+      void check()
+    }
+    window.addEventListener('crate-update-review',review)
+    const timer=window.setTimeout(review,240)
+    return ()=>{clearTimeout(timer);window.removeEventListener('crate-update-review',review)}
+  },[])
   const later = (release: Release) => {
     window.localStorage.setItem(LATER_KEY, release.tag)
     setPhase({ kind: 'later', release })
@@ -122,6 +169,17 @@ export function AppUpdates({ t }: { t: Translate }) {
 
   return (
     <div className="updates">
+      {bridge?.alertsAllowed && <div className="updates__alerts">
+        <div><strong>{hi?'अपडेट की सूचना':'Update alerts'}</strong>
+        <p>{!enabled?(hi?'बंद':'Off'):allowed?(hi?'हर नए वर्ज़न पर एक बार':'Once per new version'):(hi?'अनुमति दें':'Permission needed')}</p></div>
+        <button type="button" className="btn btn--ghost" onClick={()=>{
+          const on=!enabled||!allowed
+          setEnabled(on)
+          bridge.setAlerts?.(on)
+          if(on&&!allowed)bridge.requestAlerts?.()
+        }}>{enabled&&allowed?(hi?'बंद करें':'Turn off'):(hi?'चालू करें':'Enable')}</button>
+        {!allowed&&<button type="button" className="link" onClick={()=>bridge.alertSettings?.()}>{hi?'फ़ोन सेटिंग':'Phone settings'}</button>}
+      </div>}
       <div className="updates__row">
         <span className="updates__installed">
           <span className="updates__label">{t('updates.installed')}</span>
@@ -188,12 +246,18 @@ export function AppUpdates({ t }: { t: Translate }) {
           <p className="updates__version">
             {t('updates.downloading')} <b>{phase.release.version}</b>
           </p>
+          <p className="transfer-bytes" role="status">
+            {phase.received===0 ? (hi?'कनेक्ट हो रहा है…':'Connecting…') :
+              (phase.received/1048576).toFixed(2)+' MB'}
+            {phase.total>0 && phase.received>0 && ' / '+(phase.total/1048576).toFixed(2)+' MB · '+Math.min(100,Math.floor(phase.received*100/phase.total))+'%'}
+            {phase.total>0 && phase.received>=phase.total && (hi?' · जाँच…':' · Verifying…')}
+          </p>
           <div
             className="updates__progress"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={phase.total ? Math.round((phase.received / phase.total) * 100) : 0}
+            aria-valuenow={phase.total&&phase.received ? Math.min(100,Math.floor(phase.received*100/phase.total)) : undefined}
             aria-label={t('updates.downloading')}
           >
             <span style={{ width: `${phase.total ? Math.min(100, (phase.received / phase.total) * 100) : 6}%` }} />
@@ -224,9 +288,10 @@ export function AppUpdates({ t }: { t: Translate }) {
             {phase.verified ? t('updates.verified') : t('updates.unverified')}
           </p>
           <div className="updates__actions">
+            {bridge?.installReady ? <button className="btn btn--primary" type="button" onClick={()=>bridge.installReady?.()}>{t('updates.install')}</button> :
             <a className="btn btn--primary" href={phase.url} download={phase.release.apk?.name}>
               {t('updates.install')}
-            </a>
+            </a>}
             <a className="btn btn--ghost" href={phase.release.pageUrl} target="_blank" rel="noreferrer">
               {t('updates.notes')}
             </a>

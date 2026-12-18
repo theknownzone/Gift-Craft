@@ -337,8 +337,10 @@ const codeTokens = (line: string): string[] =>
     return true
   })
 
+const brandNames = BRANDS.map(entry=>({entry,key:entry.name.toLowerCase()}))
+const exactBrand = new Map(brandNames.slice().reverse().map(({entry,key})=>[key,entry]))
 const categoryFor = (brand: string): Category => {
-  const known = BRANDS.find((entry) => entry.name.toLowerCase() === brand.trim().toLowerCase())
+  const known = exactBrand.get(brand.trim().toLowerCase())
   if (known && CATEGORIES.includes(known.category)) return known.category
   const text = brand.toLowerCase()
   if (/zomato|swiggy|dominos|pizza|kfc|burger|food|restaurant|cafe|starbucks|blinkit|zepto|bigbasket|grofers/.test(text))
@@ -354,7 +356,7 @@ const categoryFor = (brand: string): Category => {
 
 const brandFromText = (text: string): string => {
   const lower = text.toLowerCase()
-  const hit = BRANDS.find((entry) => lower.includes(entry.name.toLowerCase()))
+  const hit = brandNames.find(({key}) => lower.includes(key))?.entry
   return hit ? hit.name : ''
 }
 
@@ -534,7 +536,7 @@ function harvest(fields: Parsed, line: string) {
     const word = token?.toLowerCase()
     const brandWord =
       !!word &&
-      (BRANDS.some((entry) => entry.name.toLowerCase() === word) ||
+      (exactBrand.has(word) ||
         /^(?:voucher|card|gift|giftcard|code|pin|coupon|offer|valid|expiry|expires|balance|amount|value|total|paid|saved|discount|cashback)$/.test(
           word,
         ))
@@ -714,6 +716,8 @@ function parseDelimited(text: string): Draft[] | null {
   const known = header.filter((cell) => LABELS[cell])
   if (known.length < 2 || !known.some(k=>LABELS[k]==='code')) return null
   const rows: Draft[] = []
+  const mapped = known.map(k=>LABELS[k]).filter(k=>k!=='ignore')
+  const repeated=new Set(mapped).size!==mapped.length
   lines.slice(1).forEach((line, index) => {
     const cells = splitRow(line, delimiter)
     const fields: Parsed = {}
@@ -726,8 +730,7 @@ function parseDelimited(text: string): Draft[] | null {
     draft.line = index + 2
     draft.raw = line.slice(0, 500)
     if(cells.length!==header.length) draft.problems.push('Columns do not match the header. Check the code and PIN.')
-    const mapped = known.map(k=>LABELS[k]).filter(k=>k!=='ignore')
-    if(new Set(mapped).size!==mapped.length) draft.problems.push('Repeated column. Check the field mapping.')
+    if(repeated) draft.problems.push('Repeated column. Check the field mapping.')
     if(fields.pin && !/^[A-Za-z0-9]{4,20}$/.test(fields.pin)) draft.problems.push('Check the PIN format')
     if(amountLooksUncertain(fields.valueRaw)||amountLooksUncertain(fields.balanceRaw)) draft.problems.push('Check the amount')
     draft.brand = fields.brand?.trim() ?? ''
@@ -791,7 +794,7 @@ export function parseVoucherText(text: string): Batch {
   if (!source.trim()) return { rows: [], sourceLabel: 'empty', note: '' }
 
   // Split paired labels before flattening. Each column owns its PIN.
-  const grid = source.split('\n').map(line => line.trim().split(/\s{2,}|\t+/))
+  const grid = /[^\S\n]{2,}|\t/.test(source) ? source.split('\n').map(line => line.trim().split(/\s{2,}|\t+/)) : []
   const twice = (re: RegExp) => grid.some(row => row.length === 2 && row.every(cell => re.test(cell)))
   if (twice(/^(?:voucher )?code\s*:?$/i)) {
     const pair = grid.filter(row => row.length === 2)

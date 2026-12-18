@@ -5,7 +5,7 @@ import { CATEGORIES } from '../types'
 
 import { newCard, normalizeCode } from '../lib/cards'
 import { parseAmount } from '../lib/money'
-import { prewarmOcr, scanParallelism, scanScreenshot, type ScanStage } from '../lib/ocr'
+import { prepareScanner, scanParallelism, scanScreenshot, type ScanStage } from '../lib/ocr'
 import { checkScanFields, pinLength, scanNote, scanVerdict, stateMark } from '../lib/scanCheck'
 import type { FieldKey } from '../lib/scanCheck'
 import { extractCards, type FieldConflict, type OffscreenHint, type ScanResult } from '../lib/extract'
@@ -238,7 +238,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
   // The reader is a wasm engine; warming it while the person picks files means
   // the first screenshot is not waiting on a cold start.
   useEffect(() => {
-    prewarmOcr()
+    prepareScanner()
   }, [])
 
   // The picked pictures are only held as object URLs for this dialog's lifetime.

@@ -26,6 +26,26 @@ public class MainActivity extends Activity {
   private static final String START_URL = "https://" + HOST + "/index.html";
 
   private WebView web;
+  private UpdateBridge updates;
+  private volatile boolean openUpdates;
+  boolean takeUpdates(){boolean result=openUpdates;openUpdates=false;return result;}
+  @Override protected void onNewIntent(Intent intent){
+    super.onNewIntent(intent);
+    if(ReleaseJob.ACTION.equals(intent.getAction())){
+      openUpdates=true;
+      web.evaluateJavascript("window.dispatchEvent(new Event('crate-update-open'))",null);
+    }
+  }
+  @Override protected void onResume(){
+    super.onResume();
+    ReleaseJob.schedule(this);
+    ExpiryAlarm.refresh(this);
+    if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('crate-resume'))",null);
+  }
+  @Override protected void onDestroy(){
+    if(updates!=null)updates.cancel();
+    super.onDestroy();
+  }
   private ValueCallback<Uri[]> fileCallback;
   private static final int REQ_FILE = 4201;
   private static final int REQ_CAMERA = 4202;
@@ -99,7 +119,9 @@ public class MainActivity extends Activity {
     settings.setBuiltInZoomControls(false);
 
     // Release downloads and installs run natively; see UpdateBridge.
-    web.addJavascriptInterface(new UpdateBridge(this, web), "CardCrateUpdates");
+    openUpdates=ReleaseJob.ACTION.equals(getIntent().getAction());
+    updates=new UpdateBridge(this,web);
+    web.addJavascriptInterface(updates, "CardCrateUpdates");
     web.addJavascriptInterface(new ExpiryAlarm.Bridge(this), "CrateAlerts");
     web.addJavascriptInterface(new ExportBridge(), "CrateExport");
     web.addJavascriptInterface(new VaultWidget.Bridge(this), "CrateWidget");
@@ -180,7 +202,7 @@ public class MainActivity extends Activity {
 
   @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
     super.onRequestPermissionsResult(code,permissions,results);
-    if(code==ExpiryAlarm.PERMISSION)alertPermissionResult();
+    if(code==ExpiryAlarm.PERMISSION){ReleaseJob.schedule(this);ExpiryAlarm.refresh(this);alertPermissionResult();}
   }
 
   private static final int SAVE_FILE=4255;

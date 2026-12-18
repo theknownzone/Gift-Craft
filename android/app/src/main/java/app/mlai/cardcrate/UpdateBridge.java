@@ -32,7 +32,29 @@ public class UpdateBridge {
   private final Activity activity;
   private final WebView web;
   private volatile boolean cancelled;
-  private Thread worker;
+  private volatile Thread worker;
+  private volatile HttpURLConnection active;
+  private volatile File verifiedApk;
+  @JavascriptInterface public void installReady(){
+    File apk=verifiedApk;
+    if(apk!=null && apk.isFile())activity.runOnUiThread(()->install(apk));
+    else activity.runOnUiThread(()->android.widget.Toast.makeText(activity,"Download the update again",android.widget.Toast.LENGTH_SHORT).show());
+  }
+  @JavascriptInterface public boolean takeOpen(){return ((MainActivity)activity).takeUpdates();}
+  @JavascriptInterface public boolean alertsEnabled(){return ReleaseJob.enabled(activity);}
+  @JavascriptInterface public boolean alertsAllowed(){return ReleaseJob.allowed(activity);}
+  @JavascriptInterface public void setAlerts(boolean on){
+    activity.runOnUiThread(()->ReleaseJob.configure(activity,on));
+  }
+  @JavascriptInterface public void alertSettings(){activity.runOnUiThread(()->ReleaseJob.settings(activity,null));}
+  @JavascriptInterface public void requestAlerts(){
+    activity.runOnUiThread(()->{
+      if(Build.VERSION.SDK_INT>=33 && activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+            !=android.content.pm.PackageManager.PERMISSION_GRANTED)
+        activity.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},ExpiryAlarm.PERMISSION);
+      else ReleaseJob.settings(activity,null);
+    });
+  }
 
   UpdateBridge(Activity activity, WebView web) {
     this.activity = activity;
@@ -40,16 +62,24 @@ public class UpdateBridge {
   }
 
   @JavascriptInterface
-  public void download(String url, String digest, String name) {
+  public synchronized void download(String url, String digest, String name) {
     cancel();
+    verifiedApk=null;
     cancelled = false;
-    worker = new Thread(() -> run(url, digest, name), "update-download");
+    worker = new Thread(() -> {
+      File[] stale=new File(activity.getCacheDir(),"updates").listFiles();
+      if(stale!=null)for(File item:stale)if(item.lastModified()<System.currentTimeMillis()-86400000L)item.delete();
+      run(url,digest,name);
+    },"update-download");
     worker.start();
   }
 
   @JavascriptInterface
-  public void cancel() {
+  public synchronized void cancel() {
     cancelled = true;
+    HttpURLConnection old=active;
+    active=null;
+    if(old!=null)new Thread(old::disconnect,"stop-download").start();
     Thread running = worker;
     if (running != null) {
       running.interrupt();
@@ -67,9 +97,16 @@ public class UpdateBridge {
         fail("Cannot create the download folder");
         return;
       }
-      target = new File(dir, file);
+      if(!url.startsWith("https://github.com/theknownzone/Gift-Craft/releases/download/") || !file.endsWith(".apk"))
+        throw new java.io.IOException("Invalid release link");
+      target = File.createTempFile("release-", ".apk", dir);
 
       connection = (HttpURLConnection) new URL(url).openConnection();
+      synchronized(this){
+        if(worker!=Thread.currentThread())return;
+        active=connection;
+      }
+      connection.setRequestProperty("Accept-Encoding","identity");
       connection.setInstanceFollowRedirects(true);
       connection.setConnectTimeout(15000);
       connection.setReadTimeout(30000);
@@ -89,7 +126,7 @@ public class UpdateBridge {
           FileOutputStream out = new FileOutputStream(target)) {
         int read;
         while ((read = in.read(buffer)) != -1) {
-          if (cancelled) {
+          if (cancelled || worker!=Thread.currentThread()) {
             out.close();
             //noinspection ResultOfMethodCallIgnored
             target.delete();
@@ -118,7 +155,11 @@ public class UpdateBridge {
         }
       }
 
+      if(received==0 || (total>0 && received!=total))throw new java.io.IOException("Incomplete download. Retry.");
+      if(worker!=Thread.currentThread())return;
+      verifiedApk=target;
       install(target);
+      target=null;
     } catch (Exception error) {
       if (target != null && cancelled) {
         //noinspection ResultOfMethodCallIgnored
@@ -126,6 +167,8 @@ public class UpdateBridge {
       }
       fail(error.getMessage() == null ? "Download failed" : error.getMessage());
     } finally {
+      if(target!=null)target.delete();
+      synchronized(this){if(worker==Thread.currentThread())active=null;}
       if (connection != null) {
         connection.disconnect();
       }
@@ -135,8 +178,7 @@ public class UpdateBridge {
   private void install(File apk) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
         && !activity.getPackageManager().canRequestPackageInstalls()) {
-      script("window.__ccUpdateFailed&&window.__ccUpdateFailed(" + quote(
-          "Allow Card Crate to install unknown apps, then try again") + ")");
+      script("window.__ccUpdateDone&&window.__ccUpdateDone()");
       activity.runOnUiThread(() -> {
         try {
           Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -152,10 +194,12 @@ public class UpdateBridge {
     Intent intent = new Intent(Intent.ACTION_VIEW);
     intent.setDataAndType(uri, "application/vnd.android.package-archive");
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    Thread owner=Thread.currentThread();
     activity.runOnUiThread(() -> {
-      script("window.__ccUpdateDone&&window.__ccUpdateDone()");
+      if(owner!=worker && owner!=android.os.Looper.getMainLooper().getThread())return;
       try {
         activity.startActivity(intent);
+        script("window.__ccUpdateDone&&window.__ccUpdateDone()");
       } catch (ActivityNotFoundException missing) {
         script("window.__ccUpdateFailed&&window.__ccUpdateFailed(" + quote(
             "This device has no package installer") + ")");
@@ -216,7 +260,9 @@ public class UpdateBridge {
   }
 
   private void script(String code) {
+    Thread owner=Thread.currentThread();
     web.post(() -> {
+      if(owner!=android.os.Looper.getMainLooper().getThread() && owner!=worker)return;
       if (web.getUrl() != null) {
         web.evaluateJavascript(code, null);
       }

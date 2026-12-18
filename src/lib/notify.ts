@@ -6,6 +6,7 @@ declare global {
     CrateAlerts?: {
       allowed():boolean
       request():void
+      settings?():void
       test():boolean
       schedule(plan:string,from:number,to:number):void
     }

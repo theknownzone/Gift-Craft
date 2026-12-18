@@ -1,3 +1,4 @@
+import {WalletGlow} from './WalletGlow'
 import {Showcase} from './Showcase'
 import {Brief} from './Pulse'
 import { useMemo, useState } from 'react'
@@ -16,7 +17,7 @@ import { NextTicket } from './NextTicket'
 import { VoucherTicket } from './VoucherTicket'
 import { BrandLogo } from './BrandLogo'
 import { CountUp } from './Charts'
-import { ArrowIcon, PasteIcon, PlusIcon, ScanIcon, SearchIcon, VaultIcon } from './Icons'
+import { ArrowIcon, PasteIcon, PlusIcon, ScanIcon, VaultIcon } from './Icons'
 
 type Props = {
   recent: string[]
@@ -35,6 +36,7 @@ type Props = {
   onOpenCard: (id: string) => void
   onCopy: (card: GiftCard) => void
   onCopyPin: (card: GiftCard) => void
+  onSearchFilters: (text:string)=>void
   onGoShelf: (view?: View, query?: string) => void
   bands: Band[]
   onGoBand: (key: Category) => void
@@ -71,6 +73,7 @@ export function HomePage({
   onCopy,
   onCopyPin,
   onGoShelf,
+  onSearchFilters,
   onGoInsights,
   onLoadDemo,
   bands,
@@ -133,7 +136,7 @@ export function HomePage({
         go={onGoShelf} add={onAdd} searching={searching} search={
         <div className="counter__find">
           <form
-            className="home-search counter__search"
+            className="home-search counter__search wallet-glow"
             role="search"
             onSubmit={(event) => {
               event.preventDefault()
@@ -147,7 +150,7 @@ export function HomePage({
               onGoShelf('all', trimmed)
             }}
           >
-            <SearchIcon size={18} />
+            <WalletGlow filter={()=>onSearchFilters(trimmed)} label={lang==="hi"?"फ़िल्टर":"Filter vouchers"}/>
             <label className="sr-only" htmlFor="home-search">
               {t('shelf.search')}
             </label>
@@ -189,7 +192,6 @@ export function HomePage({
               </button>
             )}
           </form>
-          {searching&&<Crato size="xs" expression="curious" gaze={Math.min(.8,trimmed.length*.15-.9)} />}
         </div>
         }/>
       {!searching && bands.length>0 && <div className="quick-bands" aria-label={t('shelf.bands')}>

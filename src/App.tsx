@@ -507,8 +507,9 @@ export default function App() {
     }
     check()
     const timer=window.CrateAlerts?undefined:window.setInterval(check,60000)
+    window.addEventListener('crate-resume',check)
     document.addEventListener('visibilitychange',check)
-    return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',check)}
+    return ()=>{window.removeEventListener('crate-resume',check);window.clearInterval(timer);document.removeEventListener('visibilitychange',check)}
   }, [cards, settings, loading, locked,lockConfig])
 
   /* ---------------------------------------------------------------- lock lifecycle */
@@ -629,6 +630,19 @@ export default function App() {
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
     if (old === next) writeScrollTop(0)
   }, [])
+
+  useEffect(()=>{
+    if(loading||locked||sheetOpen||unboxOpen)return
+    const open=()=>{
+      if(!window.CardCrateUpdates?.takeOpen?.())return
+      sessionStorage.setItem('cc.update.open','1')
+      go('settings')
+      window.setTimeout(()=>window.dispatchEvent(new Event('crate-update-review')),350)
+    }
+    open()
+    window.addEventListener('crate-update-open',open)
+    return ()=>window.removeEventListener('crate-update-open',open)
+  },[go,loading,locked,sheetOpen,unboxOpen])
 
   /**
    * `mode` decides what the dialog opens on: the method chooser for a generic
@@ -1478,6 +1492,7 @@ export default function App() {
               onOpenCard={setDrawerId}
               onCopy={copyCard}
               onCopyPin={(card) => void copyPin(card)}
+              onSearchFilters={text=>{go('shelf','all',text);setFiltersOpen(true)}}
               onGoShelf={(nextView, nextQuery) => go('shelf', nextView ?? 'all', nextQuery ?? '')}
               onGoInsights={() => go('insights')}
               onLoadDemo={loadDemo}

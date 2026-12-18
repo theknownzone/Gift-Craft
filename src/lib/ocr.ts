@@ -97,12 +97,17 @@ function langIsGzipped(): Promise<boolean> {
 }
 
 async function createWorker(report: (message: { status: string; progress: number }) => void): Promise<TessWorker> {
-  const { createWorker: make, PSM } = await import('tesseract.js')
+  // The Android bundle always includes the gzip language pack. Avoid a
+  // second multi-megabyte read just to inspect the two magic bytes.
+  const [{createWorker:make,PSM},gzip]=await Promise.all([
+    import('tesseract.js'),
+    location.hostname==='appassets.androidplatform.net' ? Promise.resolve(true) : langIsGzipped()
+  ])
   const worker = await make('eng', 1, {
     workerPath: '/tesseract/worker.min.js',
     corePath: '/tesseract',
     langPath: '/tessdata',
-    gzip: await langIsGzipped(),
+    gzip,
     logger: report,
   })
   // A card screenshot is one block of text: single-block layout reads labels and
@@ -201,12 +206,23 @@ export function prewarmOcr(): void {
   void slot.worker.catch(() => undefined)
 }
 
+// Start the spare when the picker opens, only on capable devices. Never
+// wait for it on the critical path and never reserve it from a queued batch.
+export function prepareScanner(){
+  prewarmOcr()
+  const first=slots[0]
+  if(scanParallelism()<2 || !first || slots.length>1)return
+  void first.worker.then(()=>{
+    if(slots.includes(first)&&!first.busy&&slots.length===1)warmSecondEngine()
+  },()=>{})
+}
+
 /** A second warm engine is only worth its memory once the device has shown it
  *  can read a page; from then on one page is read as two bands at once. */
 function warmSecondEngine(): void {
   if (scanParallelism() < 2 || slots.length >= 2) return
   const open = () => {
-    if (slots.length >= scanParallelism()) return
+    if (!slots.length || slots.length >= scanParallelism()) return
     const slot = openSlot(null)
     slot.busy = false
     void slot.worker.catch(() => undefined)

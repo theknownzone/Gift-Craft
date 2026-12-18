@@ -214,8 +214,20 @@ export function ImportVouchers({
     [rows],
   )
 
+  // Prepare pasted text after paint. Keep it in this sheet only. Reclassify
+  // against the current wallet at review time, even when a parse is reused.
+  const prepared=useRef<{value:string;batch:ReturnType<typeof parseVoucherText>}|null>(null)
+  useEffect(()=>{
+    prepared.current=null
+    if(step!=='paste'||text.length<12||text.length>250000)return
+    const timer=window.setTimeout(()=>{
+      prepared.current={value:text,batch:parseVoucherText(text)}
+    },100)
+    return ()=>window.clearTimeout(timer)
+  },[step,text])
+
   function readText(value: string) {
-    const batch = parseVoucherText(value)
+    const batch = prepared.current?.value===value ? prepared.current.batch : parseVoucherText(value)
     if (batch.rows.length === 0) {
       setError(c.readError)
       setRows([])
@@ -247,10 +259,11 @@ export function ImportVouchers({
     })
     setText(value)
     setError('')
-    const count = classify(tagged, cards).filter(
+    const classified = classify(tagged,cards)
+    const count = classified.filter(
       (row) => row.status === 'ready' || row.status === 'review',
     ).length
-    setRows(classify(tagged, cards))
+    setRows(classified)
     setFilter('all')
     setStep('review')
     feedback('open')
@@ -265,14 +278,8 @@ export function ImportVouchers({
 
   async function onFile(file: File | undefined) {
     if (!file) return
-    const started = performance.now()
-    const raw = await file.text()
-    /* The read of a small file finishes in a frame or two. Hold the card just
-       long enough to be seen filling, then land on the review list. */
-    if (!reduceMotion) {
-      const left = 620 - (performance.now() - started)
-      if (left > 0) await new Promise((resolve) => window.setTimeout(resolve, left))
-    }
+    let raw:string
+    try {raw=await file.text()} catch {setError(c.readError);return}
     setText(raw)
     readText(raw)
   }

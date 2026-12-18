@@ -13,7 +13,7 @@
  * published APK look newer than the copy on the phone, so the Android version
  * is repeated here and `tests/updates.test.ts` fails when the two drift.
  */
-export const APP_VERSION = '1.3.18'
+export const APP_VERSION = '1.3.19'
 export const UPDATE_REPO: string =
   (import.meta.env as Record<string, string | undefined> | undefined)?.VITE_UPDATE_REPO ??
   'theknownzone/Gift-Craft'
@@ -93,6 +93,7 @@ export function readRelease(raw: GitHubRelease): Release {
 export async function checkForUpdate(current = APP_VERSION, signal?: AbortSignal): Promise<CheckResult> {
   try {
     const response = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, {
+      cache: "no-store",
       signal,
       headers: { Accept: 'application/vnd.github+json' },
     })
@@ -140,6 +141,7 @@ export async function downloadApk(
       onProgress(received, total)
     }
   }
+  if (!received || (asset.size > 0 && received !== asset.size)) throw new Error('Incomplete download. Please retry.')
   const blob = new Blob(chunks as BlobPart[], { type: 'application/vnd.android.package-archive' })
   let verified = false
   if (asset.digest?.startsWith('sha256:')) {

@@ -167,3 +167,18 @@ test('the download reports real bytes and checks the published digest', async ()
     /Checksum did not match/,
   )
 })
+
+test('a chunked download keeps the release size and advances before completion', async () => {
+  stubFetch(()=>new Response(new ReadableStream({start(controller){
+    controller.enqueue(new Uint8Array([1,2]))
+    controller.enqueue(new Uint8Array([3,4,5]))
+    controller.close()
+  }})))
+  const progress:number[][]=[]
+  await downloadApk({name:'test.apk',url:'https://x.test/test.apk',digest:null,size:5},(received,total)=>progress.push([received,total]))
+  assert.deepEqual(progress,[[2,5],[5,5]])
+})
+test('a truncated download never offers installation',async()=>{
+  stubFetch(()=>new Response(new Uint8Array([1,2])))
+  await assert.rejects(downloadApk({name:'test.apk',url:'https://x.test/test.apk',digest:null,size:5},()=>{}),/Incomplete download/)
+})

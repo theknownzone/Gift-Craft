@@ -53,6 +53,7 @@ public final class ExpiryAlarm extends BroadcastReceiver {
         }else activity.alertPermissionResult();
       });
     }
+    @JavascriptInterface public void settings(){activity.runOnUiThread(()->ReleaseJob.settings(activity,CHANNEL));}
     @JavascriptInterface public boolean test(){return show(activity,0);}
     @JavascriptInterface public void schedule(String raw,int from,int to){
       if(raw==null||raw.length()>1000000||from<0||from>23||to<0||to>23)return;
@@ -75,7 +76,7 @@ public final class ExpiryAlarm extends BroadcastReceiver {
   private static boolean quiet(int h,int from,int to){
     return from<to?h>=from&&h<to:from>to&&(h>=from||h<to);
   }
-  private static void refresh(Context c) {
+  static void refresh(Context c) {
     SharedPreferences p=c.getSharedPreferences(STORE,0);
     AlarmManager alarms=c.getSystemService(AlarmManager.class);
     PendingIntent wake=PendingIntent.getBroadcast(c,4251,new Intent(c,ExpiryAlarm.class),PendingIntent.FLAG_IMMUTABLE);
