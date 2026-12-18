@@ -21,6 +21,7 @@ export type ScanStage = 'preparing' | 'starting' | 'reading'
 export type ScanTimings = { decode: number; prepare: number; engine: number; read: number; total: number }
 
 export type ScanOptions = {
+  omitPreview?: boolean
   signal?: AbortSignal
   onTiming?: (timings: Partial<ScanTimings>) => void
 }
@@ -364,6 +365,7 @@ export function swapped(orientation: number): boolean {
 export async function prepareImage(
   file: Blob,
   signal?: AbortSignal,
+  omitPreview=false,
 ): Promise<{ canvas: HTMLCanvasElement; shot: string; orientation: number; upright: boolean; decodedAt: number }> {
   const { orientation, tagged } = await exifInfo(file)
   // A screenshot is never stored sideways, and a photo that recorded its turn
@@ -402,12 +404,18 @@ export async function prepareImage(
   )
   ctx.drawImage(bitmap, 0, 0)
 
-  const shotScale = Math.min(1, SHOT_MAX_SIDE / Math.max(canvas.width, canvas.height))
-  const shot = document.createElement('canvas')
-  shot.width = Math.max(1, Math.round(canvas.width * shotScale))
-  shot.height = Math.max(1, Math.round(canvas.height * shotScale))
-  const shotCtx = shot.getContext('2d')
-  if (shotCtx) shotCtx.drawImage(canvas, 0, 0, shot.width, shot.height)
+  // ScanDialog already owns an object URL. Only build a JPEG when the
+  // caller needs a durable attachment, e.g. the manual add form.
+  let preview=''
+  if(!omitPreview){
+    const shotScale = Math.min(1, SHOT_MAX_SIDE / Math.max(canvas.width, canvas.height))
+    const shot = document.createElement('canvas')
+    shot.width = Math.max(1, Math.round(canvas.width * shotScale))
+    shot.height = Math.max(1, Math.round(canvas.height * shotScale))
+    const shotCtx = shot.getContext('2d')
+    if (shotCtx) shotCtx.drawImage(canvas, 0, 0, shot.width, shot.height)
+    preview=shot.toDataURL('image/jpeg',0.82)
+  }
   bitmap.close()
 
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
@@ -436,7 +444,7 @@ export async function prepareImage(
   }
   ctx.putImageData(pixels, 0, 0)
 
-  return { canvas, shot: shot.toDataURL('image/jpeg', 0.82), orientation, upright, decodedAt }
+  return { canvas, shot: preview, orientation, upright, decodedAt }
 }
 
 // Two screenshots can have the same name and size but different codes.
@@ -806,7 +814,7 @@ export async function scanScreenshot(
   const startedAt = performance.now()
   checkAbort(signal)
   const remembered = cache.get(file)
-  if (remembered) {
+  if (remembered && (remembered.shot || options.omitPreview)) {
     onProgress?.('reading', 1)
     return remembered
   }
@@ -817,7 +825,7 @@ export async function scanScreenshot(
   let shot: Awaited<ReturnType<typeof prepareImage>>
   let prepared = performance.now()
   try {
-    shot = await prepareImage(file, signal)
+    shot = await prepareImage(file, signal,options.omitPreview)
   } catch (error) {
     const spare = await reserved.catch(() => null)
     if (spare) release(spare)

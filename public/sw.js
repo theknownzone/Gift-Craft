@@ -1,5 +1,5 @@
 /* Card Crate service worker: offline shell, install prompts, reminder taps. */
-const CACHE = 'card-crate-jacket19-sfx3-photo3-intro-live-pocket-vault-8'
+const CACHE = 'card-crate-jacket20-sfx4-photo3-intro-live-pocket-vault-8'
 const posters = 'food fashion groceries shopping travel beauty electronics entertainment gaming apps other'
   .split(' ').map(category => '/covers/cat-' + category + '.webp')
 const pocket = [
@@ -8,7 +8,7 @@ const pocket = [
   ...['head','row3','row9','row19','row21','row23'].map(name=>'/pocket/'+name+'.png'),
   '/fonts/gabarito.woff2',
 ]
-const SHELL = [...posters, '/props/cash.webp', '/brand/amazon.png', '/brand/myntra.png', '/brand/fk.png', '/brand/swiggy.png', '/crate-sfx-v3.wav', '/', '/index.html', '/icon.svg', '/crato-192.png', '/crato-512.png', '/crato-mask.png', '/manifest.webmanifest']
+const SHELL = [...posters, '/props/noodles.webp','/props/rice.webp','/props/greens.webp','/props/bags.webp', '/props/cash.webp', '/brand/amazon.png', '/brand/myntra.png', '/brand/fk.png', '/brand/swiggy.png', '/crate-sfx-v4.wav', '/', '/index.html', '/icon.svg', '/crato-192.png', '/crato-512.png', '/crato-mask.png', '/manifest.webmanifest']
 // The OCR engine is ~11 MB of wasm and model files; a phone on a slow link
 // re-downloading them at every launch sits minutes on "Starting the reader".
 // They only change when the vendored tesseract version changes: bump

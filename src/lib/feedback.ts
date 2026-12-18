@@ -75,7 +75,7 @@ function preload() {
   pending = true
   void (async () => {
     try {
-      const response = await fetch(import.meta.env.BASE_URL + 'crate-sfx-v3.wav')
+      const response = await fetch(import.meta.env.BASE_URL + 'crate-sfx-v4.wav')
       if (!response.ok) throw Error('No audio')
       const decoder = new OfflineAudioContext(1, 1, 44100)
       bank = await decoder.decodeAudioData(await response.arrayBuffer())
@@ -181,10 +181,10 @@ export function zipMove(distance: number, elapsed: number) {
   if (!zipRun || !audio) return
   const speed = Math.min(1, step / Math.max(8, elapsed))
   const t = audio.currentTime
-  zipRun.source.playbackRate.setTargetAtTime(.64 + speed * .78, t, .023)
+  zipRun.source.playbackRate.setTargetAtTime(.68 + speed * .68, t, .023)
   const level = zipRun.gain.gain
   level.cancelScheduledValues(t)
-  level.setTargetAtTime(Math.min(.48, speed * 1.4), t, .009)
+  level.setTargetAtTime(Math.min(.62, speed * 1.45), t, .009)
   level.setTargetAtTime(0, t + .055, .014)
 }
 

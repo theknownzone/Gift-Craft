@@ -3,10 +3,7 @@ import { CURRENCIES, type Settings } from '../lib/settings'
 import { money } from '../lib/cards'
 import type { Translate } from '../lib/i18n'
 import { LANGUAGES } from '../lib/i18n'
-import { readHistory } from '../lib/importHistory'
-import { PouchScene, ZipPullDoodle } from './Doodles'
 import { AppUpdates } from './AppUpdates'
-import { TearReveal } from './TearReveal'
 import {
   ArrowIcon,
   CalendarIcon,
@@ -45,6 +42,8 @@ type Props = {
   onImportCsv: () => void
   onImportText: () => void
   onLoadDemo: () => void
+  demoCount:number
+  onRemoveDemo:()=>void
   onClearData: () => void
   onReplayOnboarding: () => void
   onReplayIntro: () => void
@@ -57,13 +56,6 @@ const ACCENTS = [
   { id: 'teal' as const, labelKey: 'accent.teal' },
   { id: 'violet' as const, labelKey: 'accent.violet' },
   { id: 'forest' as const, labelKey: 'accent.forest' },
-]
-
-const GROUPS = [
-  { id: 'set-look', key: 'settings.jumpLook' },
-  { id: 'set-feel', key: 'settings.jumpFeel' },
-  { id: 'set-remind', key: 'settings.jumpRemind' },
-  { id: 'set-privacy', key: 'settings.jumpPrivacy' },
 ]
 
 function Row({
@@ -118,8 +110,8 @@ function Group({
   children: React.ReactNode
 }) {
   return (
-    <section className="settings-group" aria-labelledby={`${id}-title`} id={id}>
-      <header className="settings-group__head">
+    <details className="settings-group" aria-labelledby={`${id}-title`} id={id}>
+      <summary className="settings-group__head">
         <span className="settings-group__tile" aria-hidden="true">
           {GROUP_ART[id]?<img src={'/props/'+GROUP_ART[id]+'.webp'} alt=""/>:icon}
         </span>
@@ -129,9 +121,10 @@ function Group({
           </h2>
           <p className="settings-group__blurb">{blurb}</p>
         </div>
-      </header>
-      {children}
-    </section>
+        <span className="prefs-caret" aria-hidden="true">⌄</span>
+      </summary>
+      <div className="prefs-content">{children}</div>
+    </details>
   )
 }
 
@@ -179,93 +172,23 @@ export function SettingsPage({
   onExportText,
   onImportCsv,
   onImportText,
-  onLoadDemo,
+  onLoadDemo,demoCount,onRemoveDemo,
   onClearData,
   onReplayOnboarding,
   onReplayIntro,
 }: Props) {
   const reminders = settings.reminderDays
   const nativeAlerts=!!window.CrateAlerts
-  const lastImport = readHistory()[0]
   const permission = notificationsGranted ? t('settings.allowed') : t('settings.notAllowed')
 
-  const jump = (id: string) => {
-    const target = document.getElementById(id)
-    if (!target) return
-    target.scrollIntoView({
-      behavior: settings.reduceMotion ? 'auto' : 'smooth',
-      block: 'start',
-    })
-    target.setAttribute('tabindex', '-1')
-    target.focus({ preventScroll: true })
-  }
-
+  const hi=settings.language==='hi'
   return (
-    <section className="page page--settings">
-      <header className="settings-hero">
-        <div className="settings-hero__top">
-          <p className="eyebrow">{t('settings.eyebrow')}</p>
-          <span className="settings-hero__badge">
-            {cardCount} {cardCount === 1 ? t('shelf.voucherOne') : t('shelf.voucherMany')}
-          </span>
-        </div>
-        <h1 className="settings-hero__title">{t('settings.heroTitle')}</h1>
-        <p className="settings-hero__sub">{t('settings.heroSub')}</p>
-        <span className="settings-hero__art" aria-hidden="true">
-          <PouchScene state="empty" />
-        </span>
-        <dl className="settings-hero__stats">
-          <div>
-            <dt>{t('settings.statSaved')}</dt>
-            <dd>{cardCount}</dd>
-          </div>
-          <div>
-            <dt>{t('settings.statLock')}</dt>
-            <dd>{lockEnabled ? t('settings.on') : t('settings.off')}</dd>
-          </div>
-          <div>
-            <dt>{t('settings.statLang')}</dt>
-            <dd>{settings.language === 'hi' ? 'हिंदी' : 'English'}</dd>
-          </div>
-        </dl>
+    <section className="page page--settings prefs">
+      <header className="prefs-top">
+        <div><h1>{t('settings.eyebrow')}</h1><p>{cardCount} {t(cardCount===1?'shelf.voucherOne':'shelf.voucherMany')} · {t('settings.statLock')} {t(lockEnabled?'settings.on':'settings.off')}</p></div>
+        <img src="/props/lock.webp" width="66" height="66" alt=""/>
       </header>
-
-      <div className="settings-quick">
-        <button type="button" className="quick-card quick-card--backup" onClick={onBackup}>
-          <span className="quick-card__icon" aria-hidden="true">
-            <DownloadIcon size={22} />
-          </span>
-          <span className="quick-card__text">
-            <span className="quick-card__label">{t('settings.quickBackup')}</span>
-            <span className="quick-card__hint">{t('settings.quickBackupHint')}</span>
-          </span>
-          <ArrowIcon size={16} />
-        </button>
-        <button type="button" className="quick-card" onClick={onImportText}>
-          <span className="quick-card__icon" aria-hidden="true">
-            <PasteIcon size={22} />
-          </span>
-          <span className="quick-card__text">
-            <span className="quick-card__label">{t('settings.quickImport')}</span>
-            <span className="quick-card__hint">{t('settings.quickImportHint')}</span>
-          </span>
-          <ArrowIcon size={16} />
-        </button>
-      </div>
-
-      <nav className="settings-jump" aria-label={t('settings.jumpLabel')}>
-        {GROUPS.map((group) => (
-          <button
-            key={group.id}
-            type="button"
-            className="settings-jump__item"
-            onClick={() => jump(group.id)}
-          >
-            {t(group.key)}
-          </button>
-        ))}
-      </nav>
-
+      {demoCount>0 && <button type="button" className="demo-clean" onClick={onRemoveDemo}>{hi?'डेमो वाउचर हटाएँ':'Remove demo vouchers'} ({demoCount})</button>}
       <div className="settings-list">
         <Group
           id="set-look"
@@ -407,23 +330,6 @@ export function SettingsPage({
           </Row>
         </Group>
 
-        {/* Its own full-width row, directly under the switches it demonstrates. */}
-        <section className="zipcard" aria-labelledby="try-zip-title">
-          <div className="zipcard__head">
-            <ZipPullDoodle className="zipcard__doodle" />
-            <div className="zipcard__text">
-              <h3 className="zipcard__title" id="try-zip-title">
-                {t('settings.tryZip')}
-              </h3>
-              <p className="zipcard__hint">{t('settings.tryZipHint')}</p>
-            </div>
-          </div>
-          <div className="zipcard__demo">
-            <TearReveal code="CRATE-4412" pin="0921" brand="Card Crate" t={t} />
-          </div>
-          <p className="settings-helper">{t('settings.zipHelper')}</p>
-        </section>
-
         <Group
           id="set-remind"
           icon={<CalendarIcon size={22} />}
@@ -534,7 +440,7 @@ export function SettingsPage({
         <Group
           id="set-privacy"
           icon={<LockIcon size={22} />}
-          title={t('settings.privacyData')}
+          title={hi?'सुरक्षा और गोपनीयता':'Security and privacy'}
           blurb={t('settings.privacyBlurb')}
         >
           <PrivacyTools settings={settings} change={onChange} lock={lockEnabled}/>
@@ -585,6 +491,8 @@ export function SettingsPage({
             )}
           </Row>
 
+        </Group>
+        <Group id="set-data" title={t('settings.privacyData')} icon={<DownloadIcon size={22}/>} blurb={hi?'बैकअप, इम्पोर्ट और एक्सपोर्ट':'Restore, import and export vouchers'}>
           <div className="data-rows">
             <button type="button" className="data-row" onClick={onEncryptedBackup}>
               <LockIcon size={18} />
@@ -627,27 +535,10 @@ export function SettingsPage({
               <ArrowIcon size={16} />
             </button>
             <button type="button" className="data-row" onClick={onImportText}>
-              <SparkIcon size={18} />
-              <span className="data-row__text">
-                <span className="data-row__label">{t('data.importHistory')}</span>
-                <span className="data-row__hint">
-                  {lastImport
-                    ? `${lastImport.saved} ${t('data.saved')} · ${new Date(lastImport.at).toLocaleDateString(
-                        'en-IN',
-                        { day: 'numeric', month: 'short' },
-                      )} · ${t('data.importHistoryOpen')}`
-                    : t('data.importHistoryEmpty')}
-                </span>
-              </span>
-              <ArrowIcon size={16} />
-            </button>
-            <button type="button" className="data-row" onClick={onImportText}>
-              <UploadIcon size={18} />
-              <span className="data-row__text">
+              <UploadIcon size={18}/><span className="data-row__text">
                 <span className="data-row__label">{t('data.importTxt')}</span>
-                <span className="data-row__hint">{t('data.importTxtHint')}</span>
-              </span>
-              <ArrowIcon size={16} />
+                <span className="data-row__hint">{t('data.importHistory')}</span>
+              </span><ArrowIcon size={16}/>
             </button>
             <button type="button" className="data-row" onClick={onImportCsv}>
               <DownloadIcon size={18} />
@@ -657,14 +548,18 @@ export function SettingsPage({
               </span>
               <ArrowIcon size={16} />
             </button>
-            <button type="button" className="data-row" onClick={onLoadDemo}>
+          </div>
+        </Group>
+        <Group id="set-learn" title={hi?'ऐप गाइड':'App guide'} icon={<VaultIcon size={22}/>} blurb={hi?'डेमो और परिचय':'Demo vault, intro and walkthrough'}>
+          <div className="data-rows">
+            {!demoCount && <button type="button" className="data-row" onClick={onLoadDemo}>
               <VaultIcon size={18} />
               <span className="data-row__text">
                 <span className="data-row__label">{t('data.demo')}</span>
                 <span className="data-row__hint">{t('data.demoHint')}</span>
               </span>
               <ArrowIcon size={16} />
-            </button>
+            </button>}
             <button type="button" className="data-row" onClick={onReplayIntro}>
               <SparkIcon size={18} />
               <span className="data-row__text">
@@ -683,10 +578,6 @@ export function SettingsPage({
             </button>
           </div>
 
-          <p className="setting-note">
-            {cardCount}{' '}
-            {cardCount === 1 ? t('settings.storedOne') : t('settings.storedMany')}
-          </p>
         </Group>
 
         <Group
@@ -695,20 +586,18 @@ export function SettingsPage({
           title={t('settings.updates')}
           blurb={t('settings.updatesBlurb')}
         >
-          <p className="setting-note">Saved on this device. Before updating or switching phones, keep a password-locked backup. Uninstalling or clearing storage can erase your vault.</p>
-          <button type="button" className="btn" onClick={onEncryptedBackup}>{t('data.encrypted')}</button>
           <AppUpdates t={t} />
         </Group>
 
-        <section className="settings-danger" aria-labelledby="set-danger-title">
-          <h2 className="settings-group__title" id="set-danger-title">
+        <details className="settings-danger" aria-labelledby="set-danger-title">
+          <summary className="settings-group__title" id="set-danger-title">
             {t('settings.dangerZone')}
-          </h2>
+          </summary>
           <p className="setting-note">{t('settings.dangerHint')}</p>
           <button type="button" className="btn btn--danger settings-danger__btn" onClick={onClearData}>
             {t('settings.clearData')}
           </button>
-        </section>
+        </details>
       </div>
 
       <footer className="settings-foot">

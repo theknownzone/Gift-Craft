@@ -148,6 +148,15 @@ public class MainActivity extends Activity {
           takePhoto();
           return true;
         }
+        // Launch the system photo picker directly when available.
+        if (android.os.Build.VERSION.SDK_INT>=33 && type.startsWith("image/")) {
+          Intent photos=new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES).setType(type);
+          if(params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)
+            photos.putExtra(android.provider.MediaStore.EXTRA_PICK_IMAGES_MAX,
+                Math.min(30,android.provider.MediaStore.getPickImagesMaxLimit()));
+          try {startActivityForResult(photos,REQ_FILE);return true;}
+          catch(ActivityNotFoundException | SecurityException fallback){ /* Documents below */ }
+        }
         intent.setType(type);
         if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
           intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);

@@ -155,7 +155,9 @@ export function AppUpdates({ t }: { t: Translate }) {
     const review=()=>{
       if(!sessionStorage.getItem('cc.update.open'))return
       sessionStorage.removeItem('cc.update.open')
-      document.getElementById('set-updates')?.scrollIntoView({block:'center'})
+      const group=document.getElementById('set-updates')
+      group?.setAttribute('open','')
+      group?.scrollIntoView({block:'center'})
       void check()
     }
     window.addEventListener('crate-update-review',review)

@@ -25,7 +25,7 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add}:P
         el.matches(':focus-within') || document.querySelector('[aria-modal="true"]') ||
         el.getBoundingClientRect().bottom < 200 || el.offsetWidth===0) return
       select((index+1)%3)
-    },5500)
+    },4900)
     return ()=>window.clearInterval(timer)
   },[index,paused,searching,select])
   const choose = (next:number) => {
@@ -37,12 +37,13 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add}:P
   const start=useRef<[number,number]|null>(null)
   const due=useMemo(()=>cards.filter(c=>c.status==='active' && c.value>0 && daysUntil(c.expiry)>=0 && daysUntil(c.expiry)<7),[cards])
   const slides=[
-    {tag:hi?'आपके सारे':'ALL YOUR',label:hi?'गिफ्ट कार्ड':'GIFT CARDS',title:hi?'एक जगह':'in one place',cta:cards.length?(hi?'वाउचर देखें':'Open Shelf'):(hi?'कार्ड जोड़ें':'Add a card'),action:()=>cards.length?go('all'):add(),left:'crate',right:'pink',top:'cash'},
-    {tag:hi?'उपलब्ध बैलेंस':'USABLE BALANCE',label:money(value),title:hi?'खर्च के लिए':'Ready to spend',cta:hi?'कार्ड देखें':'View cards',action:()=>go('all'),left:'tickets',right:'cash',top:'pink'},
-    {tag:hi?'अगले 7 दिन':'NEXT 7 DAYS',label:due.length?money(due.reduce((n,c)=>n+c.value,0)):(hi?'सब ठीक':'ALL CLEAR'),title:due.length?(hi?'जल्द खत्म':'Expiring soon'):(hi?'कोई जल्दी नहीं':'No rush'),cta:due.length?(hi?'हफ़्ता देखें':'Check the week'):(hi?'वाउचर देखें':'Open Shelf'),action:()=>go(due.length?'soon':'all'),left:'pink',right:'clock',top:'tickets'}
+    {tag:hi?'आपके सारे':'ALL YOUR',label:hi?'गिफ्ट कार्ड':'GIFT CARDS',title:hi?'एक जगह':'in one place',cta:cards.length?(hi?'वाउचर देखें':'Open Shelf'):(hi?'कार्ड जोड़ें':'Add a card'),action:()=>cards.length?go('all'):add(),left:'noodles',right:'rice'},
+    {tag:hi?'उपलब्ध बैलेंस':'USABLE BALANCE',label:money(value),title:hi?'खर्च के लिए':'Ready to spend',cta:hi?'कार्ड देखें':'View cards',action:()=>go('all'),left:'bags',right:'greens'},
+    {tag:hi?'अगले 7 दिन':'NEXT 7 DAYS',label:due.length?money(due.reduce((n,c)=>n+c.value,0)):(hi?'सब ठीक':'ALL CLEAR'),title:due.length?(hi?'जल्द खत्म':'Expiring soon'):(hi?'कोई जल्दी नहीं':'No rush'),cta:due.length?(hi?'हफ़्ता देखें':'Check the week'):(hi?'वाउचर देखें':'Open Shelf'),action:()=>go(due.length?'soon':'all'),left:'rice',right:'bags'}
   ]
   const s=slides[index]
   return <header ref={hero} className="showcase" data-slide={index} lang={hi?'hi':'en'}>
+    <div aria-hidden="true" className="stage-light" key={'light'+index}/>
     {search}
     {!searching && <div className="showcase__stage" role="region" aria-label={hi?'वॉलेट की जानकारी':'Wallet highlights'}
       onTouchStart={e=>{const p=e.touches[0];start.current=e.touches.length===1?[p.clientX,p.clientY]:null}}
@@ -55,8 +56,8 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add}:P
         if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5) choose((index+(dx<0?1:2))%3)
       }}
       onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose((index+(e.key==='ArrowRight'?1:2))%3)}}}>
-      <div className="showcase__art" key={"art"+index} aria-hidden="true">
-        {[s.left,s.right,s.top].map((name,i)=><img key={i} className={'prop'+i} src={'/props/'+name+'.webp'} alt="" draggable={false}/>)}
+      <div className="showcase__art food-stage" key={"art"+index} aria-hidden="true">
+        {[s.left,s.right].map((name,i)=><img key={i} className={'prop'+i} src={'/props/'+name+'.webp'} alt="" draggable={false}/>)}
 
       </div>
       <h1 key={"headline"+index} aria-live={paused?'polite':'off'} aria-atomic="true"><small>{s.tag}</small> <em className={s.label.length>10?'long':''}>{s.label}</em> <strong>{s.title}</strong></h1>

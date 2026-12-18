@@ -10,7 +10,6 @@ import { checkScanFields, pinLength, scanNote, scanVerdict, stateMark } from '..
 import type { FieldKey } from '../lib/scanCheck'
 import { extractCards, type FieldConflict, type OffscreenHint, type ScanResult } from '../lib/extract'
 import { feedback } from '../lib/feedback.ts'
-import { FlipDotDisplay } from './FlipDotDisplay'
 import { Crato } from './Crato'
 import { mascotEvent } from '../lib/mascotState'
 import { useFocusTrap } from '../lib/useFocusTrap'
@@ -21,6 +20,7 @@ const IMAGE_NAME = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i
 
 type Draft = {
   key: string
+  previewKey?:string
   fileName: string
   status: 'waiting' | 'scanning' | 'ready' | 'error'
   stage: ScanStage | null
@@ -266,7 +266,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
     feedback('tap')
     setDrafts((prev) =>
       prev.map((draft) =>
-        draft.status === 'ready' && !draft.duplicate ? { ...draft, include } : draft,
+        draft.status === 'ready' && !draft.duplicate && !draft.repeat && isComplete(draft) ? { ...draft, include } : draft,
       ),
     )
   }
@@ -280,12 +280,13 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
     setNow(startedAt)
     abortRef.current = new AbortController()
     const lanes = Math.max(1, Math.min(scanParallelism(), queue.current.length || 1))
+    const batchSignal=abortRef.current.signal
     await Promise.all(Array.from({ length: lanes }, () => lane()))
     abortRef.current = null
     running.current = false
     setBusy(false)
     setElapsed(Math.round(performance.now() - startedAt))
-    feedback('success')
+    if(!batchSignal.aborted) feedback('success')
   }
 
   /** Stops the work itself, not just the spinner: the reader is signalled too. */
@@ -367,7 +368,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
               ),
             )
           },
-          { signal },
+          { signal, omitPreview:true },
         )
         setDrafts((prev) => {
           // Every voucher on the page, paired from its own column.
@@ -399,6 +400,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
             ...rest.map((page, index) => ({
               ...fillDraft(base, page, at, existingCodes),
               amountCrop: cropFor(page),
+              previewKey:base.key,
               key: `${base.key}-${index + 2}`,
               fileName: `${base.fileName} · voucher ${index + 2}`,
               timings: base.timings,
@@ -464,7 +466,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
         ...(index > 0 ? { fileName: `pasted text (${index + 1}/${pages.length})` } : {}),
       }
     })
-    setDrafts((prev) => [...prev, ...fresh])
+    setDrafts((prev) => withRepeats([...prev, ...fresh]))
     setPasteNote('')
     feedback('tick')
     return true
@@ -532,7 +534,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
    * was unsure about stops asking for a check the moment it is fixed.
    */
   function editField(key: string, field: FieldKey, value: string) {
-    setDrafts((prev) =>
+    setDrafts((prev) => withRepeats(
       prev.map((draft) => {
         if (draft.key !== key) return draft
         const typed = field === 'value' && Number(value) > 0
@@ -540,10 +542,11 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
         return {
           ...(typed ? rest : draft),
           [field]: value,
+          ...(field==='code'?{duplicate:existingCodes.has(normalizeCode(value))}:{}),
           fieldConf: { ...draft.fieldConf, [field]: 1 },
         }
       }),
-    )
+    ))
   }
 
   const ready = drafts.filter((draft) => draft.status === 'ready')
@@ -578,21 +581,21 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
     else if (foundDrafts > 0) mascotEvent({ type: 'detected', count: foundDrafts })
     if (reviewDrafts > 0) mascotEvent({ type: 'uncertain' })
   }, [reading, cancelled, failedDrafts, duplicateDrafts, foundDrafts, reviewDrafts])
-  const chosen = ready.filter((draft) => draft.include && isComplete(draft))
-  /** "Voucher 1/2" on the page, when only one panel made it into the picture. */
-  const offscreenGap = drafts.find((draft) => draft.offscreen)?.offscreen
-  const needsReview = ready.some(
-    (draft) => !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
-  )
-  // DONE only after the reader has actually returned a voucher; while it is
-  // still reading the board says SCAN, and an empty finish is an error.
-  const board = busy
-    ? { text: 'SCAN', tone: 'scan' as const, label: 'Scanning the screenshot' }
-    : ready.length === 0
-      ? { text: 'ERR', tone: 'error' as const, label: 'Nothing found in that file' }
-      : needsReview
-        ? { text: 'CHECK', tone: 'review' as const, label: 'Scan finished, some fields need review' }
-        : { text: 'DONE', tone: 'done' as const, label: 'Scan finished, vouchers ready' }
+  const chosen = ready.filter(d=>d.include && !d.duplicate && !d.repeat && isComplete(d))
+  const expected = ready.reduce((n,d)=>Math.max(n,d.offscreen?.expected??0),0)
+  const readable = new Set(ready.filter(d=>normalizeCode(d.code).length>=8).map(d=>normalizeCode(d.code))).size
+  const missing = Math.max(0,expected-readable)
+  const [more,setMore]=useState(false)
+  const listRef=useRef<HTMLDivElement>(null)
+  const priorLength=useRef(0)
+  useEffect(()=>{
+    if(drafts.length>priorLength.current && priorLength.current>0){
+      const row=listRef.current?.querySelectorAll('.scan-item')[priorLength.current]
+      const box=listRef.current
+      if(row && box)box.scrollTop+=row.getBoundingClientRect().top-box.getBoundingClientRect().top-10
+    }
+    priorLength.current=drafts.length
+  },[drafts.length])
 
   function commit() {
     const cards: GiftCard[] = chosen.map((draft) =>
@@ -615,7 +618,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
     <div className="overlay overlay--center" onMouseDown={onClose}>
       <div
         ref={dialogRef}
-        className="dialog dialog--wide scan-sheet"
+        className={'dialog dialog--wide scan-sheet'+(drafts.length?' scan-review':'')}
         role="dialog"
         aria-modal="true"
         aria-labelledby="scan-title"
@@ -625,9 +628,9 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
           <div className="dialog__headMain">
             <Crato size="xxs" className="dialog__mascot" />
             <div>
-              <p className="eyebrow eyebrow--sm">Read the screenshot</p>
+
               <h2 id="scan-title" className="dialog__title">
-                Scan cards
+                {drafts.length ? busy?'Reading vouchers':'Review vouchers' : 'Add a voucher'}
               </h2>
             </div>
           </div>
@@ -659,9 +662,9 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
           >
             <span className="scan-graphic"><img src="/props/pink.webp" alt=""/></span>
             <ImageIcon size={26} />
-            <span className="scan-drop__title">Scan a voucher</span>
+
             <span className="scan-drop__hint">
-              Keep the code and expiry in frame. Scanning stays on this device. Review the details before saving.
+              Keep the full voucher in frame. Scans stay on your phone.
             </span>
             <span className="scan-drop__actions">
               <label className="btn btn--primary btn--sm">
@@ -695,51 +698,9 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
           </div>
         ) : (
           <>
-            <div className="scan-board">
-              <FlipDotDisplay text={board.text} tone={board.tone} label={board.label} />
-            </div>
+            <div className="scan-scroll" ref={listRef}>
             <div className="scan-summary" role="status">
-              <span>
-                {busy
-                  ? `Reading ${Math.min(drafts.length, ready.length + 1)} of ${drafts.length} · ${
-                      startedRef.current
-                        ? Math.max(0, (now - startedRef.current) / 1000).toFixed(1)
-                        : '0.0'
-                    }s · ${ready.length} found`
-                  : `${(() => {
-                      // A file's own draft keeps the plain key; extra vouchers
-                      // split off it carry "-2", "-3". Waiting and errored
-                      // files are not results yet, so neither counts.
-                      // One picture can hold two vouchers, so count the files
-                      // that produced cards, not the drafts: a file whose
-                      // panels split off carries "-2", "-3" in its key.
-                      const shots = new Set(
-                        drafts
-                          .filter(
-                            (draft) =>
-                              draft.status === 'ready' ||
-                              draft.status === 'scanning' ||
-                              draft.duplicate ||
-                              draft.repeat,
-                          )
-                          // Extra vouchers split off one file are named
-                          // "<file> · voucher 2", so group by the file itself.
-                          .map((draft) => draft.fileName.replace(/\s*·\s*voucher\s*\d+$/, '')),
-                      ).size
-                      const review = drafts.filter(
-                        (draft) => draft.status === 'ready' && !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
-                      ).length
-                      const found = drafts.filter((draft) => draft.status === 'ready').length
-                      return `${shots} image${shots === 1 ? '' : 's'} · ${found} voucher${found === 1 ? '' : 's'} found · ${review} need${review === 1 ? 's' : ''} review`
-                    })()}`}
-              </span>
-              {!busy && ready.length > 0 && (
-                <span className="scan-summary__verify">
-                  <button type="button" className="scan-bulk" onClick={addMissed}>
-                    Add missed voucher
-                  </button>
-                </span>
-              )}
+              <span>{busy ? 'Reading on device…' : readable+' unique · '+chosen.length+' selected'+(reviewDrafts?' · '+reviewDrafts+' to check':'')}</span>
               {busy && (
                 <span className="scan-summary__bulk">
                   <button type="button" className="scan-bulk" onClick={cancel}>
@@ -772,34 +733,18 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
               )}
             </div>
 
-            {!busy && offscreenGap && (
-              <div className="scan-offscreen" role="status">
-                <p>
-                  <strong>
-                    {offscreenGap.found} of {offscreenGap.expected} vouchers visible.
-                  </strong>{' '}
-                  Another voucher may be offscreen — add the next screenshot and it is read as its own card.
-                </p>
-                <label className="btn btn--ghost btn--sm">
-                  Add the next screenshot
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
-                  />
-                </label>
-              </div>
-            )}
-
+            {!busy && missing>0 && <div className="scan-gap" role="status">
+              <span><strong>{readable} of {expected} codes read</strong> · Scroll the original list and capture the next full voucher.</span>
+              <label>Next screenshot<input type="file" accept="image/*" multiple className="sr-only"
+                onClick={startPicker} onChange={e=>pick(e.currentTarget)}/></label>
+            </div>}
             <ul className="scan-list">
-              {drafts.map((draft) => (
+              {drafts.map((draft,index) => (
                 <li key={draft.key} className={`scan-item scan-item--${draft.status}`}>
                   <div className="scan-item__head">
                     <BrandLogo brand={draft.brand || 'Gift card'} size={36} />
                     <div className="scan-item__ident">
-                      <p className="scan-item__name">
+                      <p className="scan-item__name">{drafts.length>1 ? (index+1)+'. ' : ''}
                         {draft.brand || (draft.status === 'ready' ? 'Unknown company' : draft.fileName)}
                       </p>
                       <p className="scan-item__meta">
@@ -821,8 +766,6 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
                             scanVerdict(checkScanFields(draft)) === 'ok'
                               ? 'Ready to save'
                               : 'Check the flagged fields'
-                          }${draft.timings ? ` · photo ${(draft.timings.prepare / 1000).toFixed(1)}s, reader ${(draft.timings.engine / 1000).toFixed(1)}s, read ${(draft.timings.read / 1000).toFixed(1)}s` : draft.ms > 0 ? ` · ${(draft.ms / 1000).toFixed(1)}s` : ''}${
-                            draft.pin ? ' · PIN read' : ' · no PIN read'
                           }`}
                         {draft.status === 'error' && draft.error}
                       </p>
@@ -979,8 +922,8 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
                       <input
                         className="scan-pick__input"
                         type="checkbox"
-                        checked={draft.include}
-                        disabled={draft.duplicate || !isComplete(draft)}
+                        checked={draft.include && !draft.repeat && !draft.duplicate && isComplete(draft)}
+                        disabled={draft.duplicate || draft.repeat || !isComplete(draft)}
                         onChange={(event) => patch(draft.key, { include: event.target.checked })}
                       />
                       <span className="scan-pick__box" aria-hidden="true">
@@ -989,7 +932,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
                       <span className="scan-pick__text">
                         <strong>Save this card</strong>
                         <span>
-                          {draft.duplicate
+                          {draft.repeat?'Repeated code':draft.duplicate
                             ? 'Already on your shelf'
                             : !draft.value.trim()
                               ? 'Needs a balance — type it above'
@@ -1035,7 +978,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
                   {draft.status === 'ready' && (
                     <div className="scan-check" data-verdict={scanVerdict(checkScanFields(draft))}>
                       <ul className="scan-check__chips">
-                        {checkScanFields(draft).map((entry) => (
+                        {checkScanFields(draft).filter(entry=>entry.state!=='ok').map((entry) => (
                           <li key={entry.key} className="scan-chip" data-state={entry.state}>
                             <span className="scan-chip__mark" aria-hidden="true">
                               {stateMark(entry.state)}
@@ -1045,11 +988,11 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
                           </li>
                         ))}
                       </ul>
-                      <p className="scan-check__note">{scanNote(checkScanFields(draft))}</p>
-                      {draft.shot && (
+                      {scanVerdict(checkScanFields(draft))!=='ok' && <p className="scan-check__note">{scanNote(checkScanFields(draft))}</p>}
+                      {previews.current.has(draft.previewKey??draft.key) && (
                         <details className="scan-shot">
                           <summary>Check against the screenshot</summary>
-                          <img src={draft.shot} alt={`Source screenshot ${draft.fileName}`} loading="lazy" />
+                          <img src={previews.current.get(draft.previewKey??draft.key)} alt={`Source screenshot ${draft.fileName}`} loading="lazy" />
                         </details>
                       )}
                     </div>
@@ -1065,46 +1008,7 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
               ))}
             </ul>
 
-            <div className="scan-actions">
-              <label className="btn btn--ghost btn--sm">
-                <ScanIcon size={14} />
-                Take a photo
-                <input
-                  className="sr-only"
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
-                />
-              </label>
-              <label className="btn btn--ghost btn--sm">
-                Add more
-                <input
-                  className="sr-only"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onClick={startPicker} onChange={(event) => pick(event.currentTarget)}
-                />
-              </label>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => void pasteText()}>
-                Paste text
-              </button>
-              <span className="scan-actions__spacer" />
-              <button type="button" className="btn btn--ghost" onClick={onClose}>
-                Close
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={commit}
-                disabled={chosen.length === 0}
-              >
-                <PlusIcon size={16} />
-                {chosen.length === 0
-                  ? 'Add cards'
-                  : `Add ${chosen.length} ${chosen.length === 1 ? 'card' : 'cards'}`}
-              </button>
+            {!busy && <button type="button" className="link scan-manual" onClick={addMissed}>+ Enter another voucher manually</button>}
             </div>
             {pasteDraft !== null && <div className="scan-paste">
               <textarea autoFocus aria-label="Voucher text" placeholder="Touch and hold to paste voucher text" rows={4}
@@ -1113,6 +1017,46 @@ export function ScanDialog({ paste,manual,bulk,initialSource, existingCodes, onC
               <button className="btn btn--ghost" type="button" onClick={()=>{setPasteDraft(null);setPasteNote('')}}>Cancel</button>
             </div>}
             {pasteNote && <p className="field__hint field__hint--warn">{pasteNote}</p>}
+            {more && <div className="scan-more">
+              <label className="btn btn--ghost btn--sm">
+                <ScanIcon size={14} />
+                Take a photo
+                <input
+                  className="sr-only"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onClick={startPicker} onChange={(event) => {setMore(false);pick(event.currentTarget)}}
+                />
+              </label>
+              <label className="btn btn--ghost btn--sm">
+                Screenshots
+                <input
+                  className="sr-only"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onClick={startPicker} onChange={(event) => {setMore(false);pick(event.currentTarget)}}
+                />
+              </label>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => {setMore(false);void pasteText()}}>
+                Paste text
+              </button>
+            </div>}
+            <div className="scan-actions">
+              <button type="button" className="btn btn--ghost" aria-expanded={more} onClick={()=>{setMore(!more);setPasteDraft(null)}}>{more?'Less':'Add more'}</button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={commit}
+                disabled={busy || chosen.length === 0}
+              >
+                <PlusIcon size={16} />
+                {chosen.length === 0
+                  ? 'Select cards'
+                  : `Save ${chosen.length} ${chosen.length === 1 ? 'card' : 'cards'}`}
+              </button>
+            </div>
           </>
         )}
       </div>

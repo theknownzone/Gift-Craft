@@ -195,9 +195,14 @@ export function HomePage({
         </div>
         }/>
       {!searching && bands.length>0 && <div className="quick-bands" aria-label={t('shelf.bands')}>
-        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/covers/present.webp"/>{lang==='hi'?'सभी':'All'}</button>
-        {bands.map(b=><button key={b.key} onClick={()=>onGoBand(b.key)}><img src={CATEGORY_COVERS[b.key].src} alt=""/>{t(b.labelKey)}</button>)}
+        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/props/cash.webp"/>{lang==='hi'?'सभी':'All'}</button>
+        {bands.map(b=><button key={b.key} onClick={()=>onGoBand(b.key)}><img src={b.key==='Food'?'/props/noodles.webp':b.key==='Shopping'?'/props/bags.webp':b.key==='Groceries'?'/props/greens.webp':CATEGORY_COVERS[b.key].src} alt=""/>{t(b.labelKey)}</button>)}
       </div>}
+      {!searching&&cards.length>0&&<nav className="dash-links" aria-label={lang==='hi'?'वाउचर':'Voucher shortcuts'}>
+        <button onClick={()=>onGoShelf('all','')}>{lang==='hi'?'सभी':'All vouchers'}</button>
+        <button onClick={()=>onGoShelf('soon','')}>{lang==='hi'?'जल्द खत्म':'Expiring soon'}</button>
+        <button onClick={()=>onSearchFilters('')}>{lang==='hi'?'फ़िल्टर':'Filters'} ▾</button>
+      </nav>}
       <section className="counter lit" hidden={searching} data-cat="shopping" aria-labelledby="counter-balance">
         <div className="counter__top">
           <div className="counter__balance">

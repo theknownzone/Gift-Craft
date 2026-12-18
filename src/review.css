@@ -1,0 +1,71 @@
+/* A single scroll area keeps the whole review accessible at any height. */
+body .overlay .dialog.scan-sheet.scan-review {
+  display:flex;flex-direction:column;width:min(100%,640px);height:92dvh;max-height:92dvh;
+  padding:0;overflow:hidden;background:var(--card);border:none;border-radius:21px
+}
+body .scan-review .dialog__head {flex:none;padding:10px 15px;border:0;border-bottom:1px solid #89899740;min-height:54px}
+body .scan-review .dialog__title {font-size:20px;letter-spacing:-.025em}
+.scan-scroll {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;touch-action:pan-y pinch-zoom}
+body .scan-scroll .scan-list {display:grid;grid-template-columns:minmax(0,1fr);overflow:visible;padding:10px 12px;gap:14px;margin:0}
+body .scan-scroll .scan-summary {display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin:0;padding:10px 15px;font:600 13px/1.4 var(--display);border:none;background:none;color:var(--ink)}
+body .scan-scroll .scan-item {min-width:0;overflow-wrap:anywhere;padding:14px;gap:12px;border-radius:16px;background:var(--paper);border:1px solid #8884;box-shadow:none}
+body .scan-scroll .scan-item__meta {white-space:normal;font:500 13px/1.4 var(--display);overflow:visible;color:var(--ink-soft)}
+.scan-gap {margin:0 12px;border-radius:14px;background:color-mix(in srgb,#f6b34d 16%,var(--card));color:var(--ink);font:500 14px/1.4 var(--display);padding:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.scan-gap span {flex:1 1 150px}
+.scan-gap label {border-radius:12px;color:#132720;background:#a3edce;padding:12px;font-weight:750;position:relative;cursor:pointer}
+body .scan-review .scan-actions {display:grid;grid-template-columns:1fr 1.45fr;padding:10px 14px calc(10px + env(safe-area-inset-bottom));margin:0;border-top:1px solid #8884;background:var(--card)}
+body .scan-review .scan-actions .btn {min-height:46px;font-size:15px;padding-inline:6px;border-radius:14px;white-space:normal;justify-content:center}
+.scan-manual {display:block;margin:4px auto 18px;padding:10px}
+.scan-more {display:flex;flex-wrap:wrap;padding:8px 12px;gap:6px;flex:none}
+.scan-more>* {flex:auto}
+body .scan-review .scan-paste {flex:none;max-height:40dvh;overflow:auto;padding:10px 14px}
+body .scan-review .scan-paste textarea {min-height:62px}
+body .scan-review .scan-input{font-size:16px;min-height:44px;max-width:100%;min-width:0}
+body .scan-review .scan-field{min-width:0}
+body .scan-sheet .scan-drop{padding:14px;gap:12px}
+body .scan-sheet .scan-drop__actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+body .scan-sheet .scan-drop__actions .btn{min-height:48px;white-space:normal;padding:7px;font-size:14px;justify-content:center;border-radius:14px}
+body .scan-sheet .scan-drop__actions .btn:first-child{grid-column:1/-1}
+body .scan-sheet .picker-status {position:absolute;top:52px;left:15%;right:15%;pointer-events:none}
+@media(max-width:540px){
+ body .overlay.overlay--center:has(.scan-review){padding:0;align-items:flex-end}
+ body .overlay .dialog.scan-sheet.scan-review{height:96dvh;max-height:96dvh;margin:auto auto 0;border-radius:20px 20px 0 0}
+}
+@media(max-height:480px){
+ body .scan-review .dialog__head {padding-block:3px;min-height:40px}
+ body .scan-review .scan-actions{padding-block:5px}
+ body .scan-review .scan-actions .btn{min-height:36px}
+ body .scan-sheet .scan-graphic{display:none}
+}
+/* Settings */
+body .app .prefs .settings-list {display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto}
+.prefs-top {display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:22px;padding:20px 22px;color:white;background:radial-gradient(ellipse at 95% 120%,#27807d,transparent 64%),linear-gradient(110deg,#182236,#142039);width:100%;max-width:760px;margin:auto}
+.prefs-top h1 {font:800 29px/1.12 var(--display);letter-spacing:-.03em;margin:0}
+.prefs-top p {color:#d3e9ef;font:550 14px/1.5 var(--display);margin:6px 0 0}
+.prefs-top img{object-fit:contain}
+.demo-clean{color:var(--ink);font:700 14px var(--display);width:100%;max-width:760px;padding:13px 16px;background:color-mix(in srgb,#ffaf39 17%,var(--card));border:1px solid #dc983580;border-radius:14px;margin:auto}
+body .app .prefs .settings-group,body .app .prefs .settings-danger {display:block;padding:0;border:1px solid #8883;box-shadow:0 3px 9px #13162c06;border-radius:18px;background:var(--card);overflow:clip;scroll-margin-top:84px}
+body .app .prefs .settings-group__head {display:flex;align-items:center;gap:12px;min-height:72px;margin:0;padding:14px;cursor:pointer;list-style:none;background:none;border:none}
+.prefs summary::-webkit-details-marker{display:none}
+body .app .prefs .settings-group__tile {display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;box-shadow:none;background:#7f8abb1c;border:none}
+body .app .prefs .settings-group__text {flex:1;min-width:0}
+body .app .prefs .settings-group__title {font:750 17px/1.2 var(--display);letter-spacing:-.015em;margin:0}
+body .app .prefs .settings-group__blurb {font:500 13px/1.42 var(--display);margin:4px 0 0;color:var(--ink-soft)}
+body .app .prefs details:not([open]) .settings-group__blurb{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block}
+.prefs-caret{font:700 18px system-ui;transform:rotate(-90deg)}
+[open] .prefs-caret{transform:none}
+.prefs-content {padding:0 16px 16px}
+body .prefs .settings-danger summary{padding:16px;color:var(--ink);cursor:pointer}
+body .prefs .settings-danger[open]{padding:0 16px 16px!important}
+body .prefs .settings-foot{margin:0;padding:0 6px}
+body .prefs .setting-row{padding-block:14px}
+body .prefs .data-row {padding-block:12px}
+body .overlay .dialog.scan-sheet.scan-review {overflow:clip}
+body .scan-review .scan-check__chips:empty{display:none}
+body .scan-review .scan-check:empty {display:none}
+body .scan-review .scan-shot > img {max-width:100%;height:auto;object-fit:contain}
+body .scan-review .scan-check {min-width:0}
+body .scan-review .scan-text pre {white-space:pre-wrap;overflow-wrap:anywhere}
+body .scan-review .scan-scroll {position:relative}
+body .scan-review .scan-item__name {white-space:normal;overflow-wrap:anywhere}
+body .app .prefs .settings-group__blurb {color:var(--ink-soft)}

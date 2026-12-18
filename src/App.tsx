@@ -503,7 +503,7 @@ export default function App() {
     const check=()=>{
       if(document.hidden && !window.CrateAlerts)return
       setNotifGranted(allowed())
-      void fireReminders(cards,lockConfig?{...settings,privacyMode:true}:settings).catch(()=>0)
+      void fireReminders(cards.filter(card=>!isSample(card)),lockConfig?{...settings,privacyMode:true}:settings).catch(()=>0)
     }
     check()
     const timer=window.CrateAlerts?undefined:window.setInterval(check,60000)
@@ -1140,21 +1140,31 @@ export default function App() {
 
   /* ---------------------------------------------------------------- data actions */
 
-  const loadDemo = useCallback(() => {
-    // Stable ids and codes, merged by code: tapping the demo twice must not
-    // double the vault (or the money at risk shown next to it).
-    const known = new Set(cardsRef.current.map((card) => card.code))
-    const fresh = seedCards().filter((card) => !known.has(card.code))
-    setSettings((current) => ({ ...current, demoLoaded: true, onboarded: true }))
+  const samples=useMemo(()=>seedCards(),[])
+  const isSample=useCallback((card:GiftCard)=>samples.some(sample=>
+    sample.id===card.id && sample.brand===card.brand && sample.code===normalizeCode(card.code)),[samples])
+  const demoCount=cards.filter(isSample).length
+  const removeDemo=useCallback(()=>{
+    const count=cardsRef.current.filter(isSample).length
+    if(!count||!window.confirm('Remove '+count+' demo vouchers? Your other vouchers will stay in the vault.'))return
+    setCards(list=>list.filter(card=>!isSample(card)))
+    setSettings(current=>({...current,demoLoaded:false}))
+    toast('Demo vouchers removed','ok')
+  },[isSample,toast])
+  const loadDemo=useCallback(()=>{
+    const current=cardsRef.current
+    const known=new Set(current.map(card=>normalizeCode(card.code)))
+    const ids=new Set(current.map(card=>card.id))
+    const fresh=seedCards().filter(card=>!ids.has(card.id)&&!known.has(card.code))
+    if(!fresh.length){toast('Demo cards are already in the vault','ok');return}
+    if(!window.confirm('Add '+fresh.length+' sample vouchers? They count toward your displayed balance. Remove them anytime in Settings.'))return
+    setSettings(previous=>({...previous,demoLoaded:true,onboarded:true}))
     setIntroOpen(false)
     go('home')
-    if (fresh.length === 0) {
-      toast('Demo cards are already in the vault', 'ok')
-      return
-    }
-    setCards((list) => [...fresh, ...list])
+    setCards(list=>[...fresh,...list])
     feedback('success')
-  }, [go,toast])
+    toast('Demo vouchers added','ok','Remove them in Settings')
+  },[go,toast])
 
   async function exportEncrypted() {
     const password = window.prompt('Choose a password for this backup file (at least 6 characters):')
@@ -1705,7 +1715,7 @@ export default function App() {
           </Activity>
 
           <Activity mode={page === 'settings' ? 'visible' : 'hidden'}>
-            <SettingsPage
+            <SettingsPage demoCount={demoCount} onRemoveDemo={removeDemo}
               settings={settings}
               t={t}
               onChange={(patch) => {

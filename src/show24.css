@@ -1,0 +1,37 @@
+/* Product cutouts and moving studio lights share the same stage. */
+body .app .showcase[data-slide="0"]{--deep:#681025;--mid:#b71432;--pop:#ff6538;--tag:#ffe575}
+body .app .showcase[data-slide="2"]{--deep:#2c194f;--mid:#6829a2;--pop:#d9589e;--tag:#ffd381}
+body .app[data-page=home]:has(.showcase[data-slide="0"]) .topbar{background:#681025}
+body .app[data-page=home]:has(.showcase[data-slide="2"]) .topbar{background:#2c194f}
+body .app .showcase:before{display:none}
+.stage-light{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 107%,#ffffff30,transparent 53%),repeating-conic-gradient(from 20deg at 50% 74%,#fff0 0 10deg,#ffffff09 10deg 20deg);mask-image:linear-gradient(transparent 8%,black 82%)}
+body .app .showcase__stage {padding-top:25px;isolation:isolate}
+body .app .showcase .food-stage img{width:34%;height:65%;top:auto;bottom:0;object-fit:contain;object-position:bottom;rotate:0deg;filter:drop-shadow(0 8px 7px #1b03165e);transform-origin:center bottom}
+body .app .showcase .food-stage .prop0{left:-7%;--side:-1;rotate:-7deg}
+body .app .showcase .food-stage .prop1{right:-7%;--side:1;rotate:8deg;bottom:5%}
+body .app .showcase[data-slide="1"] .food-stage img{width:31%;bottom:3%}
+body .app .showcase .showcase__stage h1 {min-height:clamp(98px,29cqw,152px);gap:3px}
+body .app .showcase h1 em{border-radius:8px;box-shadow:0 3px 0 #270e2388;outline:none;border:none;transform:rotate(-3deg);font-style:italic;padding:.14em .5em;overflow:hidden}
+body .app .showcase h1 em:before{display:none}
+body .app .showcase h1 em:after{width:48%;height:120%;left:-65%;top:-10%;background:linear-gradient(105deg,transparent,#ffffffac,transparent);border:0;transform:skewX(-20deg)}
+body .app .showcase h1 strong{letter-spacing:-.045em;-webkit-text-stroke:1px #240c22;text-shadow:0 3px 1px #2b0927,0 5px 12px #1b041d66}
+body .app .showcase .showcase__go{font-size:14px;padding:6px 14px;min-height:40px;margin-top:22px;max-width:51%}
+body .app .quick-bands{gap:9px;padding:2px 0 4px}
+body .app .quick-bands button{font-size:12px;min-width:68px;gap:4px;padding-bottom:3px}
+body .app .quick-bands button img{height:51px;width:68px;border-radius:12px}
+body .app .quick-bands img[src*="/props/"]{object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 2px #23161f20)}
+.dash-links{display:flex;gap:8px;overflow:auto;scrollbar-width:none;padding:1px 0 3px}
+.dash-links button{flex:none;padding:9px 12px;font:650 13px var(--display);border-radius:12px;color:var(--ink);background:var(--card);border:1px solid #8885}
+.dash-links button:first-child{background:var(--ink);color:var(--paper)}
+body .app .counter__acts{gap:8px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage img{animation:product-arrive .72s cubic-bezier(.2,.78,.2,1) both,product-sway 3.15s .74s ease-in-out infinite alternate}
+ html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage .prop1{animation-delay:.09s,.83s}
+ html:not([data-motion=reduced]) .app .showcase h1 em:after{animation:headline-glint 1.5s .54s ease-out both}
+ html:not([data-motion=reduced]) .app .stage-light{animation:stage-turn 5s ease-out both}
+ html:not([data-motion=reduced]) .app .topbar{transition:background-color .32s}
+}
+@keyframes product-arrive{0%{opacity:0;transform:translate3d(calc(var(--side)*90%),24%,0) rotate(calc(var(--side)*28deg)) scale(.66)}70%{opacity:1;transform:translate3d(calc(var(--side)*-4%),0,0) scale(1.04)}100%{transform:none}}
+@keyframes product-sway{from{translate:0 0}to{translate:0 -6px;rotate:calc(var(--side)*4deg)}}
+@keyframes headline-glint{from{left:-65%}to{left:135%}}
+@keyframes stage-turn{from{opacity:.3;transform:scale(1.3) rotate(-9deg)}to{opacity:1;transform:scale(1.3) rotate(5deg)}}

@@ -5,7 +5,7 @@ import { clips } from '../src/lib/soundMap.ts'
 import { feedback, setSenses, zipStart, zipMove, zipHold, zipFinish } from '../src/lib/feedback.ts'
 
 test('audio frame offsets point to distinct, audible, unclipped PCM segments', () => {
-  const wav = readFileSync('public/crate-sfx-v3.wav')
+  const wav = readFileSync('public/crate-sfx-v4.wav')
   assert.equal(wav.readUInt32LE(24),44100)
   assert.equal(wav.readUInt16LE(22),1)
   assert.equal(wav.readUInt16LE(34),16)

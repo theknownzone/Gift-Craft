@@ -7,6 +7,8 @@ import './quick-tabs.css'
 import './plus.css'
 import './showcase.css'
 import './mobile.css'
+import './review.css'
+import './show24.css'
 import { registerServiceWorker } from './lib/notify'
 
 type State = { error: Error | null }
