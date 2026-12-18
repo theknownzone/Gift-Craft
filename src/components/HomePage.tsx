@@ -79,6 +79,8 @@ export function HomePage({
   bands,
   onGoBand,
 }: Props) {
+  const [band,setBand]=useState<Category|null>(null)
+  const current=bands.find(b=>b.key===band)
   const [slide,setSlide]=useState(0)
   const [query, setQuery] = useState('')
   const [activeHit, setActiveHit] = useState(0)
@@ -132,7 +134,7 @@ export function HomePage({
 
   return (
     <section className="page page--home">
-      <Showcase cards={cards} value={totals.outstanding} hi={lang==='hi'} index={slide} select={setSlide}
+      <Showcase cards={cards} value={totals.outstanding} hi={lang==='hi'} index={slide} select={setSlide} open={onOpenCard}
         go={onGoShelf} add={onAdd} searching={searching} search={
         <div className="counter__find">
           <form
@@ -195,15 +197,35 @@ export function HomePage({
         </div>
         }/>
       {!searching && bands.length>0 && <div className="quick-bands" aria-label={t('shelf.bands')}>
-        <button onClick={()=>onGoShelf('all','')}><img alt="" src="/props/cash.webp"/>{lang==='hi'?'सभी':'All'}</button>
-        {bands.map(b=><button key={b.key} onClick={()=>onGoBand(b.key)}><img src={b.key==='Food'?'/props/noodles.webp':b.key==='Shopping'?'/props/bags.webp':b.key==='Groceries'?'/props/greens.webp':CATEGORY_COVERS[b.key].src} alt=""/>{t(b.labelKey)}</button>)}
+        {([null,...bands] as (Band|null)[]).map(b=>
+          <button key={b?.key??'All'} aria-pressed={current?.key===b?.key} data-kind={b?.key??'All'}
+            onClick={e=>{
+              const el=e.currentTarget
+              const prev=el.parentElement?.querySelector<HTMLElement>('[aria-pressed=true]')
+              if(typeof el.animate==='function'&&'pseudoElement' in KeyframeEffect.prototype&&prev&&prev!==el&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='reduced'){
+                const delta=prev.offsetLeft-el.offsetLeft
+                el.animate([{transform:'translateX('+delta+'px)'},{transform:'translateX(0)'}],
+                  {duration:260,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::after'})
+              }
+              setBand(b?.key??null)
+              el.scrollIntoView({block:'nearest',inline:'nearest'})
+            }}>
+            <span><img alt="" src={!b?'/props/dollars.webp':b.key==='Food'?'/props/noodles.webp':b.key==='Shopping'?'/props/bags.webp':b.key==='Groceries'?'/props/greens.webp':CATEGORY_COVERS[b.key].src}/></span>
+            {b?t(b.labelKey):lang==='hi'?'सभी':'All'}
+          </button>)}
       </div>}
       {!searching&&cards.length>0&&<nav className="dash-links" aria-label={lang==='hi'?'वाउचर':'Voucher shortcuts'}>
         <button onClick={()=>onGoShelf('all','')}>{lang==='hi'?'सभी':'All vouchers'}</button>
         <button onClick={()=>onGoShelf('soon','')}>{lang==='hi'?'जल्द खत्म':'Expiring soon'}</button>
         <button onClick={()=>onSearchFilters('')}>{lang==='hi'?'फ़िल्टर':'Filters'} ▾</button>
       </nav>}
-      <section className="counter lit" hidden={searching} data-cat="shopping" aria-labelledby="counter-balance">
+      {current&&!searching?<section className="band-list">
+        <button className="panel__head" onClick={()=>onGoBand(current.key)}><strong>{t(current.labelKey)}</strong><span>{money(current.balance)} ›</span></button>
+        {current.folders.flatMap(f=>f.cards).map(c=><button key={c.id} onClick={()=>onOpenCard(c.id)}>
+          <BrandLogo brand={c.brand} size={36}/><strong>{c.brand}</strong><span>{c.status==='used'?t('card.used'):daysUntil(c.expiry)<0?t('card.badgeExpired'):money(c.value)}</span><ArrowIcon size={16}/>
+        </button>)}
+      </section>:<>
+      <section className="counter lit"  hidden={searching} data-cat="shopping" aria-labelledby="counter-balance">
         <div className="counter__top">
           <div className="counter__balance">
             <p className="salute">{greeting(t)}</p>
@@ -378,25 +400,6 @@ export function HomePage({
         )}
       </section>
 
-      {!searching && bands.length > 0 && (
-        <section className="home__bands" aria-labelledby="home-bands-title">
-          <div className="panel__head">
-            <h2 className="panel__title" id="home-bands-title">
-              {t('shelf.bands')}
-            </h2>
-          </div>
-          <div className="poster-row">
-            {bands.map(band => (
-              <button key={band.key} type="button" className="category-poster" onClick={() => onGoBand(band.key)}>
-                <img src={CATEGORY_COVERS[band.key].src} alt="" decoding="async" loading="lazy" />
-                <span>{t(band.labelKey)}</span>
-                <strong>{money(band.balance)}</strong>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
       <div className="panel">
         <div className="panel__head">
           <h2 className="panel__title">{t('home.week')}</h2>
@@ -444,6 +447,7 @@ export function HomePage({
         <span>{t('home.movedToInsights')}</span>
         <ArrowIcon size={14} />
       </button>
+      </>}
     </section>
   )
 }

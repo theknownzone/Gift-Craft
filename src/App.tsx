@@ -216,6 +216,21 @@ export default function App() {
   },[])
   const [page, setPage] = useState<Page>('home')
   const activePage = page
+  useEffect(()=>{
+    const dock=document.querySelector('.dock')
+    let last=0
+    const track=(e:Event)=>{
+      const target=e.target
+      if(target!==document && !(target instanceof HTMLElement && target.matches('.main,.page,.app')))return
+      const y=target instanceof HTMLElement?target.scrollTop:window.scrollY
+      if(Math.abs(y-last)<12 && y>48)return
+      dock?.classList.toggle('compact',y>64 && y>last)
+      last=y
+    }
+    dock?.classList.remove('compact')
+    document.addEventListener('scroll',track,{passive:true,capture:true})
+    return ()=>document.removeEventListener('scroll',track,true)
+  },[page])
   /* Where the shelf narrows: category, status and order live in the Filters
      sheet beside search. The shelf itself is merchant folders and money, so
      there is no chip wall above the first row. */

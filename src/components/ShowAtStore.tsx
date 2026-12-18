@@ -120,7 +120,7 @@ export function ShowAtStore({ cards, startId, t, onClose, onCopy }: Props) {
       </p>
 
       <div className="store__actions">
-        <button type="button" className={`btn btn--big ${copied ? 'is-done' : ''}`} onClick={copy}>
+        <button type="button" className={`btn btn--big pane-copy ${copied ? 'is-done' : ''}`} onClick={copy}>
           {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
           {copied ? t('store.copied') : t('store.copyCode')}
         </button>

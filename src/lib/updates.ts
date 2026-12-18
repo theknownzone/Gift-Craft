@@ -13,7 +13,7 @@
  * published APK look newer than the copy on the phone, so the Android version
  * is repeated here and `tests/updates.test.ts` fails when the two drift.
  */
-export const APP_VERSION = '1.3.20'
+export const APP_VERSION = '1.3.21'
 export const UPDATE_REPO: string =
   (import.meta.env as Record<string, string | undefined> | undefined)?.VITE_UPDATE_REPO ??
   'theknownzone/Gift-Craft'

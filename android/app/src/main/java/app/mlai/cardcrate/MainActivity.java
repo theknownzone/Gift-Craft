@@ -121,6 +121,19 @@ public class MainActivity extends Activity {
     // Release downloads and installs run natively; see UpdateBridge.
     openUpdates=ReleaseJob.ACTION.equals(getIntent().getAction());
     updates=new UpdateBridge(this,web);
+    web.addJavascriptInterface(new Object() {
+      @android.webkit.JavascriptInterface public void tint(String color) {
+        if (color == null || !color.matches("#[0-9a-fA-F]{6}|")) return;
+        runOnUiThread(() -> {
+          boolean reset = color.isEmpty();
+          getWindow().setStatusBarColor(reset ? getColor(R.color.paper) : android.graphics.Color.parseColor(color));
+          android.view.View decor = getWindow().getDecorView();
+          int flags = decor.getSystemUiVisibility();
+          int light = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+          decor.setSystemUiVisibility(reset ? flags | light : flags & ~light);
+        });
+      }
+    }, "CrateChrome");
     web.addJavascriptInterface(updates, "CardCrateUpdates");
     web.addJavascriptInterface(new ExpiryAlarm.Bridge(this), "CrateAlerts");
     web.addJavascriptInterface(new ExportBridge(), "CrateExport");

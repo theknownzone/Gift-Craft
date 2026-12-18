@@ -412,12 +412,12 @@ Thank you,
                     <span className="cred__label">Voucher code</span>
                     <button
                       type="button"
-                      className="cred__copy"
+                      className="cred__copy" data-copied={flash==='code'}
                       onClick={() => void copyField('code')}
                       aria-label={`Copy ${card.brand} voucher code`}
                     >
                       {flash === 'code' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                      {flash === 'code' ? 'Copied' : 'Copy'}
+                      <span>{flash === 'code' ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
                   <p className="cred__value">{groupCode(card.code)}</p>
@@ -429,12 +429,12 @@ Thank you,
                       <span className="cred__label">PIN</span>
                       <button
                         type="button"
-                        className="cred__copy"
+                        className="cred__copy" data-copied={flash==='pin'}
                         onClick={() => void copyField('pin')}
                         aria-label={`Copy ${card.brand} PIN`}
                       >
                         {flash === 'pin' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                        {flash === 'pin' ? 'Copied' : 'Copy'}
+                        <span>{flash === 'pin' ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
                     <p className="cred__value cred__value--pin">{card.pin}</p>
@@ -469,7 +469,7 @@ Thank you,
           )}
           {canMarkUsed && (
             <button type="button" className="vdet__usedBtn" onClick={() => setConfirmUsed(true)}>
-              Mark as used
+              <CheckIcon size={18}/> Mark as used
             </button>
           )}
         </div>

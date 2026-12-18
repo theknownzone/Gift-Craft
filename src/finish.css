@@ -1,0 +1,84 @@
+/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/stale-hound-2
+MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+body :is(.cred__head,.zip__actions,.app) :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy){
+ position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#414040;color:#b8ec68;border:0;box-shadow:5px 5px 15px #0005;border-radius:5px;font-weight:800;letter-spacing:1.1px;min-height:44px;transition:color .5s,box-shadow .7s
+}
+body .cred__head button.cred__copy{width:min(120px,49%);height:45px;text-transform:uppercase}
+body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy)::before{
+ content:"";position:absolute;width:10px;height:10px;background:#b8ec68;border-radius:50%;z-index:-1;opacity:0;transition:transform .5s,opacity .5s;pointer-events:none
+}
+body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy):is(:hover,:active,:focus-visible,[data-copied=true],.is-copied)::before{transform:scale(15);opacity:1}
+body :is(.cred__head,.zip__actions,.app) :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy):is(:hover,:active,:focus-visible,[data-copied=true],.is-copied){box-shadow:0 0 5px #b8ec68,0 0 10px #b8ec68,0 0 30px #b8ec6870;color:#414040}
+body .app .pane-copy::before,body .app .belt__copy::before{width:8%;height:auto;aspect-ratio:1}
+body button.vdet__usedBtn{background:linear-gradient(110deg,#183831,#07574b);border:1px solid #70d5bc;color:#effff4;min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:16px}
+body .vdet__confirm{border-radius:20px;border:1px solid var(--rim);box-shadow:0 10px 20px #0002}
+body .app[data-page=home]:has(.showcase[data-slide]) .topbar{background:var(--cap,#28144b);transition:none}
+body .app .showcase{background:radial-gradient(ellipse at 50% 110%,var(--pop),var(--mid) 52%,var(--deep) 88%)}
+body .app .showcase[data-pattern="1"]:before,body .app .showcase[data-pattern="3"]:before{display:block}
+.showcase[data-pattern="1"] .stage-light{background:radial-gradient(#fff3 1px,transparent 1.4px) 0 0/6px 6px}
+.showcase[data-pattern="2"] .stage-light{background:repeating-conic-gradient(from 30deg at 50% 76%,transparent 0 16deg,#ffffff14 16deg 26deg)}
+.showcase[data-pattern="3"] .stage-light{background:linear-gradient(130deg,transparent 30%,#ffffff17 45%,transparent 60%)}
+.spark-lines{position:absolute;bottom:0;left:50%;translate:-50%;height:70%;width:min(100%,620px);pointer-events:none;opacity:.7;z-index:-1}
+body .app .showcase .food-stage img:is(.prop2,.prop3){width:18%;height:32%;top:5%;bottom:auto;object-position:center;left:0;--side:-1;rotate:-16deg}
+body .app .showcase .food-stage img.prop3{left:auto;right:0;top:8%;rotate:13deg;--side:1}
+body .app .showcase .food-stage img:is(.prop0,.prop1){width:29%;height:51%;bottom:3%;top:auto}
+body .app .showcase .food-stage img.prop0{left:-5%}
+body .app .showcase .food-stage img.prop1{right:-5%}
+body .app .showcase[data-slide] h1 strong{font-size:clamp(21px,9cqw,52px);max-width:81%;overflow-wrap:anywhere}
+body .app .showcase h1 em{max-width:64%;line-height:1.12}
+body .app .showcase h1 small{max-width:65%}
+body .app .showcase .showcase__go{margin-top:14px}
+body .app .showcase .showcase__stage h1{min-height:clamp(100px,30cqw,150px)}
+body .app .quick-bands{position:relative;gap:10px}
+body .app .quick-bands button{position:relative;padding:0 0 10px;align-items:center;display:flex;flex-direction:column}
+body .app .quick-bands button span{border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#ecfff5,#8bdfbf)}
+body .app .quick-bands button[data-kind=Food] span{background:linear-gradient(135deg,#ff9972,#d31839)}
+body .app .quick-bands button[data-kind=Shopping] span{background:linear-gradient(135deg,#fcdef9,#a96eee)}
+body .app .quick-bands button[data-kind=Groceries] span{background:linear-gradient(135deg,#d5ffd0,#2dd0a2)}
+body .app .quick-bands button span img{display:block;border-radius:0;filter:none}
+body .app .quick-bands button[data-kind=All] span img{mix-blend-mode:multiply;object-fit:cover}
+.quick-bands button:after{content:"";position:absolute;bottom:0;left:8%;right:8%;height:4px;background:#ff445a;border-radius:6px;transform:scaleX(0)}
+.quick-bands button[aria-pressed=true]:after{transform:scaleX(1)}
+.band-list{display:grid;gap:8px}
+.band-list button{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--rim);padding:14px;border-radius:18px;text-align:left}
+.band-list button strong{flex:1;overflow-wrap:anywhere}
+body .app .dock{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border-radius:42px;box-shadow:0 7px 22px #090a232b,inset 0 1px #fff2}
+body .app .dock .runner{background:color-mix(in srgb,var(--selected) 19%,var(--card));box-shadow:inset 0 1px 1px #fff3}
+body .app .runner:after,body .app .dock .is-on:after{display:none}
+body .app .dock .dock__scan{background:linear-gradient(#ffb333,#fc5934 60%,#bf3028);color:#160e19;box-shadow:inset 0 1px #ffdd8a,0 4px 12px #e753263d}
+body .app .dock.compact{scale:.95;translate:0 3px}
+body .app .settings-group__tile img{object-fit:contain;filter:drop-shadow(0 3px 2px #13062826)}
+.danger-sign{display:inline-grid;place-items:center;color:white;width:34px;height:34px;margin-right:10px;border-radius:12px;background:linear-gradient(#ff986c,#b51629);box-shadow:0 3px #8b1930,inset 0 1px #fff9}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .app .runner{transition:transform .36s cubic-bezier(.21,.87,.24,1.12)}
+ html:not([data-motion=reduced]) .app .dock{transition:scale .22s,translate .22s}
+ html:not([data-motion=reduced]) .quick-bands button:after{transition:transform .24s}
+ html:not([data-motion=reduced]) .wallet-glow .wg-layer::before{animation:flow-ring 7s linear infinite}
+ html:not([data-motion=reduced]) .wallet-glow:focus-within .wg-layer::before{animation-duration:3.5s}
+ html:not([data-motion=reduced]) .spark-lines path:nth-child(even){animation:spark-rise 2.3s ease-in-out infinite alternate}
+ html:not([data-motion=reduced]) .app .showcase h1 em:after{animation:headline-glint 2.35s .23s ease-out 2}
+ html:not([data-motion=reduced]) :is(.band-list,.vdet__confirm){animation:rise-in .26s ease-out both}
+ html:not([data-motion=reduced]) .showcase .food-stage img:is(.prop2,.prop3){animation-delay:.13s,.87s}
+}
+@keyframes flow-ring{to{transform:translate(-50%,-50%) rotate(calc(var(--angle) + 360deg))}}
+@keyframes spark-rise{to{opacity:.25;transform:translateY(-7px)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(7px)}}
+body .app .showcase{background:radial-gradient(ellipse at 50% 110%,var(--pop),var(--mid) 45%,var(--deep) 83%)}
+body .app .showcase h1 em.long{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body .app .showcase[data-slide] h1 strong.compact-amount{font-size:clamp(17px,6cqw,30px)}
+body .app .showcase:lang(hi) h1{line-height:1.34;min-height:120px}
+body .app .showcase:lang(hi) h1 :is(em,strong,small){line-height:1.35}
+.showcase:not(:has(.showcase__stage)) .spark-lines{display:none}
+body .app .quick-bands button:after{transition:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .spark-lines path:nth-child(even){animation-name:twinkle}
+ html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage img:is(.prop2,.prop3){animation-delay:.14s,.86s}
+ html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage .prop3{animation-delay:.21s,.93s}
+}
+@keyframes twinkle{to{opacity:.28;translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy),body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy)::before{transition:none!important}}
+body .app .showcase .wg-grid{mask-image:linear-gradient(transparent,#000 32%,#000 72%,transparent)}
+body .app .showcase .wallet-glow .wg-halo{inset:-6px -10px;filter:blur(15px)}
+body .app .showcase .wallet-glow .wg-edge{inset:-2px}
+body .app .zip__actions{flex-wrap:wrap}
+body .app .zip__actions .zip__copy{letter-spacing:.3px;gap:4px;padding-inline:9px}

@@ -7,7 +7,7 @@ export function WalletGlow({filter,label}:{filter:()=>void;label:string}){
   const id=useId()
   return <>
     <span aria-hidden="true" className="wg-grid"/>
-    {['halo','dark','dark','dark','white','edge'].map((name,i)=>
+    {['halo','dark','white','edge'].map((name,i)=>
       <span key={i} aria-hidden="true" className={'wg-layer wg-'+name}/>)}
     <span className="wg-mask" aria-hidden="true"/>
     <span className="wg-pink" aria-hidden="true"/>

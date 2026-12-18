@@ -1,3 +1,4 @@
+import { CopyIcon } from "./Icons"
 import { Jacket } from './Jacket'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
@@ -326,12 +327,12 @@ export function TearReveal({ code, pin, compact = false, brand, t, onCopy, onCop
               <div className="zip__actions">
                 {onCopy && (
                   <button type="button" className="zip__copy" onClick={onCopy}>
-                    Copy code
+                    <CopyIcon size={14}/> Copy code
                   </button>
                 )}
                 {onCopyPin && pin && (
                   <button type="button" className="zip__copy zip__copy--pin" onClick={onCopyPin}>
-                    Copy PIN
+                    <CopyIcon size={14}/> Copy PIN
                   </button>
                 )}
                 <button type="button" className="zip__hide" onClick={hide}>

@@ -95,7 +95,7 @@ function Row({
   )
 }
 
-const GROUP_ART:Record<string,string>={'set-look':'paint','set-feel':'sound','set-remind':'bell','set-privacy':'lock'}
+const GROUP_ART:Record<string,string>={'set-look':'paint','set-feel':'sound','set-remind':'bell','set-privacy':'lock','set-data':'crate','set-learn':'tickets','set-updates':'clock'}
 function Group({
   id,
   icon,
@@ -591,7 +591,7 @@ export function SettingsPage({
 
         <details className="settings-danger" aria-labelledby="set-danger-title">
           <summary className="settings-group__title" id="set-danger-title">
-            {t('settings.dangerZone')}
+            <span className="danger-sign" aria-hidden="true">!</span>{t('settings.dangerZone')}
           </summary>
           <p className="setting-note">{t('settings.dangerHint')}</p>
           <button type="button" className="btn btn--danger settings-danger__btn" onClick={onClearData}>

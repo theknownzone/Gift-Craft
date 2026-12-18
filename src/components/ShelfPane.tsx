@@ -84,11 +84,11 @@ export function ShelfPane({ card, t, onOpen, onCopyCode, onCopyPin }: Props) {
         <button type="button" className="btn btn--primary btn--block" onClick={onOpen}>
           {t('pane.open')}
         </button>
-        <button type="button" className="btn btn--block" onClick={onCopyCode}>
+        <button type="button" className="btn btn--block pane-copy" onClick={onCopyCode}>
           {t('pane.copyCode')}
         </button>
         {card.pin && (
-          <button type="button" className="btn btn--block" onClick={onCopyPin}>
+          <button type="button" className="btn btn--block pane-copy" onClick={onCopyPin}>
             {t('pane.copyPin')}
           </button>
         )}
