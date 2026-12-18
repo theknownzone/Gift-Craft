@@ -8,15 +8,14 @@ type Props = {
   cards:GiftCard[]
   value:number
   hi:boolean
-  index:number
-  select:(i:number)=>void
   search:ReactNode
   searching:boolean
   go:(view?:View)=>void
   open:(id:string)=>void
   add:()=>void
 }
-export function Showcase({cards,value,hi,index,select,search,searching,go,add,open}:Props){
+export function Showcase({cards,value,hi,search,searching,go,add,open}:Props){
+  const [index,select]=useState(0)
   const [today,setToday] = useState(()=>new Date())
   const day=today.getDay()
   useEffect(()=>{
@@ -29,12 +28,21 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add,op
   },[today])
   const hero = useRef<HTMLElement>(null)
   useEffect(()=>{
+    const root=hero.current
+    if(!root)return
+    const observer=new IntersectionObserver(([entry])=>{
+      root.classList.toggle('offstage',!entry.isIntersecting)
+    })
+    observer.observe(root)
+    return ()=>observer.disconnect()
+  },[])
+  useEffect(()=>{
     const el=hero.current
     if(!el || searching || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer=window.setInterval(()=>{
       if(document.hidden || document.documentElement.dataset.motion==='reduced' || start.current ||
         el.matches(':has(input:focus,button:focus-visible)') || document.querySelector('[aria-modal="true"]') ||
-        el.getBoundingClientRect().bottom < 200 || el.offsetWidth===0) return
+        el.classList.contains('offstage') || el.getBoundingClientRect().bottom<160) return
       select((index+1)%4)
     },5200)
     return ()=>window.clearInterval(timer)
@@ -44,6 +52,11 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add,op
     if (next === index) return
     sound('swipe')
     select(next)
+  }
+  const resetDrag=(el:HTMLElement)=>{
+    el.classList.remove('dragging')
+    el.style.removeProperty('--drag')
+    start.current=null
   }
   const start=useRef<[number,number]|null>(null)
   const due=useMemo(()=>cards.filter(c=>c.status==='active' && c.value>0 && daysUntil(c.expiry)>=0 && daysUntil(c.expiry)<7),[cards,today])
@@ -72,7 +85,8 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add,op
       queueMicrotask(()=>{if(!app.style.getPropertyValue('--cap'))chrome?.tint('')})
     }
   },[deep])
-  return <header ref={hero} className="showcase" data-slide={index} data-pattern={pattern} style={{'--deep':deep,'--mid':mid,'--tag':tag,'--pop':pop} as React.CSSProperties} lang={hi?'hi':'en'}>
+  return <header ref={hero} className="showcase" data-slide={index} data-pattern={pattern} data-scene={index} style={{'--deep':deep,'--mid':mid,'--tag':tag,'--pop':pop} as React.CSSProperties} lang={hi?'hi':'en'}>
+    <div className="scene-back" aria-hidden="true" key={'scene'+index}/>
     <div aria-hidden="true" className="stage-light" key={'light'+index}/>
     <svg className="spark-lines" aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="none">
       <path d="M72 62l13 8m-8-19 12 14M285 58l-10 11m20 0-16 7M57 115q-23-15-25-2t18 4q9-15-27-28M300 122q30-28 27-13t-18-1q5-17 32-15" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"/>
@@ -81,10 +95,20 @@ export function Showcase({cards,value,hi,index,select,search,searching,go,add,op
     {search}
     {!searching && <div className="showcase__stage" role="region" aria-label={hi?'वॉलेट की जानकारी':'Wallet highlights'}
       onTouchStart={e=>{const p=e.touches[0];start.current=e.touches.length===1?[p.clientX,p.clientY]:null}}
-      onTouchCancel={()=>{start.current=null}}
+      onTouchMove={e=>{
+        const origin=start.current
+        if(!origin)return
+        if(e.touches.length!==1){resetDrag(e.currentTarget);return}
+        const dx=e.touches[0].clientX-origin[0],dy=e.touches[0].clientY-origin[1]
+        if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){resetDrag(e.currentTarget);return}
+        if(Math.abs(dx)<5)return
+        e.currentTarget.classList.add('dragging')
+        e.currentTarget.style.setProperty('--drag',Math.max(-68,Math.min(68,dx*.42))+'px')
+      }}
+      onTouchCancel={e=>resetDrag(e.currentTarget)}
       onTouchEnd={e=>{
         const origin=start.current
-        start.current=null
+        resetDrag(e.currentTarget)
         if(!origin)return
         const dx=e.changedTouches[0].clientX-origin[0],dy=e.changedTouches[0].clientY-origin[1]
         if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5) choose((index+(dx<0?1:3))%4)

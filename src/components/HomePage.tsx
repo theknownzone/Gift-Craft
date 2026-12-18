@@ -81,7 +81,6 @@ export function HomePage({
 }: Props) {
   const [band,setBand]=useState<Category|null>(null)
   const current=bands.find(b=>b.key===band)
-  const [slide,setSlide]=useState(0)
   const [query, setQuery] = useState('')
   const [activeHit, setActiveHit] = useState(0)
   const index = useMemo(() => buildIndex(cards), [cards])
@@ -134,7 +133,7 @@ export function HomePage({
 
   return (
     <section className="page page--home">
-      <Showcase cards={cards} value={totals.outstanding} hi={lang==='hi'} index={slide} select={setSlide} open={onOpenCard}
+      <Showcase cards={cards} value={totals.outstanding} hi={lang==='hi'} open={onOpenCard}
         go={onGoShelf} add={onAdd} searching={searching} search={
         <div className="counter__find">
           <form
@@ -253,7 +252,7 @@ export function HomePage({
             <Crate
               size="md"
               plate="CARD CRATE"
-              face={<Crato chrome="bare" gaze={slide===2 ? .55 : slide===1 ? -.55 : undefined} gazeY={slide===0 ? undefined : -.45} label={t('home.usable')} />}
+              face={<Crato chrome="bare" label={t('home.usable')} />}
               className={batchPulse > 0 ? 'crate--pulse' : undefined}
             />
           </span>

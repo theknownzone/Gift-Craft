@@ -82,3 +82,61 @@ body .app .showcase .wallet-glow .wg-halo{inset:-6px -10px;filter:blur(15px)}
 body .app .showcase .wallet-glow .wg-edge{inset:-2px}
 body .app .zip__actions{flex-wrap:wrap}
 body .app .zip__actions .zip__copy{letter-spacing:.3px;gap:4px;padding-inline:9px}
+
+/* Floating navigation stays out of the scrolling column. */
+@media(max-width:1023px){
+ body .app .stage{position:relative}
+ body .app .stage .main{padding-bottom:calc(98px + env(safe-area-inset-bottom));scroll-padding-bottom:96px;overflow-anchor:none}
+ body .app .stage .dock{position:absolute;inset:auto 12px calc(10px + env(safe-area-inset-bottom));margin:0 auto;width:calc(100% - 24px);z-index:12;transform:translate3d(0,0,0);transition:transform .22s cubic-bezier(.22,.72,.24,1)}
+ body .app .stage .dock.is-away:not(:focus-visible):not(:has(:focus-visible)){transform:translate3d(0,calc(100% + 36px + env(safe-area-inset-bottom)),0);pointer-events:none}
+ body .app .stage{overflow:clip}
+ body .app .stage .runner{transition:transform .22s cubic-bezier(.22,.8,.28,1)}
+ body .app .release-pill{font:700 12px var(--display);padding:8px 10px;border-radius:20px;white-space:nowrap}
+}
+body .app .updates__alerts{flex-wrap:wrap}
+body .app .showcase .wallet-glow .wg-edge{filter:none;background:linear-gradient(118deg,#f797d0,#5d44ba 25%,#402348 75%,#997eff);box-shadow:0 0 9px #c85ad459}
+body .app .showcase .wallet-glow .wg-edge:before{width:32%;height:100%;inset:0 auto auto -35%;aspect-ratio:auto;transform:none;filter:none;background:linear-gradient(90deg,transparent,#fff4fe,transparent);animation:none}
+body .app .showcase .wallet-glow .wg-grid,body .app .showcase .wg-pink{display:none}
+body .app .showcase .food-stage img{filter:none}
+body .app .showcase .stage-light{animation:none}
+.scene-back{position:absolute;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 50% 110%,var(--pop),var(--mid) 45%,var(--deep) 83%)}
+body .app .showcase[data-scene="0"] .stage-light{background:repeating-radial-gradient(circle at 50% 72%,transparent 0 42px,#ffffff18 44px 46px,transparent 47px 61px)}
+body .app .showcase[data-scene="1"] .stage-light{background:repeating-conic-gradient(from 15deg at 50% 68%,#fff1 0 12deg,transparent 12deg 30deg)}
+body .app .showcase[data-scene="2"] .stage-light{background:radial-gradient(ellipse at 50% 105%,#1f001742 0 56%,#ffffff63 56.3%,transparent 57%),radial-gradient(#fff2 1px,transparent 1.4px) 0 0/7px 7px}
+body .app .showcase[data-scene="3"] .stage-light{background:radial-gradient(circle at 50% 65%,transparent 38%,#ffffff1a 38.5%,transparent 39%,transparent 48%,#ffffff21 48.5%,transparent 51%)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .app .showcase:not(.offstage) .wallet-glow .wg-edge:before{animation:beam-pass 4s ease-in-out infinite alternate}
+ html:not([data-motion=reduced]) .app .showcase .showcase__stage{transform:translateX(var(--drag,0px));transition:transform .19s ease-out}
+ html:not([data-motion=reduced]) .app .showcase .showcase__stage.dragging{transition:none}
+ html:not([data-motion=reduced]) .app .showcase .showcase__stage .food-stage{animation:none}
+ html:not([data-motion=reduced]) .app .showcase .showcase__stage .food-stage img[class]{animation:var(--enter) .55s cubic-bezier(.18,.82,.29,1.08) both;animation-delay:var(--beat,0ms)}
+ .showcase[data-scene="0"]{--enter:fan-out}
+ .showcase[data-scene="1"]{--enter:coin-flip}
+ .showcase[data-scene="2"]{--enter:pop-up}
+ .showcase[data-scene="3"]{--enter:table-slide}
+ .showcase .prop1{--beat:65ms}
+ .showcase .prop2{--beat:115ms}
+ .showcase .prop3{--beat:175ms}
+ html:not([data-motion=reduced]) .app .showcase .food-stage img.prop2,html:not([data-motion=reduced]) .app .showcase .food-stage img.prop3{animation-duration:.68s}
+ html:not([data-motion=reduced]) .app .showcase h1 em:after{animation:label-pass 1.5s .45s both}
+ html:not([data-motion=reduced]) .app .showcase h1 strong{animation:headline-settle .36s .08s both}
+ html:not([data-motion=reduced]) .app .showcase[data-scene="1"] h1 em{animation:label-stamp .43s both}
+ html:not([data-motion=reduced]) .app .showcase[data-scene="3"] .stage-light{animation:ring-open 1s ease-out both}
+ html:not([data-motion=reduced]) .app .showcase.offstage *{animation-play-state:paused!important}
+}
+@keyframes beam-pass{to{transform:translate3d(435%,0,0)}}
+@keyframes fan-out{from{transform:translate(calc(var(--side)*-115%),55%) rotate(calc(var(--side)*-45deg)) scale(.35);opacity:0}to{transform:none;opacity:1}}
+@keyframes coin-flip{from{transform:perspective(450px) translateY(-85%) rotateY(110deg) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop-up{from{transform:translateY(150%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes table-slide{from{transform:translateX(calc(var(--side)*138%)) rotate(calc(var(--side)*35deg));opacity:0}to{transform:none;opacity:1}}
+@keyframes label-pass{to{transform:translateX(400%) skewX(-20deg)}}
+@keyframes headline-settle{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes label-stamp{from{transform:rotate(-13deg) scale(1.4);opacity:0}70%{transform:rotate(-3deg) scale(.94)}}
+@keyframes ring-open{from{transform:scale(.68);opacity:0}}
+@media(prefers-reduced-motion:reduce){body .app .stage .dock,body .app .stage .runner{transition:none}}
+html[data-motion=reduced] .app .stage .dock,html[data-motion=reduced] .app .stage .runner{transition:none}
+@media(max-width:1023px){
+ body .app{height:100vh;height:100dvh;width:100%;margin:0;border-radius:0}
+ body .app .stage .main{scroll-behavior:auto}
+ body .app .stage .main>.page{min-width:0}
+}

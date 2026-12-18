@@ -27,6 +27,10 @@ public class MainActivity extends Activity {
 
   private WebView web;
   private UpdateBridge updates;
+  private final android.content.SharedPreferences.OnSharedPreferenceChangeListener releaseListener=(prefs,key)->{
+    if(("available".equals(key)||"enabled".equals(key)) && web!=null)
+      web.evaluateJavascript("window.dispatchEvent(new Event('release-tag'))",null);
+  };
   private volatile boolean openUpdates;
   boolean takeUpdates(){boolean result=openUpdates;openUpdates=false;return result;}
   @Override protected void onNewIntent(Intent intent){
@@ -38,9 +42,14 @@ public class MainActivity extends Activity {
   }
   @Override protected void onResume(){
     super.onResume();
+    ReleaseJob.prefs(this).registerOnSharedPreferenceChangeListener(releaseListener);
     ReleaseJob.schedule(this);
     ExpiryAlarm.refresh(this);
     if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('crate-resume'))",null);
+  }
+  @Override protected void onPause(){
+    ReleaseJob.prefs(this).unregisterOnSharedPreferenceChangeListener(releaseListener);
+    super.onPause();
   }
   @Override protected void onDestroy(){
     if(updates!=null)updates.cancel();

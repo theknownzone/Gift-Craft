@@ -41,6 +41,9 @@ public class UpdateBridge {
     else activity.runOnUiThread(()->android.widget.Toast.makeText(activity,"Download the update again",android.widget.Toast.LENGTH_SHORT).show());
   }
   @JavascriptInterface public boolean takeOpen(){return ((MainActivity)activity).takeUpdates();}
+  @JavascriptInterface public String latestTag(){return ReleaseJob.available(activity);}
+  @JavascriptInterface public void refreshRelease(){ReleaseJob.refresh(activity);}
+  @JavascriptInterface public void testAlert(){activity.runOnUiThread(()->ReleaseJob.test(activity));}
   @JavascriptInterface public boolean alertsEnabled(){return ReleaseJob.enabled(activity);}
   @JavascriptInterface public boolean alertsAllowed(){return ReleaseJob.allowed(activity);}
   @JavascriptInterface public void setAlerts(boolean on){

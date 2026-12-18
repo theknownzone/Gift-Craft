@@ -32,6 +32,9 @@ declare global {
       installReady?:()=>void
       takeOpen?:()=>boolean
       alertsEnabled?:()=>boolean
+      latestTag?:()=>string
+      refreshRelease?:()=>void
+      testAlert?:()=>void
       alertsAllowed?:()=>boolean
       setAlerts?:(on:boolean)=>void
       alertSettings?:()=>void
@@ -180,6 +183,7 @@ export function AppUpdates({ t }: { t: Translate }) {
           bridge.setAlerts?.(on)
           if(on&&!allowed)bridge.requestAlerts?.()
         }}>{enabled&&allowed?(hi?'बंद करें':'Turn off'):(hi?'चालू करें':'Enable')}</button>
+        {enabled&&allowed&&bridge.testAlert&&<button type="button" className="link" onClick={()=>bridge.testAlert?.()}>{hi?'टेस्ट करें':'Test alert'}</button>}
         {!allowed&&<button type="button" className="link" onClick={()=>bridge.alertSettings?.()}>{hi?'फ़ोन सेटिंग':'Phone settings'}</button>}
       </div>}
       <div className="updates__row">

@@ -135,7 +135,7 @@ export function Crato({
     const context = canvas.getContext('2d')
     if (!context) return
 
-    const reduce =
+    const reduce = document.documentElement.dataset.motion==='reduced' ||
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -168,7 +168,6 @@ export function Crato({
     }
 
     const paint = (time: number) => {
-      bake()
       const ctx = context
       const cell = canvas.width / CRATO_W
       const dot = Math.max(1.4, cell * 0.3)
@@ -203,8 +202,11 @@ export function Crato({
       ctx.globalCompositeOperation = 'source-over'
     }
 
+    bake()
     paint(900)
-    if (reduce) return
+    const resize=new ResizeObserver(()=>{bake();paint(900)})
+    resize.observe(wrap)
+    if (reduce) return ()=>resize.disconnect()
 
     let visible = true
     const observer =
@@ -226,12 +228,11 @@ export function Crato({
       paint(now - started + 900)
     }
     frameId = requestAnimationFrame(loop)
-    const onResize = () => paint(900)
-    window.addEventListener('resize', onResize)
+
     return () => {
       cancelAnimationFrame(frameId)
       observer?.disconnect()
-      window.removeEventListener('resize', onResize)
+      resize.disconnect()
     }
   }, [face, badge, colour, gaze, gazeY])
 

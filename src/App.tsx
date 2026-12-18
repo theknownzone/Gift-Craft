@@ -216,21 +216,33 @@ export default function App() {
   },[])
   const [page, setPage] = useState<Page>('home')
   const activePage = page
+  const [newRelease,setNewRelease]=useState('')
   useEffect(()=>{
-    const dock=document.querySelector('.dock')
-    let last=0
-    const track=(e:Event)=>{
-      const target=e.target
-      if(target!==document && !(target instanceof HTMLElement && target.matches('.main,.page,.app')))return
-      const y=target instanceof HTMLElement?target.scrollTop:window.scrollY
-      if(Math.abs(y-last)<12 && y>48)return
-      dock?.classList.toggle('compact',y>64 && y>last)
-      last=y
+    const bridge=window.CardCrateUpdates
+    if(!bridge?.latestTag)return
+    let timer=0
+    const read=()=>setNewRelease(bridge.latestTag?.()??'')
+    const refresh=()=>{
+      if(document.hidden)return
+      read()
+      bridge.refreshRelease?.()
+      clearTimeout(timer)
+      timer=window.setTimeout(read,6000)
     }
-    dock?.classList.remove('compact')
-    document.addEventListener('scroll',track,{passive:true,capture:true})
-    return ()=>document.removeEventListener('scroll',track,true)
-  },[page])
+    refresh()
+    const interval=setInterval(refresh,15*60000)
+    window.addEventListener('release-tag',read)
+    window.addEventListener('crate-resume',refresh)
+    window.addEventListener('crate-permission',refresh)
+    document.addEventListener('visibilitychange',refresh)
+    return ()=>{
+      clearTimeout(timer);clearInterval(interval)
+      window.removeEventListener('release-tag',read)
+      window.removeEventListener('crate-resume',refresh)
+      window.removeEventListener('crate-permission',refresh)
+      document.removeEventListener('visibilitychange',refresh)
+    }
+  },[])
   /* Where the shelf narrows: category, status and order live in the Filters
      sheet beside search. The shelf itself is merchant folders and money, so
      there is no chip wall above the first row. */
@@ -620,6 +632,24 @@ export default function App() {
     }
   }, [page])
 
+  useLayoutEffect(()=>{
+    const dock=document.querySelector('.dock')
+    const scroller=document.getElementById('main')
+    if(!dock||!scroller)return
+    let last=scroller.scrollTop, hidden=false
+    dock.classList.remove('is-away')
+    const track=()=>{
+      const y=Math.max(0,scroller.scrollTop)
+      if(y>48 && Math.abs(y-last)<16)return
+      const next=y>70 && y>last
+      last=y
+      if(next===hidden)return
+      hidden=next
+      dock.classList.toggle('is-away',hidden)
+    }
+    scroller.addEventListener('scroll',track,{passive:true})
+    return ()=>scroller.removeEventListener('scroll',track)
+  },[page])
   const go = useCallback((next: Page, nextView?: View, nextQuery?: string, tab = false) => {
     const old = currentTab.current
     if (tab && old === next) {
@@ -1662,6 +1692,10 @@ export default function App() {
             <CrateMark size={22} labelled /> Card Crate
           </button>
           <div className="topbar__actions">
+            {newRelease&&page==='home'&&<button type="button" className="release-pill" aria-label={'Update to '+newRelease} onClick={()=>{
+              sessionStorage.setItem('cc.update.open','1')
+              go('settings')
+            }}>↑ {newRelease}</button>}
             <button
               type="button"
               className="icon-btn"

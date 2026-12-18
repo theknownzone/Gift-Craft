@@ -16,7 +16,7 @@ public final class ReleaseJob extends JobService {
   static final String ACTION="app.mlai.cardcrate.APP_UPDATES";
   private static final int ID=4290;
   private static final AtomicBoolean pending=new AtomicBoolean();
-  private static SharedPreferences prefs(Context c){return c.getSharedPreferences(CHANNEL,0);}
+  static SharedPreferences prefs(Context c){return c.getSharedPreferences(CHANNEL,0);}
   private static NotificationManager manager(Context c){
     NotificationManager m=c.getSystemService(NotificationManager.class);
     if(m.getNotificationChannel(CHANNEL)==null)
@@ -30,7 +30,10 @@ public final class ReleaseJob extends JobService {
   }
   static void configure(Context c,boolean on){
     prefs(c).edit().putBoolean("enabled",on).apply();
-    if(!on)manager(c).cancel(ID);
+    if(!on){
+      manager(c).cancel(ID);
+      prefs(c).edit().remove("sent").remove("available").remove("checked").apply();
+    }
     schedule(c);
   }
   static void settings(Activity a,String channel){
@@ -42,13 +45,30 @@ public final class ReleaseJob extends JobService {
   }
   static void schedule(Context c){
     JobScheduler js=c.getSystemService(JobScheduler.class);
-    if(!enabled(c)||!allowed(c)){js.cancel(ID);return;}
+    if(!enabled(c)){js.cancel(ID);return;}
+    long interval=3600000L;
     try {
-      if(js.getPendingJob(ID)==null)js.schedule(new JobInfo.Builder(ID,new ComponentName(c,ReleaseJob.class))
-          .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(12*3600000L).setPersisted(true).build());
+      JobInfo job=js.getPendingJob(ID);
+      if(!allowed(c))js.cancel(ID);
+      else if(job==null || job.getIntervalMillis()!=interval)
+        js.schedule(new JobInfo.Builder(ID,new ComponentName(c,ReleaseJob.class))
+          .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(interval).setPersisted(true).build());
     }catch(RuntimeException ignored){ /* Foreground check still works. */ }
-    long age=System.currentTimeMillis()-prefs(c).getLong("checked",0);
-    if(age<0 || age>4*3600000L){
+    refresh(c);
+  }
+  static String available(Context c){
+    if(!enabled(c))return "";
+    String tag=prefs(c).getString("available","");
+    try {
+      return newer(tag,c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName)?tag:"";
+    }catch(Exception ignored){return "";}
+  }
+  static void refresh(Context c){
+    if(!enabled(c))return;
+    SharedPreferences p=prefs(c);
+    long age=System.currentTimeMillis()-p.getLong("checked",0);
+    boolean unsent=!available(c).isEmpty() && !available(c).equals(p.getString("sent","")) && allowed(c);
+    if(age<0 || age>=15*60000L || unsent){
       Context app=c.getApplicationContext();
       new Thread(()->check(app),"release-check").start();
     }
@@ -66,9 +86,10 @@ public final class ReleaseJob extends JobService {
     if(!pending.compareAndSet(false,true))return true;
     HttpURLConnection conn=null;
     try{
-      if(!enabled(c)||!allowed(c))return true;
+      if(!enabled(c))return true;
       conn=(HttpURLConnection)new URL("https://api.github.com/repos/theknownzone/Gift-Craft/releases/latest").openConnection();
       conn.setUseCaches(false);
+      conn.setRequestProperty("User-Agent","CardCrate-Android");
       conn.setConnectTimeout(12000);conn.setReadTimeout(15000);
       conn.setRequestProperty("Accept","application/vnd.github+json");
       if(conn.getResponseCode()!=200)return false;
@@ -87,7 +108,10 @@ public final class ReleaseJob extends JobService {
         if(asset.optString("name").endsWith(".apk")&&asset.optLong("size")>0)apk=true;
       }
       SharedPreferences p=prefs(c);
-      if(!newer(tag,installed))manager(c).cancel(ID);
+      if(!enabled(c)||Thread.currentThread().isInterrupted())return true;
+      boolean ready=apk && newer(tag,installed);
+      p.edit().putString("available",ready?tag:"").apply();
+      if(!ready)manager(c).cancel(ID);
       else if(apk && !tag.equals(p.getString("sent","")) && allowed(c) && enabled(c) && !Thread.currentThread().isInterrupted()){
         Intent open=new Intent(c,MainActivity.class).setAction(ACTION)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -101,6 +125,14 @@ public final class ReleaseJob extends JobService {
       return true;
     }catch(Exception ignored){return false;}
     finally{if(conn!=null)conn.disconnect();pending.set(false);}
+  }
+  static void test(Activity a){
+    if(!allowed(a)){settings(a,null);return;}
+    manager(a).notify(ID+1,new Notification.Builder(a,CHANNEL)
+        .setSmallIcon(android.R.drawable.stat_sys_download_done)
+        .setContentTitle("Card Crate · Test notification")
+        .setContentText("Update alerts are working on this phone.")
+        .setTimeoutAfter(30000).setAutoCancel(true).build());
   }
   private Thread task;
   @Override public boolean onStartJob(JobParameters params){
