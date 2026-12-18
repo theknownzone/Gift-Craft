@@ -1,0 +1,23 @@
+name: Publish Mint 1.3.25
+on:
+  push:
+    branches: [mint-1.3.25]
+    paths: ['mint-dist/part-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: mint-dist
+      - name: Verify and publish the signed test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cat mint-dist/part-* > Crate-Mint-1.3.25.apk
+          echo '73f1f6a7431ffb48abc7b656c841ef9f5894fde9cc9b76bc31b385ce2cbbcf0e  Crate-Mint-1.3.25.apk' | sha256sum -c -
+          gh release create mint-1.3.25 Crate-Mint-1.3.25.apk --target "$GITHUB_SHA" --prerelease --latest=false --title "Card Crate 1.3.25 — Mint preview" --notes "Standalone Android test build with shorter banners, revised animations, updated category images and fewer repeated sections. Installs separately from Card Crate and does not import its data. Keep your original app installed. Test with sample vouchers. Device performance is unverified."
