@@ -75,7 +75,7 @@ body .app .quick-bands button:after{transition:none}
  html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage img:is(.prop2,.prop3){animation-delay:.14s,.86s}
  html:not([data-motion=reduced]) .app .showcase .showcase__art.food-stage .prop3{animation-delay:.21s,.93s}
 }
-@keyframes twinkle{to{opacity:.28;translate:0 -6px}}
+@keyframes twinkle{to{opacity:.28}}
 @media(prefers-reduced-motion:reduce){body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy),body :is(.cred__copy,.zip__copy,.belt__copy,.pane-copy)::before{transition:none!important}}
 body .app .showcase .wg-grid{mask-image:linear-gradient(transparent,#000 32%,#000 72%,transparent)}
 body .app .showcase .wallet-glow .wg-halo{inset:-6px -10px;filter:blur(15px)}
