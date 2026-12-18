@@ -1,0 +1,53 @@
+name: Verify and publish signed Card Crate 1.3.22
+on:
+  push:
+    branches: [build/card-crate-1.3.22]
+    paths: ['.github/workflows/verify-1.3.22.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CardCrate-1.3.22-unsigned
+          run-id: 50221624346
+          github-token: ${{ github.token }}
+      - name: Reconstruct the exact APK using its public signature and verify with Android SDK
+        run: |
+          echo '86e172e637ae1e9ea6024c5886f0579a703153070f3ebaf90b958274c9ddd1f5  app-release-unsigned.apk' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, struct
+          data = Path('app-release-unsigned.apk').read_bytes()
+          block = base64.b64decode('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')
+          pos = data.rindex(b'PK\x05\x06')+16
+          start = struct.unpack_from('<I',data,pos)[0]
+          Path('CardCrate-1.3.22.apk').write_bytes(data[:start]+block+data[start:pos]+struct.pack('<I',start+len(block))+data[pos+4:])
+          PY
+          echo 'fc4d0172e8ee804051b2e89d4e21446be620920ecf5ffe8251901a90005d2388  CardCrate-1.3.22.apk' | sha256sum -c -
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose --print-certs CardCrate-1.3.22.apk
+          "$tools/zipalign" -c 4 CardCrate-1.3.22.apk
+      - name: Publish stable release with verified asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[]|select(.draft==false and .prerelease==false)][0].tag_name // "v0.0.0"')
+          echo "Previous latest $latest"
+          test "$(printf '%s\n' "$latest" v1.3.22 | sort -V | tail -1)" = v1.3.22
+          gh release create v1.3.22 CardCrate-1.3.22.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Card Crate 1.3.22" --notes "Full-height scrolling, auto-hiding navigation, four wallet transitions, lighter Home animations and a test for update alerts. Install over the previous version without uninstalling."
+      - name: Check the public endpoint used by the app
+        run: |
+          for i in {1..12}; do
+            if curl -fsS -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json && jq -e '.tag_name=="v1.3.22" and .draft==false and .prerelease==false and .assets[0].name=="CardCrate-1.3.22.apk" and .assets[0].size==24405192' latest.json; then
+              jq -c '{tag_name,html_url,assets:[.assets[] | {name,size,browser_download_url,digest}]}' latest.json
+              curl -fsSL --retry 3 "$(jq -r '.assets[0].browser_download_url' latest.json)" -o downloaded.apk
+              echo 'fc4d0172e8ee804051b2e89d4e21446be620920ecf5ffe8251901a90005d2388  downloaded.apk' | sha256sum -c -
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1
