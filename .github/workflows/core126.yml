@@ -24,9 +24,10 @@ jobs:
       - name: Verify Android signature, identity and launch behaviour
         working-directory: coral/core
         run: |
+          set -eo pipefail
           apk=CardCrate-Core-1.3.26.apk
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$tools/apksigner" verify --verbose --print-certs "$apk" > certificate
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee certificate
           grep -Fx 'Signer #1 certificate SHA-256 digest: d1f3ed1b608f9a8f526e046895a6f64894fac052aa16102c93c675d7f1171ec2' certificate
           "$tools/zipalign" -c 4 "$apk"
           "$tools/aapt" dump badging "$apk" > info
