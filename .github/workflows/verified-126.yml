@@ -48,8 +48,22 @@ jobs:
           set -eu
           umask 077
           trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out CardCrate-1.3.26.apk aligned.apk
+          python3 - <<'PYKEY'
+          import base64,os,pathlib
+          raw=os.environ['KEYSTORE_BASE64'].encode()
+          for depth in range(4):
+              if raw.startswith((bytes.fromhex('feedfeed'),bytes.fromhex('cececece'),b'0\x82',b'0\x81')):
+                  pathlib.Path(os.environ['RUNNER_TEMP'],'release.jks').write_bytes(raw)
+                  break
+              try:
+                  data=b''.join(raw.strip().split())
+                  raw=base64.b64decode(data+b'='*(-len(data)%4),validate=True)
+              except ValueError:
+                  break
+          if not pathlib.Path(os.environ['RUNNER_TEMP'],'release.jks').exists():
+              raise SystemExit('No supported Android keystore found. Offline signature required.')
+          PYKEY
+          "$TOOLS/apksigner" sign --ks-type JKS --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out CardCrate-1.3.26.apk aligned.apk
       - name: Verify against the original 1.3.25 certificate
         run: |
           "$TOOLS/apksigner" verify --print-certs CardCrate-1.3.26.apk > cert.txt
