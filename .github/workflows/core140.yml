@@ -1,0 +1,50 @@
+name: Verify and publish Card Crate 1.3.40
+on:
+  push:
+    branches: [core-release-140]
+permissions:
+  contents: write
+concurrency: core-release-140
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: coral/release40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reassemble the offline signed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.3.26 -p CardCrate-Core-1.3.26.apk
+          python restore.py
+      - name: Check signature, version, alignment and JavaScript
+        run: |
+          set -eo pipefail
+          apk=CardCrate-Core-1.3.40.apk
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee cert.txt
+          grep -F 'certificate SHA-256 digest: d1f3ed1b608f9a8f526e046895a6f64894fac052aa16102c93c675d7f1171ec2' cert.txt
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > info
+          grep "^package: name='app.mlai.cratecore' versionCode='44' versionName='1.3.40'" info
+          grep '^launchable-activity' info
+          unzip -p "$apk" assets/assets/index-Dyx7zvkd.js > main.mjs
+          node --check main.mjs
+          node touch40.cjs
+      - name: Publish stable and verify download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "Previous release $latest"
+          if [ "$latest" != v1.3.40 ]; then
+            test "$(printf '%s\n' "$latest" v1.3.40 | sort -V | tail -1)" = v1.3.40
+            gh release create v1.3.40 CardCrate-Core-1.3.40.apk --latest --target "$GITHUB_SHA" --title 'Card Crate 1.3.40' --notes-file NOTES.md
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.tag_name,.draft,.prerelease,.assets[0].digest] | @tsv' | grep -Fx $'v1.3.40\tfalse\tfalse\tsha256:525443db378d366e3644a86e9c5e3c7d5c5554b1ab9d0801bf7ccc460a2e5a8d'
