@@ -1,0 +1,15 @@
+const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('assert');
+(async()=>{let browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']})
+try{for (const mode of ['auto','skip','reduce']){
+let p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:mode==='reduce'?'reduce':'no-preference'})
+let errors=[];p.on('pageerror',e=>errors.push(e.message))
+await p.route('**/*',r=>{let u=new URL(r.request().url()),path='assets'+(u.pathname==='/'?'/index.html':u.pathname);if(u.hostname==='localhost'&&fs.existsSync(path))return r.fulfill({path});return r.abort()})
+await p.goto('http://localhost/',{waitUntil:'domcontentloaded'})
+if(mode!=='reduce')await p.waitForSelector('.ccLaunch',{timeout:5000});else await p.waitForTimeout(550);console.log(mode,errors,p.url(),(await p.locator('body').innerText()).slice(0,100))
+if(mode==='auto')await p.screenshot({path:'first.png'})
+let d=p.locator('.ccLaunch');assert.equal(await d.count(),mode==='reduce'?0:1)
+if(mode==='skip')await d.locator('button').click()
+await p.waitForTimeout(mode==='auto'?1300:350);assert.equal(await d.count(),0)
+console.log((await p.locator('body').innerText()).slice(0,115),errors)
+await p.reload();await p.waitForTimeout(460);assert.equal(await d.count(),0);assert(!errors.length);await p.close()
+}}finally{await browser.close()}})()

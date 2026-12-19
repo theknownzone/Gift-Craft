@@ -1,0 +1,30 @@
+name: Card Crate fresh install check
+on:
+  push:
+    branches: [core-launch-126]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd coral
+          curl -fsSL --retry 3 -O https://github.com/theknownzone/Gift-Craft/releases/download/mint-1.3.25/Crate-Mint-1.3.25.apk
+          python -m pip install -q cairosvg==2.7.1
+          python release.py
+          cd core
+          python build.py
+          node --check main.mjs
+          node check-start.cjs
+          unzip -oq base.apk 'assets/*'
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/aapt" dump badging base.apk > info
+          grep "^package: name='app.mlai.cratecore' versionCode='30' versionName='1.3.26'" info
+          grep '^launchable-activity' info
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
+          node check.cjs
