@@ -1,30 +1,59 @@
-name: Card Crate fresh install check
+name: Publish signed Card Crate Core 1.3.26
 on:
   push:
     branches: [core-launch-126]
+    paths: ['.github/workflows/core126.yml','coral/core/restore.py','coral/core/release.delta']
 permissions:
-  contents: read
+  contents: write
+concurrency: core-release-126
 jobs:
-  test:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
-          cd coral
-          curl -fsSL --retry 3 -O https://github.com/theknownzone/Gift-Craft/releases/download/mint-1.3.25/Crate-Mint-1.3.25.apk
-          python -m pip install -q cairosvg==2.7.1
-          python release.py
-          cd core
-          python build.py
-          node --check main.mjs
-          node check-start.cjs
-          unzip -oq base.apk 'assets/*'
+      - name: Recover the offline signed APK and check its pinned digest
+        working-directory: coral/core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/902428757" -H 'Accept: application/octet-stream' > ../Crate-Mint-1.3.25.apk
+          python restore.py
+      - name: Verify Android signature, identity and launch behaviour
+        working-directory: coral/core
+        run: |
+          apk=CardCrate-Core-1.3.26.apk
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$tools/aapt" dump badging base.apk > info
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > certificate
+          grep -Fx 'Signer #1 certificate SHA-256 digest: d1f3ed1b608f9a8f526e046895a6f64894fac052aa16102c93c675d7f1171ec2' certificate
+          "$tools/zipalign" -c 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > info
           grep "^package: name='app.mlai.cratecore' versionCode='30' versionName='1.3.26'" info
           grep '^launchable-activity' info
+          unzip -oq "$apk" 'assets/*'
+          cp assets/assets/index-Dyx7zvkd.js main.mjs
+          node --check main.mjs
+          node check-start.cjs
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.52.0
           node check.cjs
+      - name: Publish and verify latest stable
+        working-directory: coral/core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [ "$latest" = v1.3.22 ]; then
+            gh release create v1.3.26 CardCrate-Core-1.3.26.apk --latest --target "$GITHUB_SHA" --title 'Card Crate 1.3.26 — Core' --notes-file NOTES.md
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.tag_name,.draft,.prerelease,.assets[0].digest] | @tsv' | grep -Fx $'v1.3.26\tfalse\tfalse\tsha256:166e5e6d0d8e3f4fcc411b9d7e7c3379b8ec8606fd453f9ed520f4e883fb7b2e'
+      - name: Unlist superseded downloads without deleting backups
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pair in 488304845:mint-1.3.25 487512514:v1.3.22; do
+            url="repos/$GITHUB_REPOSITORY/releases/${pair%:*}"
+            test "$(gh api "$url" --jq .tag_name)" = "${pair#*:}"
+            gh api --method PATCH "$url" -F draft=true --jq '[.tag_name,.draft]'
+          done
