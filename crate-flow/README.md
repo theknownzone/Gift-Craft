@@ -1,5 +1,5 @@
-# Crate Flow 1.3.77
+# Crate Flow 1.3.78
 
-Editable patch against CardCrate 1.3.67. Includes Settings Back navigation, smaller APK and download rate estimates. Use the signed release to update app.mlai.crateflow in place.
+Patch for CardCrate 1.3.67. Unified voucher and Shelf cover mapping, Croma artwork, responsive cover fitting. Install the signed app.mlai.crateflow APK from Releases.
 
-APK SHA256 `5c3ba01f2afaafb04ea836ff3483788c9d2a765d18f1547bb9cbf2b43ef060bf`
+APK SHA256 `77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a`
