@@ -1,7 +1,5 @@
-# Card Crate 1.3.74 · Crate Flow
+# Crate Flow 1.3.75
 
-The signed APK is for app.mlai.crateflow. It updates Crate Flow 1.3.72 and 1.3.73. Older packages use different storage. Keep the old app and export a backup before moving data.
+Editable patch for CardCrate 1.3.67, including tests and build notes. Android package `app.mlai.crateflow`. The Core filename prefix supports the legacy update checker. Use the signed APK under Releases for an in-place update from Flow 1.3.72 or 1.3.74.
 
-Use the 1.3.74 patch with the original 1.3.67 APK. The root sources predate this release. The patch includes banner art and browser checks but no signing credentials.
-
-APK SHA-256 eb117dc1baf81a2d0b074a97014221fd7e74726ed45da24fc293804422e51f37
+APK SHA256 `f3c6c421d2b7ec2e781c862206736b444abd9f015e22adf32e6b08266981a50c`
