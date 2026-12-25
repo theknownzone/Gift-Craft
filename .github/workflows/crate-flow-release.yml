@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.82 Release
+name: Crate Flow 1.3.83 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.82
+      - crate-flow-v1.3.83
   workflow_dispatch:
 
 permissions:
@@ -42,11 +42,26 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.82 APK
+      - name: Patch and zipalign 1.3.83 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1382.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1382.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1383.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1383.py
+
+      - name: Check app identity and previous published certificate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.82
+          gh release download v1.3.82 -p CardCrate-Core-1.3.82.apk -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          echo '370d20b7f97c6c273afad96dabfba4cc34bc04067fdd3d089355d1e6763f3085  CardCrate-Core-1.3.82.apk' | sha256sum -c -
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --print-certs CardCrate-Core-1.3.82.apk > previous.txt
+          test "$(awk '/certificate SHA-256 digest:/ {print $NF}' previous.txt)" = ff39703105a883305c7c2ee2dcdf6c091f91546dfbf9c0146db812c1c024cdc8
+          "$tools/aapt" dump badging scratch/apk-1.3.83/CardCrate-Core-1.3.83-aligned.apk > identity.txt
+          grep "^package: name='app.mlai.crateflow' versionCode='87' versionName='1.3.83'" identity.txt
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -58,8 +73,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.82/CardCrate-Core-1.3.82-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.82.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.83/CardCrate-Core-1.3.83-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.83.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -80,44 +95,12 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.82
+          test "$CERT_SHA" = ff39703105a883305c7c2ee2dcdf6c091f91546dfbf9c0146db812c1c024cdc8
+
+      - name: Publish verified update
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import os, pathlib, textwrap
-          apk_sha = os.environ["apk_sha"]
-          apk_mb = os.environ["apk_mb"]
-          cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.82
-          - **In-app confirm modals (`confirm82`):** Replaced all 5 native `window.confirm()` dialogs (remove lock, reset vault, remove demo vouchers, add demo vouchers, clear all data) with a styled `role="alertdialog"` modal (Escape cancels, Enter confirms, `.btn--danger` for destructive actions). Zero `window.confirm`, `window.prompt`, or `window.alert` calls remain.
-          - **Insights `Dec spent` bar fixed:** `monthlySeries()` now includes closed/used cards with remaining value (matching the `Used` total card).
-          - **~13.3 MB lighter APK (`54.0 MB → {apk_mb} MB`):** Optimized all 49 oversized `dhun65/*.webp` intro frames from `1728×3072` to crisp `720×1280` WebP (`quality=74`) during CI build — zero features, intros, audio, or OCR removed.
-          - **Clean reproducible pipeline:** `crate-flow/build_1382.py` + GitHub Actions builds deterministically from the verified `v1.3.78` base APK. *(Note: `main` remains on `1.3.16` because the upstream `1.3.67` React/TSX source is not in GitHub.)*
-          - **All 1.3.79–1.3.81 fixes included:** Santa hat placement, no `9 / 12` banner counter, unclipped `View voucher` pill, original Zomato Express rail banner, tab-switch lag fixes, 19 alpha-cleaned 3D props, Edit stacking, Back/Escape layering, accurate usage %, `No expiry`, `Given to`, masked extension email, `inputMode="decimal"`, updater badge fix, dynamic CSV currency headers, distinct `Beauty` color, `croma78` electronics consistency, masked password modal, biometric toast, dock clearance, desktop `Vault health`, mobile scrollbar, `RECAP` confetti layering, and `edge78` perf skip.
-
-          *Skipped per request:* remaining Hindi strings.
-
-          ### Updating from 1.3.79 / 1.3.80 / 1.3.81
-          Signed with the **exact same permanent release key** — updates **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
-
-          ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 86`, `versionName 1.3.82`)
-          - Size: `{apk_mb} MB` (down from `54.0 MB`)
-          - APK SHA256: `{apk_sha}`
-          - Signer cert SHA256: `{cert_sha}`
-          - Schemes: APK Signature v2 + v3 verified
-          """
-          pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
-          PY
-          if gh release view v1.3.82 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.3.82 "$RUNNER_TEMP/CardCrate-Core-1.3.82.apk" -R "${{ github.repository }}" --clobber
-            gh release edit v1.3.82 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            gh release create v1.3.82 "$RUNNER_TEMP/CardCrate-Core-1.3.82.apk" \
-              -R "${{ github.repository }}" \
-              --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.82 · Lighter & Cleaner for Android" \
-              --latest \
-              --notes-file "$RUNNER_TEMP/notes.md"
-          fi
+          set -euo pipefail
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.82
+          gh release create v1.3.83 "$RUNNER_TEMP/CardCrate-Core-1.3.83.apk" --target "$GITHUB_SHA" --latest --title "Card Crate 1.3.83" --notes-file crate-flow/winter83/notes.md
