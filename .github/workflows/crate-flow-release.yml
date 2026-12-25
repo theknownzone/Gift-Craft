@@ -24,8 +24,6 @@ jobs:
         with:
           node-version: '22'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Download and verify base v1.3.78 APK
         env:
           GH_TOKEN: ${{ github.token }}
