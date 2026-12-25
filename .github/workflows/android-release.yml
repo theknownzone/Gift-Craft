@@ -5,9 +5,6 @@ name: Android release
 # anonymously, so no token ever ships in the APK.
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:
