@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.80 Release
+name: Crate Flow 1.3.81 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.80
+      - crate-flow-v1.3.81
   workflow_dispatch:
 
 permissions:
@@ -35,11 +35,11 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.80 APK
+      - name: Patch and zipalign 1.3.81 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1380.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1380.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1381.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1381.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -51,8 +51,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.80/CardCrate-Core-1.3.80-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.80.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.81/CardCrate-Core-1.3.81-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.81.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -71,7 +71,7 @@ jobs:
           echo "apk_sha=$APK_SHA" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.80
+      - name: Publish GitHub Release v1.3.81
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -79,36 +79,33 @@ jobs:
           import os, pathlib, textwrap
           apk_sha = os.environ["apk_sha"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's new in 1.3.80
-          - **Zomato Christmas Express banner:** Cozy twilight train-window artwork (plum cake, steaming kulhad chai, brass kettle, snowy mountain bridge) with crisp `zomato` pill, `CHRISTMAS EXPRESS`, live amount, expiry pill, gentle falling snow, and matching pine-garland topbar.
-          - **Cozy Christmas Search Bar:** Dark glossy search pill with soft white snow drift along the top rim, tilted transparent Santa hat, subtle falling snow dots, and frosted glass rim.
-          - **Clean 3D banner assets:** Stripped visible rectangular semi-transparent haze boxes from all 19 `studio0..8`, `layer0..7`, `fx15`, and `fx25` 3D assets (also trimmed APK from ~55.1 MB down to **~53.9 MB**!).
-          - **Compact carousel counter (`1 / 12`):** Replaces missing dots when you have 7+ vouchers, cleanly spaced below `View voucher →`.
-          - **Masked password modal:** Replaced plaintext `window.prompt()` for encrypted backup export/restore with an in-app `type="password"` modal (Show/Hide toggle + `Escape`).
-          - **Biometric error toast:** Replaced `window.alert()`.
-          - **Hindi Calendar header:** Localized month, spend label, and tap hint on Insights.
-          - **All 1.3.79 fixes included:** Edit stacking, Back/Escape layering, accurate usage %, `No expiry`, `Given to`, masked extension email, `inputMode="decimal"`, updater badge check, dynamic CSV currency headers, distinct `Beauty` color, `croma78` electronics consistency, dock clearance, desktop `Vault health` layout, mobile scrollbar, `RECAP` confetti layering, and `edge78` perf skip.
+          notes = f"""## What's fixed in 1.3.81
+          - **Santa hat fixed:** Positioned cleanly inside the top-left corner of the snow-capped search bar — zero screen-edge clipping and zero overlap with the search icon.
+          - **Removed `9 / 12` banner counter:** Restored the original clean `showcase__dots` behavior (no counter pill or stray dots).
+          - **Fixed `View voucher` pill clipping:** Full label always fits cleanly with proper spacing before the arrow circle.
+          - **Original Zomato rail banner restored:** Brought back the original animated Zomato Express rail banner (`express52` + `express53.webp`).
+          - **Tab-switch lag fixed:** Removed `backdrop-filter: blur` and `drop-shadow` filters causing WebView compositing stalls, trimmed snow dots to 8 lightweight particles, and paused snow/glow animations during `html.nav69` tab switches.
+          - **All 1.3.79 & 1.3.80 fixes included:** Clean alpha-stripped 3D assets (zero haze boxes!), Edit stacking, Back/Escape layering, accurate usage %, `No expiry`, `Given to`, masked extension email, `inputMode="decimal"`, updater badge fix, dynamic CSV currency headers, distinct `Beauty` color, `croma78` electronics consistency, masked password modal, biometric toast, Hindi Calendar header, dock clearance, desktop `Vault health` layout, mobile scrollbar, `RECAP` confetti layering, and `edge78` perf skip.
 
-          ### Updating from 1.3.79
-          Signed with the **exact same permanent release key** as `1.3.79` — this update appears **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
-          *(If you are still on `1.3.78`, export a backup, uninstall `1.3.78`, and install `CardCrate-Core-1.3.80.apk` once.)*
+          ### Updating from 1.3.79 / 1.3.80
+          Signed with the **exact same permanent release key** — updates **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 84`, `versionName 1.3.80`)
+          - Package: `app.mlai.crateflow` (`versionCode 85`, `versionName 1.3.81`)
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
           - Schemes: APK Signature v2 + v3 verified
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          if gh release view v1.3.80 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.3.80 "$RUNNER_TEMP/CardCrate-Core-1.3.80.apk" -R "${{ github.repository }}" --clobber
-            gh release edit v1.3.80 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          if gh release view v1.3.81 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.3.81 "$RUNNER_TEMP/CardCrate-Core-1.3.81.apk" -R "${{ github.repository }}" --clobber
+            gh release edit v1.3.81 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create v1.3.80 "$RUNNER_TEMP/CardCrate-Core-1.3.80.apk" \
+            gh release create v1.3.81 "$RUNNER_TEMP/CardCrate-Core-1.3.81.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.80 · Christmas Express for Android" \
+              --title "Card Crate 1.3.81 · Smooth Polish for Android" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
