@@ -1,0 +1,3 @@
+- 🌅 Auto lighting follows your phone’s clock. Tap Auto to switch scenes.
+- ❄️ A winter snow globe and new voucher reveals
+- ⚡ Lighter animation during fast navigation
