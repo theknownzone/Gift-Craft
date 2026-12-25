@@ -1,0 +1,3 @@
+- 🚂 Both Zomato trains preload their own artwork
+- ✨ Softer banner changes with a steady search bar
+- ⚡ Faster tab switching and less background animation
