@@ -90,7 +90,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/signing"
           APK_SHA="$(sha256sum "$SIGNED" | awk '{print $1}')"
           APK_MB="$(SIGNED_PATH="$SIGNED" python3 -c "import os; print(f'{os.path.getsize(os.environ[\"SIGNED_PATH\"])/1024/1024:.2f}')")"
-          CERT_SHA="$(grep -m1 'Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')"
+          CERT_SHA="$(grep 'certificate SHA-256 digest:' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')"
           echo "apk_sha=$APK_SHA" >> "$GITHUB_ENV"
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
