@@ -1,0 +1,114 @@
+name: Crate Flow 1.3.79 Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Download and verify base v1.3.78 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/scratch/apk-1.3.78"
+          gh release download v1.3.78 -R "${{ github.repository }}" \
+            -p "CardCrate-Core-1.3.78.apk" \
+            -D "$RUNNER_TEMP/scratch/apk-1.3.78" \
+            --clobber
+          echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
+
+      - name: Patch and zipalign 1.3.79 APK
+        run: |
+          # Replace hardcoded SDK path with runner's latest installed build-tools
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1379.py
+          SCRATCH="$RUNNER_TEMP/scratch" python3 crate-flow/build_1379.py
+
+      - name: Sign and verify APK with permanent release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PW: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PW: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.79/CardCrate-Core-1.3.79-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.79.apk"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/signing/release.p12" \
+            --ks-type PKCS12 \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "env:KS_PW" \
+            --key-pass "env:KEY_PW" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED" \
+            "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED" | tee "$RUNNER_TEMP/verify.txt"
+          rm -rf "$RUNNER_TEMP/signing"
+          APK_SHA="$(sha256sum "$SIGNED" | awk '{print $1}')"
+          CERT_SHA="$(grep -m1 'Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/verify.txt" | awk '{print $NF}')"
+          echo "apk_sha=$APK_SHA" >> "$GITHUB_ENV"
+          echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release v1.3.79
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          ## What's fixed in 1.3.79
+          - **Edit details fixed:** Edit modal now opens cleanly **on top** of the card drawer (\`z-index\` fix — previously hidden underneath).
+          - **Android Back / Escape fixed:** Filters, Edit, Lock Setup, CSV Import, and Spend Planner now respond properly to Back/Escape in topmost-first order (never closes the drawer behind Edit).
+          - **Accurate usage %:** Cards with \`originalValue > balance\` (even without spend-log entries, e.g. Amazon ₹2,500 of ₹3,000) now show the real percentage used instead of \`0% used\`, and 0% renders an empty bar.
+          - **No-expiry label fixed:** Fixed \`Exp no date · Infinityd left\` → \`No expiry\`.
+          - **Gifted card status:** \`Given to <recipient>.\` now stays visible after a card is marked given/used.
+          - **Privacy & clipboard:** Expired card extension email preview masks the voucher code (\`•••• XXXX\`) and uses the fallback clipboard helper when copying.
+          - **Decimal keyboards:** Money inputs (Add, Scan, Edit, Spend Planner) now use \`inputMode="decimal"\`.
+          - **Update checker fix:** Home "New release" badge only lights up after a valid APK download asset is confirmed.
+          - **Dynamic CSV headers:** CSV export uses your active currency code instead of hardcoded \`(INR)\`.
+          - **UI & performance polish:** Distinct \`Beauty\` donut color (\`#E07BE0\` vs \`Shopping\` \`#FF9CC4\`), consistent \`croma78\` artwork for Dell/HP/Lenovo/Asus/Acer, bottom dock padding so footer text is never clipped, desktop \`Vault health\` overlap fixed, mobile scrollbar hidden, \`RECAP\` confetti kept behind text, \`edge78\` skips hidden folder-grid canvases, Croma demo card attribution fixed, cleaner Hindi wording, and unused prop assets removed.
+
+          ### ⚠️ One-time install note (new permanent signing key)
+          The temporary key used for 1.3.78 (\`test.p12\`) was not saved in GitHub Secrets. **1.3.79 is signed with a new permanent release key** saved in GitHub Actions Secrets.
+          1. **Export a backup** in 1.3.78 Settings first.
+          2. **Uninstall** 1.3.78.
+          3. **Install** \`CardCrate-Core-1.3.79.apk\` and restore your backup.
+          From **1.3.79 onward**, every future update will show up inside the app and install **in-place without uninstalling**.
+
+          ### Verification
+          - Package: \`app.mlai.crateflow\` (\`versionCode 83\`, \`versionName 1.3.79\`)
+          - APK SHA256: \`${apk_sha}\`
+          - Signer cert SHA256: \`${cert_sha}\`
+          - Schemes: APK Signature v2 + v3 verified
+          NOTES
+          if gh release view v1.3.79 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.3.79 "$RUNNER_TEMP/CardCrate-Core-1.3.79.apk" -R "${{ github.repository }}" --clobber
+            gh release edit v1.3.79 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create v1.3.79 "$RUNNER_TEMP/CardCrate-Core-1.3.79.apk" \
+              -R "${{ github.repository }}" \
+              --target "${{ github.ref_name }}" \
+              --title "Card Crate 1.3.79 · Crate Flow for Android" \
+              --latest \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          fi
