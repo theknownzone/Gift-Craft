@@ -1,0 +1,110 @@
+/* Card Crate • full-bleed seasonal scenes */
+html body .app #main header.hero42[data-express]{
+ --arrow73:var(--accent79);--milk:var(--cream79);--radius:22px;--sky68:none;
+ background:linear-gradient(var(--cap),transparent 28%),url("/props/express83.webp") center bottom/100% auto no-repeat,var(--cap)!important
+}
+.hero42[data-express] .counter__find::before,.hero42[data-express]::before,.hero42[data-express]::after,.hero42[data-express] .showcase__dots{display:none!important}
+html body .app .hero42[data-express] .home-search{box-shadow:0 1px 13px color-mix(in srgb,var(--cream79) 34%,transparent)!important;transition:box-shadow .35s}
+html body .app #main header.hero42[data-express] .showcase__stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 38% 61% at 50% 30%,#03101fc7,transparent)}
+.hero42[data-express] .showcase__go:before{content:"";position:absolute;inset:-9px 0}
+.scene79{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.type79{position:absolute;inset:2% 21% auto;text-align:center;color:#fff7e8;text-shadow:0 2px 4px #080819;line-height:1.09}
+.type79>b{display:inline-block;background:linear-gradient(#ffffff28,transparent),var(--accent79);border:1px solid var(--gold79);padding:.7cqw 2.7cqw .9cqw;border-radius:9cqw;font:850 4.2cqw/1.05 Gabarito,sans-serif;letter-spacing:-.1cqw;color:white;box-shadow:0 2px 5px #13030166}
+.train79 b,.bolt79 b,.ship79 b{font-style:italic}
+.mode79 b,.ride79 b,.parcel79 b{background:none;border:0;box-shadow:none;font-size:5.3cqw}
+.mode79 b,.cinema79 b{letter-spacing:.25cqw}
+.ship79 b,.play79 b,.cinema79 b{border-radius:5px}
+.type79>div{font-weight:800;font-size:2.86cqw;letter-spacing:.24cqw;margin:1.9cqw 0 .5cqw;color:var(--gold79);text-transform:uppercase}
+.type79>strong{display:block;font-weight:850;letter-spacing:-.05em;line-height:1.08}
+.type79>small{display:inline-block;font-size:3.3cqw;font-weight:700;background:#07091885;padding:.5cqw 2cqw;border-radius:16px}
+.hero42[lang=hi] .type79>div{letter-spacing:0;font-size:3.3cqw}
+.hero42[data-express]{--accent79:#cc1735;--cream79:#ffe8ad;--gold79:#ffdf9d}
+.steam79{position:absolute;top:20%;left:74%;width:9%;height:34%;opacity:0;background:radial-gradient(ellipse closest-side,#ffedd66b,transparent)}
+@keyframes steam83{0%{opacity:0;transform:translateY(25%) scale(.35)}44%{opacity:.85}100%{opacity:0;transform:translate(-18%,-45%) scale(1.15)}}
+.hero42[data-winter] .flakes83{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6;mask-image:linear-gradient(90deg,#000 8%,#0003 38% 62%,#000 92%)}
+.flakes83:before,.flakes83:after{content:"";position:absolute;inset:-360px -40px 0;background:
+radial-gradient(circle at 15% 32%,#fffd .7px,transparent 1.6px),
+radial-gradient(circle at 74% 16%,#fffa .6px,transparent 1.4px),
+radial-gradient(circle at 43% 85%,#fffc 1px,transparent 1.9px),
+radial-gradient(circle at 87% 63%,#fff9 .6px,transparent 1.5px);background-size:112px 90px}
+.flakes83:after{background:radial-gradient(circle at 8% 14%,#fffc 1px,transparent 2.6px),radial-gradient(circle at 55% 52%,#fffa .9px,transparent 2.2px),radial-gradient(circle at 79% 76%,#fffb 1.3px,transparent 3px);background-size:167px 180px}
+@keyframes drift83{from{transform:translate3d(0,0,0)}25%{transform:translate3d(12px,90px,0)}75%{transform:translate3d(-9px,270px,0)}to{transform:translate3d(0,360px,0)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .flakes83:before{animation:drift83 13s linear infinite}
+ html:not([data-motion=reduced]) .flakes83:after{animation:drift83 7s -3s linear infinite}
+ html:not([data-motion=reduced]) .hero42 .steam79{animation:steam83 3.8s ease-out infinite}
+}
+:is(html.nav69,[inert],.offstage,.silk-hidden) .flakes83:before,:is(html.nav69,[inert],.offstage,.silk-hidden) .flakes83:after,:is(html.nav69,[inert],.offstage,.silk-hidden) .steam79{animation-play-state:paused!important}
+html body .app #main header.hero42[data-winter] .counter__find{position:relative!important;overflow:visible!important;z-index:9!important}
+html body .app #main header.hero42[data-winter] form.home-search.wallet-glow{border-radius:17px!important;overflow:visible!important;box-shadow:0 0 0 1px #b2ccdc80,0 4px 10px #02020e66!important;background:#16161b!important}
+html body .app #main header.hero42[data-winter] form.home-search.wallet-glow input#home-search{border-radius:17px!important;background:radial-gradient(ellipse 13% 96% at right top,#889cb143,transparent),radial-gradient(ellipse 8% 75% at left bottom,#c9deed35,transparent),#16161b!important;color:#fff!important}
+html body .app #main .hero42[data-winter] .wallet-glow .wg-edge{display:none!important}
+html body .app #main header.hero42[data-winter] .wallet-glow:before,html body .app #main header.hero42[data-winter] .wallet-glow:after{content:""!important;position:absolute!important;display:block!important;pointer-events:none!important;z-index:8!important;transform:none!important;filter:none!important;animation:none!important;opacity:1!important}
+html body .app #main header.hero42[data-winter] .wallet-glow:before{inset:-5px 11px auto 11px!important;width:auto!important;height:7px!important;background:linear-gradient(#fff,#d4e5f8)!important;clip-path:polygon(0 96%,4% 44%,12% 38%,17% 58%,23% 31%,28% 52%,34% 42%,39% 54%,45% 33%,51% 58%,56% 36%,61% 47%,66% 21%,72% 47%,78% 33%,83% 51%,91% 40%,96% 56%,100% 100%)}
+html body .app #main header.hero42[data-winter] .wallet-glow:after{inset:-25px auto auto -9px!important;width:48px!important;height:44px!important;background:url(/props/hat83.webp) center/contain no-repeat!important}
+html body .app #main header.hero42[data-winter] .counter__find{padding-top:22px!important}
+html body .app #main header.hero42[data-winter] .flakes83{z-index:7}
+html body .app #main header.hero42[data-winter] form.wallet-glow:focus-within{outline:2px solid #b7eafa;outline-offset:1px}
+html body .app #main .settings-list details[open]{--rule83:color-mix(in srgb,currentColor 12%,transparent);overflow-wrap:anywhere}
+html body .app #main .settings-list details[open] :is(.prefs-content,.setting-row,.data-row,.updates__alerts,.updates__row,.sample,.setting-note,.data-rows){min-width:0;border-block:0!important;box-shadow:none!important;background-image:none!important}
+html body .app #main .settings-list details[open] .prefs-content{padding:4px 14px 14px!important;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+html body .app #main .settings-list .prefs-content>:is(.setting-row,.setting-note,.sample,.data-rows,.updates),html body .app #main .settings-list .data-row{margin:0!important;padding:14px 2px!important}
+html body .app #main .settings-list details[open] .prefs-content>*+*,html body .app #main .settings-list details[open] .data-row+.data-row,html body .app #main .settings-list details[open] .updates__alerts{border-top:1px solid var(--rule83)!important}
+html body .app #main .settings-list details[open] :is(.setting-row,.data-row){gap:10px!important;align-items:center}
+html body .app #main .settings-list :is(.setting-row__control,.setting-row__text,.data-row__text,.updates__installed){min-width:0;max-width:100%;line-height:1.4}
+html body .app #main .settings-list :is(.setting-row__hint,.data-row__hint,.settings-group__blurb){display:block;line-height:1.4;margin-top:3px}
+html body .app #main .settings-list .segmented{padding:4px!important;gap:3px;flex-wrap:wrap}
+html body .app #main .settings-list .segmented button{border-radius:16px!important;min-height:36px;flex:1 0 auto}
+html body .app #main .settings-list .updates75 .notes75{background:color-mix(in srgb,#799ae6 9%,transparent)!important;border:1px solid var(--rule83)!important;border-radius:16px;padding:13px!important;margin:12px 0;line-height:1.4}
+html body .app #main .settings-list .updates75 .notes75 ul{margin:8px 0 0!important;padding:0!important;display:grid;gap:8px}
+html body .app #main .settings-list .updates75 .notes75 li{list-style:none;display:flex;gap:9px;line-height:1.38;font-size:14px;margin:0!important;padding:0!important}
+html body .app #main .settings-list .updates75 .notes75 li:before{content:"";flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#dc8e3c;margin-top:7px;position:static}
+@media(max-width:420px){
+html body .app #main .settings-list details[open] .setting-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+html body .app #main .settings-list details[open] .setting-row__control{justify-self:stretch;width:100%;margin:0!important}
+html body .app #main .settings-list details[open] .updates__row{flex-wrap:wrap;gap:10px}
+}
+/* Keep each group a single surface with clear section breaks. */
+html body .app #main .settings-list details[open] .prefs-content>*{border-radius:0!important;box-shadow:none!important;border-inline:0!important}
+html body .app #main .settings-list details[open] .prefs-content>.settings-sub-title,
+html body .app #main .settings-list details[open] .prefs-content>.settings-sub-title+*{border-top:0!important}
+html body .app #main .settings-list details[open] .prefs-content>.settings-sub-title{
+  font-weight:700;font-family:inherit;font-size:13px;line-height:1.5;letter-spacing:.02em;color:var(--ink);text-transform:none;
+  padding:10px 12px!important;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:10px!important;
+  margin:6px 0 0!important;border:0!important;height:auto!important}
+html body .app #main .settings-list details[open] .prefs-content>.privacy-tools{padding:0!important;margin:0!important;border:0!important;background:none!important}
+html body .app #main .privacy-tools button{padding:6px 2px!important;font-size:15px;line-height:1.35}
+html body .app #main .privacy-tools button[aria-pressed=false] b{background:color-mix(in srgb,currentColor 9%,transparent);color:var(--ink-soft)}
+html body .app #main .privacy-tools p{margin:0 2px 14px;line-height:1.46}
+html body .app #main .privacy-tools p+button{padding-top:13px!important;border-top:1px solid var(--rule83)}
+html body .app #main .settings-list .setting-row--tap .switch__word{display:none!important}
+html body .app #main .settings-list .setting-row--tap .switch{width:56px!important;min-width:56px!important}
+html body .app #main .settings-list .updates75 .notes75 li:before{display:none}
+html body .app #main .settings-list .updates75 .notes75 li{align-items:flex-start;gap:10px;display:grid;grid-template-columns:24px 1fr}
+.notes75 li>span:first-child{display:grid;place-items:center;height:24px;border-radius:7px;background:color-mix(in srgb,currentColor 7%,transparent);font-size:15px}
+.notes75 li>span+span{padding-top:2px}
+.drift84{display:none}
+html body .app #main header.hero42[data-winter] .wallet-glow:before{display:none!important}
+.hero42[data-winter] .drift84{display:flex;position:absolute;bottom:calc(100% - 25px);left:10%;width:84%;height:16px;pointer-events:none;z-index:7}
+.drift84 i{display:block;width:20.2%;margin-left:-.2%;background:url(/props/snow84.webp) 0 50%/500% 500% no-repeat;transform-origin:bottom;--delay:0s;--rot:5deg}
+.drift84 i:nth-child(2){background-position:25% 50%;--delay:.11s;--rot:-8deg}
+.drift84 i:nth-child(3){background-position:50% 50%;--delay:.24s}
+.drift84 i:nth-child(4){background-position:75% 50%;--delay:.19s;--rot:-6deg}
+.drift84 i:nth-child(5){background-position:100% 50%;--delay:.06s}
+@keyframes bank84{
+ 0%{transform:scaleY(.23);opacity:.7}
+ 67%,78%{transform:scaleY(1);opacity:1;animation-timing-function:cubic-bezier(.45,0,.84,.52)}
+ 84%{transform:translateY(11px) rotate(var(--rot));opacity:.98;animation-timing-function:ease-in}
+ 92%{transform:translateY(83px) rotate(calc(var(--rot)*3));opacity:0}
+ 93%{transform:scaleY(.12);opacity:0}
+ 100%{transform:scaleY(.23);opacity:.7}
+}
+@media(prefers-reduced-motion:no-preference){
+html:not([data-motion=reduced]) .drift84 i{animation:bank84 9s calc(-4s + var(--delay)) infinite linear}
+}
+html body .app #main header.hero42[data-winter] .counter__find:focus-within .drift84 i{animation:none;transform:scaleY(.4)}
+html body .app #main header.hero42[data-winter] .wallet-glow:after{z-index:9!important}
+:is(html.nav69,[inert],.offstage,.silk-hidden) .drift84 i{animation-play-state:paused!important}
+html body .app .dock__link{touch-action:manipulation;transition-property:color,background-color,transform!important;transition-duration:80ms!important}
+html body .app .cached64:not([inert])>.page{animation:none!important;transition:none!important}
+@media (hover:none){html body .app #main .settings-list .setting-row--tap:not(:active){background:transparent!important}}
