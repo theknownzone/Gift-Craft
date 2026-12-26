@@ -345,22 +345,22 @@ sub(
 )
 sub(
     'status:f===0?"used":l.status,spends:[v,...qo(l)]}',
-    'status:f===0?"used":l.status,usedAt:f===0?(l.usedAt||na(r)):l.usedAt,spends:[v,...qo(l)]}',
+    'status:f===0?"used":l.status,usedAt:f===0?(na(r)):l.usedAt,spends:[v,...qo(l)]}',
     'stamp usedAt on spend reaching 0',
 )
 sub(
     'status:"used",closeKind:"claim"}}',
-    'status:"used",closeKind:"claim",usedAt:l.usedAt||na(i)}}',
+    'status:"used",closeKind:"claim",usedAt:na(i)}}',
     'stamp usedAt on claim in full',
 )
 sub(
     'status:"used",closeKind:"unknown"}}',
-    'status:"used",closeKind:"unknown",usedAt:l.usedAt||na()}}',
+    'status:"used",closeKind:"unknown",usedAt:na()}}',
     'stamp usedAt on close unknown',
 )
 sub(
     'givenTo:R,status:"used",note:`${je.note}${je.note?" · ":""}given to ${R}`.trim()}',
-    'givenTo:R,status:"used",usedAt:je.usedAt||na(),note:`${je.note}${je.note?" · ":""}given to ${R}`.trim()}',
+    'givenTo:R,status:"used",usedAt:na(),note:`${je.note}${je.note?" · ":""}given to ${R}`.trim()}',
     'stamp usedAt on gift forward',
 )
 
@@ -390,21 +390,16 @@ sub(
 auto_arch_js = (
     'archiveNow89=k.useCallback((targets)=>{'
     'if(!targets.length)return;'
-    'const ids=new Set(targets.map(c=>c.id)),prev=new Map(targets.map(c=>[c.id,c.status]));'
-    'b(R=>R.map(c=>ids.has(c.id)?{...c,status:"archived"}:c));'
-    'Re(targets.length===1?"1 card archived":targets.length+" cards archived","ok","Find in Shelf → Archived",()=>{b(R=>R.map(c=>prev.has(c.id)?{...c,status:prev.get(c.id)}:c))})'
+    'const chosen=new Set(targets),undo=new Map();'
+    'b(R=>archiveRows89(R,chosen,undo));'
+    'Re(targets.length===1?"1 card archived":targets.length+" cards archived","ok","Find in Shelf → Archived",()=>{b(R=>R.map(c=>undo.get(c)||c))})'
     '},[Re]),'
-    'autoArchRef89=k.useRef(""),'
     '_archEff89=k.useEffect(()=>{'
     'if(x||at||!Bn.current)return;'
-    'const uDays=Number(h.autoArchiveUsedDays)||0,eDays=Number(h.autoArchiveExpiredDays)||0;'
-    'if(!uDays&&!eDays)return;'
-    'const elig=eligibleArchive89(m,kl,uDays,eDays);'
-    'if(!elig.length)return;'
-    'const sig=uDays+":"+eDays+":"+elig.map(c=>c.id).sort().join(",");'
-    'if(autoArchRef89.current===sig)return;'
-    'autoArchRef89.current=sig;'
-    'archiveNow89(elig)'
+    'const elig=eligibleArchive89(m,kl,h.autoArchiveUsedDays,h.autoArchiveExpiredDays);'
+    'let cancelled=false;'
+    'archiveGrace89(elig,()=>cancelled).then(ready=>{if(!cancelled&&ready.length)archiveNow89(ready)}).catch(()=>{});'
+    'return ()=>{cancelled=true}'
     '},[x,at,m,kl,h.autoArchiveUsedDays,h.autoArchiveExpiredDays,archiveNow89]),'
 )
 sub(
@@ -479,7 +474,7 @@ function snoozeBackup89(days=3){
  try{window.dispatchEvent(new Event("cc-backup89"))}catch{}
 }
 function clearBackup89(){
- try{localStorage.removeItem(BK_KEY89)}catch{}
+ try{localStorage.removeItem("cc.archiveWait89");localStorage.removeItem(BK_KEY89)}catch{}
  try{window.dispatchEvent(new Event("cc-backup89"))}catch{}
 }
 function useBackup89(){
@@ -615,26 +610,58 @@ function RemindEnhance89({settings,cards,onChange,hi}){
   n.jsx("p",{className:"rem89__preview",role:"status",children:preview})
  ]});
 }
-function usedAgeDays89(c){
- const ref=(/^\d{4}-\d{2}-\d{2}$/.test(c.usedAt||"")?c.usedAt:null)||(c.spends&&c.spends[0]&&c.spends[0].at?c.spends[0].at.slice(0,10):null)||c.addedAt||"";
- if(!/^\d{4}-\d{2}-\d{2}$/.test(ref))return 0;
- const d=Date.parse(na()+"T00:00:00")-Date.parse(ref+"T00:00:00");
- return Number.isFinite(d)?Math.max(0,Math.floor(d/86400000)):0;
+function archiveRows89(rows,chosen,undo){
+ return rows.map(c=>{
+  if(!chosen.has(c))return c;
+  const archived={...c,status:"archived"};
+  undo.set(archived,c);
+  return archived;
+ });
+}
+async function archiveGrace89(cards,cancelled){
+ const key="cc.archiveWait89";
+ if(!cards.length){localStorage.removeItem(key);return []}
+ const old=JSON.parse(localStorage.getItem(key)||"{}")||{};
+ const now=Date.now(),pending={},ready=[];
+ const enc=new TextEncoder();
+ const hashes=await Promise.all(cards.map(async c=>{
+  const bytes=enc.encode(JSON.stringify([c.id,c.status,c.addedAt,c.status==="used"?c.usedAt:c.expiry]));
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+ }));
+ if(cancelled())return [];
+ hashes.forEach((id,i)=>{
+  const since=old[id];
+  if(Number.isSafeInteger(since)&&since>0&&since<=now){
+   if(now-since>=86400000)ready.push(cards[i]);
+   else pending[id]=since;
+  }else pending[id]=now;
+ });
+ localStorage.setItem(key,JSON.stringify(pending));
+ return ready;
 }
 function eligibleArchive89(cards,isDemo,usedDays,expDays){
+ const ids=new Set(),duplicates=new Set();
+ for(const c of cards||[]){
+  if(!c)continue;
+  if(ids.has(c.id))duplicates.add(c.id);
+  ids.add(c.id);
+ }
  return (cards||[]).filter(c=>{
-  if(isDemo&&isDemo(c))return!1;
-  if(usedDays>0&&c.status==="used"&&usedAgeDays89(c)>=usedDays)return!0;
-  if(expDays>0&&c.status==="active"&&validExpiry89(c)){
-   const d=qe(c.expiry);
-   if(Number.isFinite(d)&&d<=-expDays)return!0;
-  }
-  return!1;
+  if(!c||!c.id||duplicates.has(c.id)||(isDemo&&isDemo(c)))return false;
+  const used=c.status==="used";
+  const days=used?usedDays:expDays;
+  if(!(used?[7,14,30]:[7,30]).includes(days))return false;
+  if(!used&&(c.status!=="active"||!validExpiry89(c)))return false;
+  if(!validExpiry89({expiry:c.addedAt}))return false;
+  if(used&&!validExpiry89({expiry:c.usedAt}))return false;
+  const added=qe(c.addedAt),event=qe(used?c.usedAt:c.expiry);
+  return Number.isInteger(added)&&Number.isInteger(event)&&added<=-days&&event<=-days;
  });
 }
 function Housekeep89({settings,cards,isDemo,onChange,onArchiveNow,hi}){
- const uDays=Number(settings.autoArchiveUsedDays)||0;
- const eDays=Number(settings.autoArchiveExpiredDays)||0;
+ const uDays=[7,14,30].includes(settings.autoArchiveUsedDays)?settings.autoArchiveUsedDays:0;
+ const eDays=[7,30].includes(settings.autoArchiveExpiredDays)?settings.autoArchiveExpiredDays:0;
  const elig=k.useMemo(()=>eligibleArchive89(cards,isDemo,uDays,eDays),[cards,isDemo,uDays,eDays]);
  return n.jsxs("div",{className:"hk89",children:[
   n.jsx("p",{className:"hk89__title",children:hi?"ऑटो-आर्काइव (शेल्फ़ साफ़ रखें)":"Auto-archive (keep Shelf clean)"}),
@@ -647,6 +674,7 @@ function Housekeep89({settings,cards,isDemo,onChange,onArchiveNow,hi}){
    n.jsx("div",{className:"chip-grid",children:[0,7,30].map(d=>n.jsx("button",{type:"button",className:"chip"+(eDays===d?" is-on":""),"aria-pressed":eDays===d,onClick:()=>onChange({autoArchiveExpiredDays:d}),children:d===0?(hi?"बंद":"Off"):d+"d"},d))})
   ]}),
   n.jsx("p",{className:"hk89__note",children:(uDays||eDays)?(elig.length?(elig.length+" "+(hi?"कार्ड आर्काइव के लिए तैयार":"voucher"+(elig.length===1?"":"s")+" ready to archive")):(hi?"सभी पुराने कार्ड पहले से साफ़ हैं।":"Shelf is clean — nothing eligible yet.")):(hi?"बंद है · डेमो कार्ड कभी ऑटो-आर्काइव नहीं होते।":"Off · Demo vouchers are never auto-archived.")}),
+  (uDays||eDays)?n.jsx("p",{className:"hk89__note",children:hi?"अपने आप आर्काइव होने से पहले कम से कम 24 घंटे मिलेंगे। अभी आर्काइव करने पर इंतज़ार नहीं होगा।":"Automatic moves wait at least 24 hours after eligibility is detected. Archive now skips the wait."}):null,
   elig.length>0&&n.jsx("button",{type:"button",className:"btn hk89__btn",onClick:()=>onArchiveNow&&onArchiveNow(elig),children:hi?"अभी आर्काइव करें ("+elig.length+")":"Archive "+elig.length+" now"})
  ]});
 }
