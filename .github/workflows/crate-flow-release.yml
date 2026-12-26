@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.88 Release
+name: Crate Flow 1.3.89 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.88
+      - crate-flow-v1.3.89
   workflow_dispatch:
 
 permissions:
@@ -42,11 +42,11 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.88 APK
+      - name: Patch and zipalign 1.3.89 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1388.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1388.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1389.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1389.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -58,8 +58,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.88/CardCrate-Core-1.3.88-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.88.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.89/CardCrate-Core-1.3.89-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.89.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -81,7 +81,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.88
+      - name: Publish GitHub Release v1.3.89
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -90,21 +90,17 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.88
-          - **Status bar sky-color sync:** Fixed `<header>` reading an empty inline `--sky86` instead of `.app` — Android status bar now matches Morning / Sunset / Night / Auto.
-          - **Crash guard in `reveal86()`:** Added null check on `stage.firstElementChild` before calling `.matches(...)`.
-          - **IST/local date fix:** `Daylight86` festive snow-globe check now uses local calendar day instead of UTC.
-          - **Removed duplicate `data-express` attribute** on `<header>`.
-          - **Lighter New Year `2027` banner (`year87`):** Removed GPU `filter: blur(...)` on bokeh orbs and the blurred duplicate `year87.webp` mask layer; trimmed rising sparkles from `8` to `4` along outer edges (`z-index: 1`) behind the countdown pill (`z-index: 3`), hidden on `lite86`.
-          - **Smoother Zomato rail & winter search:** Removed `.fare53` `drop-shadow` + blank initial delay on `@keyframes land53`, fixed `.flip53` stacking (`z-index: 2`, `preserve-3d`), and paused `.drift84` snow cells on `lite86`.
-          - **Clean Settings `App updates` tile (`390px`):** Full-width collapsed tile on narrow screens — zero awkward wrap or `"Version, ..."` truncation.
-          - **All `1.3.79–1.3.87` features & fixes preserved:** `confirm82`, `pwPrompt80`, Insights `Dec spent` bar, New Year `2027` countdown, `Daylight86` switcher, both Zomato scenes, winter search bar, `content-visibility: auto`, `prepare86`, delayed OCR warm-up, and clean alpha cutouts.
+          notes = f"""## What's new in 1.3.89
+          - **Smart Backup Reminder Nudge:** Automatically tracks real (non-demo) backups, shows a compact Home nudge when overdue (`7d` / `14d` / `30d`), missing, or new vouchers are unsaved (with `Save now` + 3-day `Later` snooze), and adds a live **Backup health** panel in Settings → Import & backup.
+          - **Enhanced Expiry Reminders:** Added 1-tap presets (`Early`, `Balanced`, `Minimal`, `Off`), **Morning delivery** slot pills (`7 AM`, `9 AM`, `10 AM`) wired to quiet-hours end, and a live **Next alert** + 7-day preview line.
+          - **Smart Auto-Archive (opt-in, with Undo):** Stamps `usedAt` on all `used` transitions, adds **Used cards** (`Off` / `7d` / `14d` / `30d`) and **Expired cards** (`Off` / `7d` / `30d`) auto-archive controls (never touches demo cards), plus a 1-tap **`Archive N now`** button with Undo toast.
+          - **All `1.3.79–1.3.88` fixes preserved:** `sky86` status-bar sync, `reveal86()` null guard, IST local date check, zero-blur New Year `2027` banner, smooth Zomato rail & winter search bar, `Settings #set-updates` layout, `confirm82` modals, `pwPrompt80`, Insights `Dec spent`, and clean alpha cutouts.
 
-          ### Updating from 1.3.79–1.3.87
+          ### Updating from 1.3.79–1.3.88
           Signed with the **exact same permanent release key** — updates **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 92`, `versionName 1.3.88`)
+          - Package: `app.mlai.crateflow` (`versionCode 93`, `versionName 1.3.89`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -112,14 +108,14 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          if gh release view v1.3.88 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.3.88 "$RUNNER_TEMP/CardCrate-Core-1.3.88.apk" -R "${{ github.repository }}" --clobber
-            gh release edit v1.3.88 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          if gh release view v1.3.89 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.3.89 "$RUNNER_TEMP/CardCrate-Core-1.3.89.apk" -R "${{ github.repository }}" --clobber
+            gh release edit v1.3.89 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create v1.3.88 "$RUNNER_TEMP/CardCrate-Core-1.3.88.apk" \
+            gh release create v1.3.89 "$RUNNER_TEMP/CardCrate-Core-1.3.89.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.88 · Bug Fixes & Smooth Polish" \
+              --title "Card Crate 1.3.89 · Backup Nudge, Smart Reminders & Auto-Archive" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
