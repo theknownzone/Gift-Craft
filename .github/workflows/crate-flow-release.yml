@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.91 Release
+name: Crate Flow 1.3.92 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.91
+      - crate-flow-v1.3.92
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
           python-version: '3.12'
 
       - name: Test reminders and archive
-        run: node crate-flow/test_reminders.cjs crate-flow/build_1391.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_1392.py
 
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
@@ -45,11 +45,11 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.91 APK
+      - name: Patch and zipalign 1.3.92 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1391.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1391.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1392.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1392.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -61,8 +61,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.91/CardCrate-Core-1.3.91-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.91.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.92/CardCrate-Core-1.3.92-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.92.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -84,16 +84,16 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.91
+      - name: Publish GitHub Release v1.3.92
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh release view --json tagName -q .tagName)" = v1.3.90
-          gh release download v1.3.90 -p "CardCrate-Core-1.3.90.apk" -D "$RUNNER_TEMP"
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.91
+          gh release download v1.3.91 -p "CardCrate-Core-1.3.91.apk" -D "$RUNNER_TEMP"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          old="$RUNNER_TEMP/CardCrate-Core-1.3.90.apk"
-          new="$RUNNER_TEMP/CardCrate-Core-1.3.91.apk"
+          old="$RUNNER_TEMP/CardCrate-Core-1.3.91.apk"
+          new="$RUNNER_TEMP/CardCrate-Core-1.3.92.apk"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$old" > "$RUNNER_TEMP/previous.txt"
           grep -F "certificate SHA-256 digest: $cert_sha" "$RUNNER_TEMP/previous.txt"
           for apk in "$old" "$new"; do
@@ -101,12 +101,12 @@ jobs:
           done
           cat "$RUNNER_TEMP/versions.txt"
           test "$(cut -d "'" -f 2 "$RUNNER_TEMP/versions.txt" | sort -u | wc -l)" = 1
-          test "$(head -1 "$RUNNER_TEMP/versions.txt" | cut -d "'" -f 4)" -lt 95
-          tail -1 "$RUNNER_TEMP/versions.txt" | grep "versionCode='95' versionName='1.3.91'"
+          test "$(head -1 "$RUNNER_TEMP/versions.txt" | cut -d "'" -f 4)" -lt 96
+          tail -1 "$RUNNER_TEMP/versions.txt" | grep "versionCode='96' versionName='1.3.92'"
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          - 📌 Hold a voucher cover to pin it. Find pinned cards and upcoming expiries on Home.
-          - 🎟️ Pull down to refresh your wallet and see new balance and Used animations.
-          - ⚡ Smoother tab feedback and lighter Shelf loading.
+          - 🎟️ Pull down on Home or Shelf to stretch the ticket and refresh your wallet.
+          - ✨ A light sweep replaces the refresh popup.
+          - 🫳 Short pulls settle back without refreshing.
           NOTES
-          gh release create v1.3.91 "$new" --target "${{ github.sha }}" --title "Card Crate 1.3.91 · Quick access and smoother navigation" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create v1.3.92 "$new" --target "${{ github.sha }}" --title "Card Crate 1.3.92 · Elastic pull-to-refresh" --latest --notes-file "$RUNNER_TEMP/notes.md"
           gh release view --json tagName,assets --jq '{tagName,files:[.assets[].name]}'
