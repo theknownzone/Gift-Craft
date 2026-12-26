@@ -1,0 +1,3 @@
+- 🎆 New Year countdown with golden highlights
+- 🕛 A midnight greeting on 1 January
+- 🎁 Open your Shelf straight from the banner
