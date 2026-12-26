@@ -51,3 +51,54 @@ jobs:
           sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1391.py
           SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1391.py
 
+      - name: Mobile Chrome gesture and navigation tests
+        run: |
+          pip install playwright
+          python -m http.server 8099 --bind 127.0.0.1 --directory "$RUNNER_TEMP/scratch/apk-1.3.91/assets" >/dev/null 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+           b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+           page=b.new_page(viewport={'width':360,'height':740},has_touch=True,is_mobile=True)
+           page.set_content('<meta name="viewport" content="width=device-width"><main id="main"><div class="page" style="height:2000px"><article data-pin91="1"><button class="vtk__cover" style="height:90px;width:300px">card</button></article></div></main><nav class="dock"><button class="dock__link" aria-current="page">Home</button><button class="dock__link">Shelf</button></nav>')
+           src=open("crate-flow/build_1391.py").read().split("# Core quick actions")[1]
+           page.add_style_tag(content=src.split('flow_css+="\\n"+r"""')[1].split('"""')[0])
+           page.add_script_tag(content=src.split('js+="\\n;"+r"""')[1].split('"""')[0])
+           page.evaluate('''()=>{window.wo=()=>scrollY;window.counts=[0,0,0];gestures91(()=>counts[0]++,()=>counts[1]++);dock91();document.querySelector("article").onclick=()=>counts[2]++}''')
+           c=page.context.new_cdp_session(page)
+           def t(kind,y=0):
+            c.send("Input.dispatchTouchEvent",dict(type='touch'+kind,touchPoints=[dict(x=110,y=y)] if y else []))
+           t('Start',40);page.wait_for_timeout(620);t('End');page.wait_for_timeout(100)
+           print('hold',page.evaluate('counts'))
+           t('Start',200)
+           for i in range(210,340,10):t('Move',i)
+           t('End');page.wait_for_timeout(100)
+           print('pull',page.evaluate('counts'))
+           t('Start',200);t('Move',210);t('End');page.wait_for_timeout(100)
+           print('short',page.evaluate('counts'))
+           page.evaluate('feedback91(false)')
+           page.wait_for_timeout(900)
+           assert not page.locator('.cc91-stamp').count()
+          
+           assert page.evaluate('counts')==[1,1,0]
+           errors=[]
+           page.on("pageerror",lambda e:errors.append(str(e)))
+           page.goto("http://127.0.0.1:8099")
+           page.wait_for_timeout(1800)
+           for _ in range(6):
+            if page.locator('.dock__link:visible').count() and page.locator('.cc91-glow').count(): break
+            print('intro',page.locator('body').inner_text()[:130])
+            skip=page.get_by_role("button",name=__import__('re').compile('skip|continue|get started|start fresh|next|let.s go',__import__('re').I))
+            if skip.count(): skip.first.click(timeout=3000)
+            page.wait_for_timeout(1100)
+           print("dashboard",page.locator('body').inner_text()[:250],errors[:2])
+           assert not errors
+           page.wait_for_selector('.dock__link',timeout=5000)
+           for i in [1,2,3,0]*4:
+            item=page.locator(".dock__link").nth(i)
+            item.tap(timeout=2500)
+            page.wait_for_function('(i)=>document.querySelectorAll(".dock__link")[i].getAttribute("aria-current")==="page"',arg=i,timeout=1800)
+           assert page.locator('.cc91-glow').count()==1
+           assert not errors,errors
+           print("16 tab changes OK")
+          PY
