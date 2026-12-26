@@ -29,7 +29,7 @@ jobs:
           python-version: '3.12'
 
       - name: Test reminders and archive
-        run: node crate-flow/test_reminders.cjs crate-flow/build_1390.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_1391.py
 
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
@@ -45,11 +45,9 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Check component bindings
+      - name: Patch and zipalign 1.3.91 APK
         run: |
-          python3 - <<'PY'
-          import zipfile,os,re
-          s=zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk').read('assets/assets/index-Dyx7zvkd.js').decode()
-          for p in ['purse38','Purse38','Ee(r.', 'function Belt38','function ccFeatured','function useDay36','function b5(', 'function hx(', 'children:Ee(', 'Ko=k.useCallback','function _y(']:
-           for m in list(re.finditer(re.escape(p),s))[:7]:print('BIND',s[m.start()-135:m.end()+710].replace('\n',' '))
-          PY
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1391.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1391.py
+
