@@ -539,7 +539,7 @@ function BackupHealth89({settings,cards,isDemo,onChange,onBackupEncrypted,hi}){
  let line;
  if(!s.realCount)line=hi?"सिर्फ़ डेमो या खाली वॉल्ट — असली वाउचर जुड़ते ही ट्रैक होगा।":"No real vouchers yet — backup tracking starts automatically.";
  else if(!s.hasBk)line=hi?"अभी तक कोई बैकअप नहीं · "+s.realCount+" वाउचर असुरक्षित":"No backup yet · "+s.realCount+" voucher"+(s.realCount===1?"":"s")+" unprotected";
- else line=(s.daysSince===0?(hi?"आज सेव किया":"Saved today"):(s.daysSince+"d ago"))+" · "+(s.kind==="encrypted"?(hi?"एन्क्रिप्टेड":"Encrypted"):(hi?"प्लेन JSON":"Plain JSON"))+(s.newCards>0?(" · +"+s.newCards+" new"):(" · "+s.realCount+" safe"));
+ else line=(s.daysSince===0?(hi?"आज सेव किया":"Saved today"):(s.daysSince+"d ago"))+" · "+(s.kind==="encrypted"?(hi?"एन्क्रिप्टेड":"Encrypted"):(hi?"प्लेन JSON":"Plain JSON"))+(s.newCards>0?(" · +"+s.newCards+" new"):(hi?" · बदलाव के बाद फिर सेव करें":" · Back up again after edits"));
  return n.jsxs("div",{className:"bkhealth89",children:[
   n.jsxs("div",{className:"bkhealth89__top",children:[
    n.jsx("span",{className:"bkhealth89__dot is-"+(s.realCount?s.level:"empty"),"aria-hidden":true}),
@@ -555,6 +555,36 @@ function BackupHealth89({settings,cards,isDemo,onChange,onBackupEncrypted,hi}){
   s.realCount>0&&s.level==="warn"&&n.jsx("button",{type:"button",className:"btn btn--primary bkhealth89__cta",onClick:()=>onBackupEncrypted&&onBackupEncrypted(),children:hi?"एन्क्रिप्टेड बैकअप लें":"Save encrypted backup"})
  ]});
 }
+function validExpiry89(c){
+ if(!c||c.noExpiry||!/^\d{4}-\d{2}-\d{2}$/.test(c.expiry))return false;
+ const d=new Date(c.expiry+"T12:00:00Z");
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===c.expiry;
+}
+function permission89(){
+ try{
+  if(window.CrateAlerts)return window.CrateAlerts.allowed()===true;
+  if(typeof Notification!=="undefined")return Notification.permission==="granted";
+ }catch{}
+ return null;
+}
+function reminderPreview89(settings,cards,permission,hi){
+ if(!settings.notifications)return hi?"रिमाइंडर बंद हैं। पहले इन्हें चालू करें।":"Reminders are off. Turn them on to receive alerts.";
+ const days=[...new Set(Array.isArray(settings.reminderDays)?settings.reminderDays:[])].filter(d=>Number.isInteger(d)&&d>=0&&d<=365);
+ if(!days.length)return hi?"अलर्ट के दिन चुनें।":"Choose reminder days to receive expiry alerts.";
+ if(permission!==true)return permission===false?(hi?"फ़ोन सेटिंग में नोटिफ़िकेशन की अनुमति दें।":"Allow notifications in phone settings."):(hi?"अनुमति जाँचने के लिए टेस्ट अलर्ट भेजें।":"Send a test alert to check notification access.");
+ const dates=new Set();
+ for(const c of cards||[]){
+  if(!validExpiry89(c)||c.status!=="active"||!(c.value>0||c.amountUnknown===true))continue;
+  const left=qe(c.expiry);
+  if(!Number.isInteger(left)||left<0)continue;
+  for(const day of days)if(left>=day)dates.add(left-day);
+ }
+ if(!dates.size)return hi?"अभी कोई अलर्ट तय नहीं है।":"No upcoming expiry reminders.";
+ let first=Infinity,count=0;
+ for(const d of dates){first=Math.min(first,d);if(d<7)count++}
+ const when=first===0?(hi?"आज":"today"):first===1?(hi?"कल":"tomorrow"):(hi?first+" दिन बाद":"in "+first+" days");
+ return hi?"रिमाइंडर की तारीख़ · "+when+" · अगले 7 दिनों में "+count+" दिन":"Reminder date · "+when+" · "+count+" reminder day"+(count===1?"":"s")+" in next 7 days";
+}
 function RemindEnhance89({settings,cards,onChange,hi}){
  const ne=Array.isArray(settings.reminderDays)?settings.reminderDays:[];
  const eq=(a,b)=>a.length===b.length&&[...a].sort((x,y)=>y-x).every((v,i)=>v===b[i]);
@@ -565,29 +595,24 @@ function RemindEnhance89({settings,cards,onChange,hi}){
   {id:"off",label:hi?"बंद":"Off",days:[]}
  ];
  const qFrom=settings.quietHours?.from??22,qTo=settings.quietHours?.to??7;
- const active=(cards||[]).filter(c=>c.status==="active"&&c.value>0&&c.expiry);
- let weekCount=0,next=null;
- if(ne.length){
-  for(const c of active){
-   const dLeft=qe(c.expiry);
-   if(!Number.isFinite(dLeft)||dLeft<0)continue;
-   for(const r of ne){
-    const inDays=dLeft-r;
-    if(inDays>=0&&inDays<=7)weekCount++;
-    if(inDays>=0&&(!next||inDays<next.inDays))next={brand:c.brand,value:c.value,inDays,r};
-   }
-  }
- }
+ const [,refresh]=k.useState(0);
+ k.useEffect(()=>{
+  const update=()=>refresh(v=>v+1);
+  window.addEventListener("focus",update);
+  document.addEventListener("visibilitychange",update);
+  return ()=>{window.removeEventListener("focus",update);document.removeEventListener("visibilitychange",update)};
+ },[]);
+ const preview=reminderPreview89(settings,cards,settings.notifications?permission89():null,hi);
  return n.jsxs("div",{className:"rem89",children:[
   n.jsxs("div",{className:"rem89__row",children:[
    n.jsx("span",{className:"rem89__lbl",children:hi?"क्विक प्रीसेट":"Quick presets"}),
    n.jsx("div",{className:"chip-grid",children:presets.map(p=>n.jsx("button",{type:"button",className:"chip"+(eq(ne,p.days)?" is-on":""),"aria-pressed":eq(ne,p.days),onClick:()=>onChange({reminderDays:p.days}),children:p.label},p.id))})
   ]}),
   n.jsxs("div",{className:"rem89__row",children:[
-   n.jsx("span",{className:"rem89__lbl",children:hi?"सुबह अलर्ट समय":"Morning delivery"}),
+   n.jsx("span",{className:"rem89__lbl",children:hi?"शांत समय खत्म":"Quiet hours end"}),
    n.jsx("div",{className:"chip-grid",children:[7,9,10].map(hr=>n.jsx("button",{type:"button",className:"chip"+(qTo===hr?" is-on":""),"aria-pressed":qTo===hr,onClick:()=>onChange({quietHours:{from:qFrom,to:hr}}),children:hr+" AM"},hr))})
   ]}),
-  n.jsx("p",{className:"rem89__preview",children:next?(hi?"अगला अलर्ट: "+next.brand+" ("+Ee(next.value)+") "+(next.inDays===0?"आज":" "+next.inDays+" दिन में")+" · इस हफ़्ते "+weekCount:"Next alert: "+next.brand+" ("+Ee(next.value)+") "+(next.inDays===0?"today":"in "+next.inDays+"d")+" · "+weekCount+" in next 7d"):(hi?"कोई आगामी एक्सपायरी अलर्ट नहीं।":"No upcoming expiry alerts right now.")})
+  n.jsx("p",{className:"rem89__preview",role:"status",children:preview})
  ]});
 }
 function usedAgeDays89(c){
@@ -600,7 +625,7 @@ function eligibleArchive89(cards,isDemo,usedDays,expDays){
  return (cards||[]).filter(c=>{
   if(isDemo&&isDemo(c))return!1;
   if(usedDays>0&&c.status==="used"&&usedAgeDays89(c)>=usedDays)return!0;
-  if(expDays>0&&c.status==="active"&&c.expiry){
+  if(expDays>0&&c.status==="active"&&validExpiry89(c)){
    const d=qe(c.expiry);
    if(Number.isFinite(d)&&d<=-expDays)return!0;
   }
