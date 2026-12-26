@@ -1,13 +1,20 @@
-# Crate Flow 1.3.82
+# Crate Flow 1.3.88
 
-Lighter & cleaner release over Crate Flow 1.3.81 (`app.mlai.crateflow`, `versionCode 86`).
-Signed with the **exact same permanent release key** as `1.3.79`–`1.3.81` — updates **in-place directly inside the app** without uninstalling!
+Bug-fix & performance polish release over Crate Flow 1.3.87 (`app.mlai.crateflow`, `versionCode 92`).
+Signed with the **exact same permanent release key** as `1.3.79`–`1.3.87` — updates **in-place directly inside the app** without uninstalling!
 
-## What's fixed in 1.3.82
-- **All 5 native `window.confirm()` dialogs replaced:** Remove lock, reset vault, remove demo vouchers, add demo vouchers, and clear all data now use a clean in-app `role="alertdialog"` modal (`confirm82`, Escape cancels, Enter confirms, `.btn--danger` for destructive actions, zero `backdrop-filter`). Zero `window.confirm()`, `window.prompt()`, or `window.alert()` calls remain in the bundle.
-- **Insights `Dec spent` bar fixed:** `monthlySeries()` now includes closed/used cards with remaining `value > 0` and no `spends[]` (e.g., Starbucks `₹1,000` demo card) so the chart matches the `Used` total card.
-- **APK trimmed ~13.3 MB (`~54.0 MB → ~40.7 MB`):** Re-encodes the 49 oversized `dhun65/*.webp` intro frames from `1728×3072` to crisp `720×1280` WebP (`quality=74`) directly during the build using Pillow — keeping all intros, audio, OCR, and features intact without storing extra binaries in git.
-- **Reproducible release pipeline:** `crate-flow/build_1382.py` + `.github/workflows/crate-flow-release.yml` deterministically builds, aligns, signs, and publishes from the verified `v1.3.78` base APK. *(Note: `main` remains at `1.3.16` because the upstream `1.3.67` React/TSX source is not in GitHub.)*
-- **All 1.3.79–1.3.81 fixes kept:** Santa hat placement inside search bar, no `9 / 12` banner counter, unclipped `View voucher` pill, original animated Zomato Express rail banner (`express52` + `express53.webp`), zero-lag CSS (no `backdrop-filter: blur` or `drop-shadow`, paused snow/glow during `html.nav69`), 19 alpha-cleaned 3D assets, Edit dialog stacking, Back/Escape layering, accurate usage %, `No expiry`, `Given to`, masked extension email, `inputMode="decimal"`, updater badge check, dynamic CSV currency headers, distinct `Beauty` color, `croma78` electronics consistency, masked password modal, biometric toast, dock clearance, desktop `Vault health` layout, mobile scrollbar, `RECAP` confetti layering, and `edge78` perf skip.
+## What's fixed in 1.3.88
+- **Status bar sky-color sync (`--sky86`):** Fixed `Showcase` reading `P.style.getPropertyValue("--sky86")` (always empty on `<header>`) — now reads `P.closest(".app")?.style.getPropertyValue("--sky86")` so the Android status bar tint matches Morning / Sunset / Night / Auto.
+- **`reveal86()` null guard:** Added `if (!root) return` before `root.matches(...)` so an empty or mid-transition hero stage can never throw a `TypeError`.
+- **IST/local date fix in `Daylight86`:** Replaced UTC `Math.floor(Date.now()/86400000)` with local calendar day so the festive snow-globe pulse matches local midnight instead of shifting 5.5 hours in India.
+- **Removed duplicate `"data-express"` JSX attribute** on `<header>`.
+- **Lighter, cleaner New Year `2027` banner (`year87`):**
+  - Replaced `filter: blur(...)` on all 3 bokeh orbs with smooth radial gradients (zero GPU blur even on `lite86`).
+  - Removed `.foil87:before` (blurred + `mask-image`-duplicated `year87.webp`).
+  - Trimmed `.gala87 i` rising sparkles from `8` → `4` along the outer edges (`6%`, `17%`, `83%`, `94%`), removed sparkle `box-shadow`, layered countdown pill at `z-index: 3` above sparkles (`z-index: 1`), and hid sparkles on `lite86`.
+- **Smooth winter banner & Zomato rail flip card:** Paused `.drift84` snow cells on `lite86`, removed `.fare53` `drop-shadow` + `0%` invisible delay on `@keyframes land53`, and set `z-index: 2` / `transform-style: preserve-3d` on `.flip53` so the Zomato Express card displays crisply.
+- **Settings `App updates` tile polish (`390px`):** Full-width clean single-line heading & full `"Version, alerts and downloads"` blurb with zero truncation/ellipsis.
+- **Verified release metadata in CI:** Workflow now parses both `V3.0 Signer:` and `Signer #1:` labels from `apksigner` so `APK SHA-256`, `Signer cert SHA-256`, size, and `versionCode` are always published.
+- **All `1.3.79–1.3.87` features & fixes preserved:** `confirm82`, `pwPrompt80`, Insights `Dec spent` bar, `~40.6 MB` optimized APK, New Year `2027` countdown, `Daylight86` lighting switcher, both Zomato scenes, winter search bar, `content-visibility: auto`, `prepare86`, delayed OCR warm-up, and clean alpha cutouts.
 
-*Skipped per request:* remaining Hindi localization strings (`CardDrawer`, `EditCardDialog`, Insights `RECAP`, months, categories, Settings studio/currency names).
+*Notes:* Remaining Hindi localization strings remain skipped per earlier request, and `main` stays on `1.3.16` (upstream `1.3.67` React/TSX source is not in GitHub).
