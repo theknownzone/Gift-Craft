@@ -50,6 +50,6 @@ jobs:
           python3 - <<'PY'
           import zipfile,os,re
           s=zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk').read('assets/assets/index-Dyx7zvkd.js').decode()
-          for p in ['function _y','jsx(_y,','warm64:j','function Mv','function lr','className:"tab','className:"wallet','className:"balance','className:"shelf','className:"card','className:"bottom','aria-current":','function wo(','function qe(','function na(','Mv("used','onMarkUsed:','onOpenCard:','onOpen:','nav69','warm64:','function Oy','function Gy','function kl(']:
-           for m in list(re.finditer(re.escape(p),s))[:7]:print('BIND',s[m.start()-55:m.end()+270].replace('\n',' '))
+          for p in ['Ko=', 'function Ko(','.pinned','className:"vtk','className:`vtk','function dock40','className:"dock','lr("used','lr("save','lr("success','Ma=k.use','function Ma(','function Panel40','liveBalance','r.balance','r.available','r.usable','className:"money','className:"total','onOpenCard:S','function he(','he=k.use','function B4','className:"page page--shelf','className:"panel weekPanel','className:"hero','className:"fund','className:"cash','className:"worth','className:"sum','function hx(']:
+           for m in list(re.finditer(re.escape(p),s))[:7]:print('BIND',s[m.start()-110:m.end()+550].replace('\n',' '))
           PY
