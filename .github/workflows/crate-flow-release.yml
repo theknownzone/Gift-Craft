@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.89 Release
+name: Crate Flow 1.3.90 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.89
+      - crate-flow-v1.3.90
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Test reminders and archive
+        run: node crate-flow/test_reminders.cjs crate-flow/build_1390.py
+
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
 
@@ -42,11 +45,11 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.89 APK
+      - name: Patch and zipalign 1.3.90 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1389.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1389.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1390.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1390.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -58,8 +61,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.89/CardCrate-Core-1.3.89-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.89.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.90/CardCrate-Core-1.3.90-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.90.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -81,41 +84,29 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.89
+      - name: Publish GitHub Release v1.3.90
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
-          import os, pathlib, textwrap
-          apk_sha = os.environ["apk_sha"]
-          apk_mb = os.environ["apk_mb"]
-          cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's new in 1.3.89
-          - **Smart Backup Reminder Nudge:** Automatically tracks real (non-demo) backups, shows a compact Home nudge when overdue (`7d` / `14d` / `30d`), missing, or new vouchers are unsaved (with `Save now` + 3-day `Later` snooze), and adds a live **Backup health** panel in Settings → Import & backup.
-          - **Enhanced Expiry Reminders:** Added 1-tap presets (`Early`, `Balanced`, `Minimal`, `Off`), **Morning delivery** slot pills (`7 AM`, `9 AM`, `10 AM`) wired to quiet-hours end, and a live **Next alert** + 7-day preview line.
-          - **Smart Auto-Archive (opt-in, with Undo):** Stamps `usedAt` on all `used` transitions, adds **Used cards** (`Off` / `7d` / `14d` / `30d`) and **Expired cards** (`Off` / `7d` / `30d`) auto-archive controls (never touches demo cards), plus a 1-tap **`Archive N now`** button with Undo toast.
-          - **All `1.3.79–1.3.88` fixes preserved:** `sky86` status-bar sync, `reveal86()` null guard, IST local date check, zero-blur New Year `2027` banner, smooth Zomato rail & winter search bar, `Settings #set-updates` layout, `confirm82` modals, `pwPrompt80`, Insights `Dec spent`, and clean alpha cutouts.
-
-          ### Updating from 1.3.79–1.3.88
-          Signed with the **exact same permanent release key** — updates **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
-
-          ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 93`, `versionName 1.3.89`)
-          - Size: `{apk_mb} MB`
-          - APK SHA256: `{apk_sha}`
-          - Signer cert SHA256: `{cert_sha}`
-          - Schemes: APK Signature v2 + v3 verified
-          """
-          pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
-          PY
-          if gh release view v1.3.89 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.3.89 "$RUNNER_TEMP/CardCrate-Core-1.3.89.apk" -R "${{ github.repository }}" --clobber
-            gh release edit v1.3.89 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            gh release create v1.3.89 "$RUNNER_TEMP/CardCrate-Core-1.3.89.apk" \
-              -R "${{ github.repository }}" \
-              --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.89 · Backup Nudge, Smart Reminders & Auto-Archive" \
-              --latest \
-              --notes-file "$RUNNER_TEMP/notes.md"
-          fi
+          set -euo pipefail
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.89
+          gh release download v1.3.89 -p "CardCrate-Core-1.3.89.apk" -D "$RUNNER_TEMP"
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          old="$RUNNER_TEMP/CardCrate-Core-1.3.89.apk"
+          new="$RUNNER_TEMP/CardCrate-Core-1.3.90.apk"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$old" > "$RUNNER_TEMP/previous.txt"
+          grep -F "certificate SHA-256 digest: $cert_sha" "$RUNNER_TEMP/previous.txt"
+          for apk in "$old" "$new"; do
+            "$BUILD_TOOLS/aapt" dump badging "$apk" | grep '^package:' >> "$RUNNER_TEMP/versions.txt"
+          done
+          cat "$RUNNER_TEMP/versions.txt"
+          test "$(cut -d "'" -f 2 "$RUNNER_TEMP/versions.txt" | sort -u | wc -l)" = 1
+          test "$(head -1 "$RUNNER_TEMP/versions.txt" | cut -d "'" -f 4)" -lt 94
+          tail -1 "$RUNNER_TEMP/versions.txt" | grep "versionCode='94' versionName='1.3.90'"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          - 🔔 Reminder previews now reflect notification access and count distinct days.
+          - 🗂️ Auto-archive waits at least 24 hours after detecting eligible vouchers.
+          - 🛡️ Missing dates and duplicate IDs now block automatic moves.
+          NOTES
+          gh release create v1.3.90 "$new" --target "${{ github.sha }}" --title "Card Crate 1.3.90 · Safer archiving and reminders" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          gh release view --json tagName,assets --jq '{tagName,files:[.assets[].name]}'
