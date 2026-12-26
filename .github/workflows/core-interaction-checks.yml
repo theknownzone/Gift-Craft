@@ -101,4 +101,26 @@ jobs:
            assert page.locator('.cc91-glow').count()==1
            assert not errors,errors
            print("16 tab changes OK")
+           def seed(route):
+            response=route.fetch()
+            js=response.text()
+            anchor='m=k.useMemo(()=>raw36.slice(),[raw36,day36,refresh91])'
+            assert js.count(anchor)==1
+            fake='Array.from({length:250},(_,i)=>({id:"synthetic"+i,status:"active",brand:i===0?"FirstExpiry":"Store "+i,category:"shopping",value:100,originalValue:100,code:"DEMO"+i,expiry:na(new Date(Date.now()+(i+1)*86400000)),addedAt:na(),pinned:i===2,spends:[],note:"",pin:""}))'
+            route.fulfill(response=response,body=js.replace(anchor,anchor.replace('raw36.slice()',fake)))
+           page.route("**/index-Dyx7zvkd.js*",seed)
+           page.reload()
+           page.wait_for_timeout(900)
+           skip=page.get_by_role("button",name=__import__('re').compile('skip',__import__('re').I))
+           if skip.count():skip.first.click(timeout=3000)
+           page.wait_for_timeout(900)
+           print("seeded",page.locator('body').inner_text()[:220], errors[:2])
+           assert page.locator('.cc91-strip').count()==1
+           assert 'FirstExpiry' in page.locator('.cc91-strip').inner_text()
+           assert 'Store 2' in page.locator('.cc91-strip').inner_text()
+           for i in [1,2,3,0]*4:
+            page.locator(".dock__link").nth(i).tap(timeout=3500)
+            page.wait_for_function('(i)=>document.querySelectorAll(".dock__link")[i].getAttribute("aria-current")==="page"',arg=i,timeout=2000)
+           assert not errors,errors
+           print("250 fixtures, pins, expiry and 16 tab changes OK")
           PY
