@@ -3,7 +3,7 @@ name: Core interaction checks
 on:
   push:
     branches:
-      - feature/daily-banners-1393
+      - fix/continuous-art-1394
   workflow_dispatch:
 
 permissions:
@@ -30,8 +30,8 @@ jobs:
 
       - name: Test reminders and archive
         run: |
-          node crate-flow/test_reminders.cjs crate-flow/build_1393.py
-          node crate-flow/test_daily.cjs crate-flow/build_1393.py
+          node crate-flow/test_reminders.cjs crate-flow/build_1394.py
+          node crate-flow/test_daily.cjs crate-flow/build_1394.py
 
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
@@ -47,23 +47,23 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.93 APK
+      - name: Patch and zipalign 1.3.94 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1393.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1393.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1394.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1394.py
 
       - name: Mobile Chrome gesture and navigation tests
         run: |
           pip install playwright
-          python -m http.server 8099 --bind 127.0.0.1 --directory "$RUNNER_TEMP/scratch/apk-1.3.93/assets" >/dev/null 2>&1 &
+          python -m http.server 8099 --bind 127.0.0.1 --directory "$RUNNER_TEMP/scratch/apk-1.3.94/assets" >/dev/null 2>&1 &
           python - <<'PY'
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
            b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
            page=b.new_page(viewport={'width':360,'height':740},has_touch=True,is_mobile=True)
            page.set_content('<meta name="viewport" content="width=device-width"><main id="main"><div class="page" style="height:2000px"><article data-pin91="1"><button class="vtk__cover" style="height:90px;width:300px">card</button></article></div></main><nav class="dock"><button class="dock__link" aria-current="page">Home</button><button class="dock__link">Shelf</button></nav>')
-           src=open("crate-flow/build_1393.py").read().split("# Core quick actions")[1]
+           src=open("crate-flow/build_1394.py").read().split("# Core quick actions")[1]
            page.add_style_tag(content=src.split('flow_css+="\\n"+r"""')[1].split('"""')[0])
            page.add_script_tag(content=src.split('js+="\\n;"+r"""')[1].split('"""')[0])
            page.evaluate('''()=>{window.wo=()=>scrollY;window.counts=[0,0,0];gestures91(()=>counts[0]++,()=>counts[1]++);dock91();document.querySelector("article").onclick=()=>counts[2]++}''')
@@ -104,6 +104,18 @@ jobs:
             if skip.count(): skip.first.click(timeout=3000)
             page.wait_for_timeout(1100)
            page.wait_for_selector(".daily93 img",timeout=5000)
+           import base64,io
+           from PIL import Image
+           def capture():
+            image=Image.open(io.BytesIO(page.screenshot(clip={"x":0,"y":0,"width":360,"height":352})))
+            out=io.BytesIO()
+            image.save(out,format='JPEG',quality=78)
+            data=base64.b64encode(out.getvalue()).decode()
+            for off in range(0,len(data),2000):print("VIS94",data[off:off+2000])
+           page.set_viewport_size({"width":360,"height":780})
+           page.evaluate("""async()=>{let root=document.querySelector('.daily93'),img=root.querySelector('img');img.src='/props/day93-6.webp';await img.decode();root.dataset.lite='yes';root.dataset.brand94='zomato';let title=root.querySelector('strong');title.className='amount93';title.textContent='₹500';root.querySelector('small').textContent='Zomato';root.querySelector('.copy93 span').textContent='2 days left';document.querySelector('.showcase__go').textContent='View voucher →'}""")
+           page.wait_for_timeout(350)
+           capture()
            for size in [320,360,412]:
             page.set_viewport_size({"width":size,"height":780})
             page.wait_for_timeout(80)
