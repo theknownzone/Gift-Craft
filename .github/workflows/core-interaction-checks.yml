@@ -29,7 +29,9 @@ jobs:
           python-version: '3.12'
 
       - name: Test reminders and archive
-        run: node crate-flow/test_reminders.cjs crate-flow/build_1393.py
+        run: |
+          node crate-flow/test_reminders.cjs crate-flow/build_1393.py
+          node crate-flow/test_daily.cjs crate-flow/build_1393.py
 
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
@@ -88,6 +90,11 @@ jobs:
            assert page.evaluate('counts')==[1,1,0]
            errors=[]
            page.on("pageerror",lambda e:errors.append(str(e)))
+           import json
+           def remote(route):
+            page.wait_for_timeout(850)
+            route.fulfill(status=200,headers={"Access-Control-Allow-Origin":"*"},content_type="application/json",body=json.dumps([dict(start="2026-01-01",end="2029-01-01",scene=1,style=2,title="Cache test",hi="Cache")]))
+           page.route("**/card-crate-campaigns/events.json",remote)
            page.goto("http://127.0.0.1:8099")
            page.wait_for_timeout(1800)
            for _ in range(6):
@@ -102,6 +109,13 @@ jobs:
             page.wait_for_timeout(80)
             print("LAYOUT",page.evaluate("""()=>[...document.querySelectorAll('.daily93,.copy93,.hero42 .showcase__go')].map(el=>[el.className,el.getBoundingClientRect().top,el.getBoundingClientRect().bottom,getComputedStyle(el).zIndex])"""))
            assert page.evaluate("document.querySelector('.daily93 img').naturalWidth>0")
+           page.wait_for_function("()=>localStorage.getItem('cc93.events')?.includes('Cache test')",timeout=13000)
+           page.unroute("**/card-crate-campaigns/events.json")
+           page.route("**/card-crate-campaigns/events.json",lambda route:route.abort())
+           page.reload()
+           page.wait_for_selector(".daily93",timeout=6000)
+           assert "Cache test" in page.locator(".daily93").inner_text()
+           print("Remote and offline cached campaigns passed")
            print("dashboard",page.locator('body').inner_text()[:250],errors[:2])
            assert not errors
            page.wait_for_selector('.dock__link',timeout=5000)
