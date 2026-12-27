@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.93 Release
+name: Crate Flow 1.3.94 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.93
+      - crate-flow-v1.3.94
   workflow_dispatch:
 
 permissions:
@@ -30,8 +30,9 @@ jobs:
 
       - name: Test reminders and archive
         run: |
-          node crate-flow/test_reminders.cjs crate-flow/build_1393.py
-          node crate-flow/test_daily.cjs crate-flow/build_1393.py
+          node crate-flow/test_reminders.cjs crate-flow/build_1394.py
+          node crate-flow/test_daily.cjs crate-flow/build_1394.py
+          node crate-flow/test_studio.cjs
 
       - name: Install Pillow for dhun65 frame optimization
         run: python3 -m pip install --upgrade pip pillow
@@ -47,11 +48,11 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Patch and zipalign 1.3.93 APK
+      - name: Patch and zipalign 1.3.94 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1393.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1393.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1394.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1394.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -63,8 +64,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.93/CardCrate-Core-1.3.93-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.93.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.94/CardCrate-Core-1.3.94-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.94.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -86,16 +87,16 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.93
+      - name: Publish GitHub Release v1.3.94
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh release view --json tagName -q .tagName)" = v1.3.92
-          gh release download v1.3.92 -p "CardCrate-Core-1.3.92.apk" -D "$RUNNER_TEMP"
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.93
+          gh release download v1.3.93 -p "CardCrate-Core-1.3.93.apk" -D "$RUNNER_TEMP"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          old="$RUNNER_TEMP/CardCrate-Core-1.3.92.apk"
-          new="$RUNNER_TEMP/CardCrate-Core-1.3.93.apk"
+          old="$RUNNER_TEMP/CardCrate-Core-1.3.93.apk"
+          new="$RUNNER_TEMP/CardCrate-Core-1.3.94.apk"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$old" > "$RUNNER_TEMP/previous.txt"
           grep -F "certificate SHA-256 digest: $cert_sha" "$RUNNER_TEMP/previous.txt"
           for apk in "$old" "$new"; do
@@ -103,12 +104,12 @@ jobs:
           done
           cat "$RUNNER_TEMP/versions.txt"
           test "$(cut -d "'" -f 2 "$RUNNER_TEMP/versions.txt" | sort -u | wc -l)" = 1
-          test "$(head -1 "$RUNNER_TEMP/versions.txt" | cut -d "'" -f 4)" -lt 97
-          tail -1 "$RUNNER_TEMP/versions.txt" | grep "versionCode='97' versionName='1.3.93'"
+          test "$(head -1 "$RUNNER_TEMP/versions.txt" | cut -d "'" -f 4)" -lt 98
+          tail -1 "$RUNNER_TEMP/versions.txt" | grep "versionCode='98' versionName='1.3.94'"
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          - Seven daily scenes on Home with a New Year special.
-          - Open a matching voucher directly from the daily banner.
-          - Seasonal banners refresh in the background and work offline.
+          - New animated voucher scenes for 11 brands in English.
+          - Flipkart and Amazon artwork alternates daily.
+          - Sharper opening frames and clearer balance and expiry labels.
           NOTES
-          gh release create v1.3.93 "$new" --target "${{ github.sha }}" --title "Card Crate 1.3.93 · Daily banners" --latest --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create v1.3.94 "$new" --target "${{ github.sha }}" --title "Card Crate 1.3.94 · Brand stories" --latest --notes-file "$RUNNER_TEMP/notes.md"
           gh release view --json tagName,assets --jq '{tagName,files:[.assets[].name]}'

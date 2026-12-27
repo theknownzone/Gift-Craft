@@ -1257,6 +1257,16 @@ html body .app #main .hero42[data-daily93=yes] .showcase__stage button.showcase_
 .daily93[data-brand94=zomato] .copy93 .amount93{font-family:inherit;font-style:normal}
 """
 
+# Only replace voucher art. Preserve the existing app action and original fallback.
+sub('children:[daily93?n.jsx(Daily93,','children:[b===3&&!feature33&&!r&&!daily93&&!year87&&z?n.jsx(StudioSlot94,{card:z,day:S}):null,daily93?n.jsx(Daily93,','studio layer')
+here94=Path(__file__).parent
+js+="\n;"+(here94/'studio-live.js').read_text()+"\n"
+flow_css+="\n"+(here94/'studio-live.css').read_text()+"\n"
+entries94=list((here94/'studio94').glob("*"))
+assert len(entries94)==34
+for entry94 in entries94:
+    assert entry94.suffix in ('.js','.webp')
+    new_files['assets/studio94/'+entry94.name]=entry94.read_bytes()
 (PATCHED_ASSETS / "assets/index-Dyx7zvkd.js").write_text(js, encoding="utf-8")
 (PATCHED_ASSETS / "flow.css").write_text(flow_css, encoding="utf-8")
 

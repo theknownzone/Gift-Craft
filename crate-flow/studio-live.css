@@ -1,0 +1,8 @@
+.studio94{position:absolute;inset:0;visibility:hidden;pointer-events:none;overflow:hidden;isolation:isolate}
+.studio94[data-ready=yes]{visibility:visible;z-index:20}
+.screen94{position:absolute;width:100%;height:100%;inset:0;display:grid;place-items:center;background:var(--cap,#111827)}
+.screen94>canvas,.screen94>svg{display:block;width:100%;height:100%;object-fit:contain;grid-area:1/1}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes]{aspect-ratio:3/2!important;height:auto!important;min-height:0!important;overflow:hidden!important;isolation:isolate}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes]>:not(.studio94):not(.showcase__go):not(:has(.showcase__go)){visibility:hidden!important;animation-play-state:paused!important}
+html body .app #main header.hero42.showcase[data-slide] .showcase__stage[data-studio94=yes] button.showcase__go.showcase__go{position:absolute!important;inset:0!important;min-width:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;opacity:0!important;transform:none!important;z-index:22!important;animation:none!important;pointer-events:auto!important}
+.showcase__stage[data-studio94=yes]:focus-within{outline:2px solid #ffdc91;outline-offset:-3px}
