@@ -1087,7 +1087,7 @@ for idx93 in range(8):
     (PATCHED_ASSETS/key93).write_bytes(raw93)
 sub("const positions=new Map(order.map","const daily=list.length+5;order.splice(due?1:0,0,daily);const positions=new Map(order.map","daily slot after urgent voucher")
 sub("order,positions,next,gala}","order,positions,next,gala,daily}","daily plan")
-sub('year87=slot48===plan43.gala&&!feature33&&!d,I=year87?ae[0]:ae[b]', 'scene93=useDaily93(l,S),daily93=slot48===plan43.daily&&!feature33&&!d,year87=slot48===plan43.gala&&!feature33&&!d,I=daily93&&scene93.card?{...ae[0],cta:r?"वाउचर देखें":"View voucher",action:()=>v(scene93.card.id)}:daily93||year87?ae[0]:ae[b]',"local action only")
+sub('year87=slot48===plan43.gala&&!feature33&&!d,I=year87?ae[0]:ae[b]', 'daily93=slot48===plan43.daily&&!feature33&&!d,scene93=useDaily93(l,S,daily93),year87=slot48===plan43.gala&&!feature33&&!d,I=daily93&&scene93.card?{...ae[0],cta:r?"वाउचर देखें":"View voucher",action:()=>v(scene93.card.id)}:daily93||year87?ae[0]:ae[b]',"local action only")
 sub('children:[year87?n.jsx(Year87','children:[daily93?n.jsx(Daily93,{scene:scene93,hi:r,count:l.length}):year87?n.jsx(Year87','daily scene')
 sub('"data-year87":year87?', '"data-daily93":daily93?"yes":undefined,"data-year87":year87?', 'daily header')
 sub('P===plan43.gala?"2027"', 'P===plan43.daily?(r?scene93.hi:scene93.title):P===plan43.gala?"2027"','label daily')
@@ -1107,9 +1107,16 @@ js+="\n;"+r"""function pick93(cards,day,events){
  ];
  const date=new Date(day*86400000).toISOString().slice(0,10);
  const week=Math.floor((day+3)/7),weekday=(day+3)%7;
+ const alternate=[
+  ["First sip","पहली चुस्की"],["A little treat","ख़ुद के लिए"],["Rooftop flavours","छत पर दावत"],["Lights down","शो का समय"],["Your ride home","घर का सफ़र"],["Midnight bites","आधी रात का नाश्ता"],["The window seat","खिड़की वाली सीट"]
+ ];
+ const more=[
+  ["A slow morning","सुकून की सुबह"],["Special delivery","ख़ास तोहफ़ा"],["Dinner is served","खाना तैयार है"],["Roll the credits","सिनेमा का जादू"],["After hours","शाम का सफ़र"],["Stock the fridge","स्नैक्स की बारी"],["One more chai","एक और चाय"]
+ ];
  const event=events.find(e=>e.start<=date&&date<=e.end);
  const i=event?.scene??weekday;
- const [title,hi,match]=menu[i];
+ const match=menu[i][2];
+ const [title,hi]=[menu,alternate,more][week%3][i]||menu[i];
  let card=null,nearest=Infinity;
  for(const c of cards){
   if(!match||c.status!=="active"||!c.code||!(c.value>0)||!match.test(c.brand)||/instamart/i.test(c.brand)&&i===2)continue;
@@ -1136,9 +1143,11 @@ async function download93(file,max,signal){
  }
  return new Blob(chunks,{type:file.endsWith(".webp")?"image/webp":"application/json"});
 }
-function useDaily93(cards,day){
+function useDaily93(cards,day,visible){
  const [events,set]=k.useState(saved93);
- const scene=k.useMemo(()=>pick93(cards,day,events),[cards,day,events]);
+ const [stable,hold]=k.useState(events);
+ k.useEffect(()=>{if(!visible&&stable!==events)hold(events)},[visible,stable,events]);
+ const scene=k.useMemo(()=>pick93(cards,day,stable),[cards,day,stable]);
  k.useEffect(()=>{
   let timer,abort,busy=false;
   async function sync(){
@@ -1168,8 +1177,8 @@ function useDaily93(cards,day){
    }catch{}finally{clearTimeout(stop);busy=false}
   }
   function schedule(){clearTimeout(timer);timer=setTimeout(sync,5500)}
-  schedule();window.addEventListener("online",schedule);document.addEventListener("visibilitychange",schedule);
-  return ()=>{clearTimeout(timer);abort?.abort();window.removeEventListener("online",schedule);document.removeEventListener("visibilitychange",schedule)};
+  const interval=setInterval(schedule,21600000);schedule();window.addEventListener("online",schedule);document.addEventListener("visibilitychange",schedule);
+  return ()=>{clearInterval(interval);clearTimeout(timer);abort?.abort();window.removeEventListener("online",schedule);document.removeEventListener("visibilitychange",schedule)};
  },[day]);
  return scene;
 }
@@ -1227,6 +1236,17 @@ flow_css+="\n"+r"""html body .app #main header.hero42[data-daily93=yes][data-sli
 }
 :is(.offstage,.silk-hidden,[inert]) .daily93 *{animation-play-state:paused!important}
 html body .app #main .hero42[data-daily93=yes] .showcase__stage button.showcase__go{z-index:5!important;bottom:5%!important;top:auto!important}
+.daily93[data-look="1"] .copy93{gap:5px}
+.daily93[data-look="2"] .copy93{width:68%;gap:4px}
+.daily93[data-look="2"] strong{letter-spacing:-.05em;font-weight:900}
+.daily93 .copy93 strong{max-height:2.2em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.daily93 .copy93 .amount93{font-size:clamp(19px,7.5cqw,40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@keyframes cinema93{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes slide93{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .daily93[data-look="1"][data-lite=no] img{animation-name:cinema93}
+ .daily93[data-look="2"][data-lite=no] .copy93{animation-name:slide93}
+}
 """
 
 (PATCHED_ASSETS / "assets/index-Dyx7zvkd.js").write_text(js, encoding="utf-8")
