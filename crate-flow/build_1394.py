@@ -1219,7 +1219,7 @@ flow_css+="\n"+r"""html body .app #main header.hero42[data-daily93=yes][data-sli
 .daily93[data-light=night]{--sun:#384fad32}
 html body .app #main .hero42[data-daily93=yes] .showcase__stage{background:transparent!important}
 html body .app #main .hero42[data-daily93=yes] .skyWash86{mask-image:linear-gradient(black,transparent 65%)}
-.daily93 img{position:absolute;bottom:0;left:0;width:100%;height:auto;max-height:112%;object-fit:cover;object-position:50% 100%;z-index:-2;mask-image:linear-gradient(transparent,#000 var(--fade94,38%));transform-origin:50% 100%}
+.daily93 img{position:absolute;bottom:0;left:0;width:100%;height:auto;max-height:112%;object-fit:cover;object-position:50% 100%;z-index:-2;mask-image:linear-gradient(transparent 17%,#000 max(43%,var(--fade94,38%)));transform-origin:50% 100%}
 .daily93:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 44% 52% at 50% 40%,#04050bcc,transparent),linear-gradient(120deg,var(--sun),transparent 76%);mask-image:linear-gradient(transparent,black 25%)}
 .copy93{display:grid;justify-items:center;width:62%;margin-bottom:12%;gap:3px;line-height:1.08;text-shadow:0 2px 6px #000}
 .copy93>*{max-width:100%;overflow-wrap:anywhere}
@@ -1237,7 +1237,7 @@ html body .app #main .hero42[data-daily93=yes] .skyWash86{mask-image:linear-grad
  .daily93[data-lite=no] .copy93{animation:rise93 .32s ease-out both}
 }
 :is(.offstage,.silk-hidden,[inert]) .daily93 *{animation-play-state:paused!important}
-html body .app #main .hero42[data-daily93=yes] .showcase__stage button.showcase__go{z-index:5!important;bottom:5%!important;top:auto!important}
+html body .app #main .hero42[data-daily93=yes] .showcase__stage button.showcase__go{z-index:5!important;bottom:9%!important;top:auto!important}
 .daily93[data-look="1"] .copy93{gap:5px}
 .daily93[data-look="2"] .copy93{width:68%;gap:4px}
 .daily93[data-look="2"] strong{letter-spacing:-.05em;font-weight:900}
