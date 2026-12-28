@@ -21,7 +21,7 @@ function useDeck102(cards,day,root,disabled,hi){
  const item=slides[index]
  k.useLayoutEffect(()=>{
   const host=root.current
-  if(!host||disabled)return
+  if(!host||disabled){turn.current?.cancel();return}
   return reveal106(host,item,turn)
  },[index,round,disabled,item?.style,item?.id,root])
  k.useEffect(()=>{
@@ -30,12 +30,13 @@ function useDeck102(cards,day,root,disabled,hi){
  },[slides,index,disabled])
  const move=k.useCallback((step,manual=true)=>{
   const host=root.current
-  if(!host||turn.current||disabled)return
+  if(!host||turn.current||disabled||document.hidden)return
   if(manual)lr("category104")
   const pos=index+step
   const next=slides[(pos+slides.length)%slides.length]
   const nextRound=round+(pos<0?-1:pos>=slides.length?1:0)
-  leave106(host,step,turn,()=>set({id:next?.id??"season",period,manual,round:nextRound}))
+  const target={id:next?.id??"season",period,manual,round:nextRound}
+  leave106(host,step,turn,()=>set(target))
  },[slides,index,period,round,root,disabled])
  k.useEffect(()=>{
   if(disabled)return

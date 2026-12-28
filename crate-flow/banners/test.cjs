@@ -17,3 +17,22 @@ assert.deepEqual(line(1,true).map(x=>x.style),["classic","classic","classic"])
 assert.equal(scope.lineup106([],20815).length,0)
 assert.equal(new Set([0,1,2].map(r=>line(r)[0].style)).size,3)
 console.log("Automatic rotation, eligibility, ordering and language checks passed")
+vm.runInNewContext(fs.readFileSync(__dirname+"/motion.js","utf8"),scope)
+scope.reduced91=()=>false
+scope.document={documentElement:{dataset:{}}}
+const offsets=[]
+const stage={animate(){},querySelectorAll:()=>Array(4).fill({animate:(_,opts)=>offsets.push(opts.delay)})}
+scope.entrance106(stage,1)
+assert.deepEqual(offsets,[65,137,209])
+scope.document.documentElement.dataset.lite86="yes"
+assert.equal(scope.entrance106(stage,1).length,0)
+scope.document.documentElement.dataset.lite86="no"
+scope.reduced91=()=>true
+assert.equal(scope.entrance106(stage,1).length,0)
+scope.palette106={"room.webp":["red","green","blue"]}
+const tokens=new Map()
+const clear=scope.tint106({style:{setProperty:(k,v)=>tokens.set(k,v),removeProperty:k=>tokens.delete(k)}},'url("/studio94/room.webp")')
+assert.equal(tokens.size,3)
+clear()
+assert.equal(tokens.size,0)
+console.log("Kinetic timing, motion preferences and gradient cleanup passed")

@@ -9,3 +9,23 @@ for part106 in ('manager.js','motion.js','studio.js','scenes.js','carousel.js'):
     js+='\n'+(folder106/part106).read_text()+'\n'
 flow_css+='\n'+(folder106/'home.css').read_text()+'\n'
 new_files['assets/banners/clock.js']=(folder106/'clock.js').read_bytes()
+# Sample the art once at build time, away from text and voucher amounts.
+import json
+from io import BytesIO
+def tones106(raw):
+    with Image.open(BytesIO(raw)) as pic:
+        tiny=pic.convert('RGB').resize((4,4),Image.Resampling.BOX)
+        return ['#%02x%02x%02x'%tiny.getpixel(pt) for pt in [(0,0),(3,0),(2,2)]]
+palette106={}
+for folder in ('studio94','moments'):
+    for pic106 in (here/folder).iterdir():
+        if pic106.name.endswith('-room.webp') or (folder=='moments' and pic106.suffix in ('.webp','.jpg')):
+            palette106[pic106.name]=tones106(pic106.read_bytes())
+for key106 in ('roof58','bolt61','fresh61','express83','express53','year87','studio0','studio1','studio2','studio3','studio4','studio5','studio6'):
+    file106='assets/props/'+key106+'.webp'
+    data106=new_files.get(file106) or replacements.get(file106)
+    if not data106 and file106 in z.NameToInfo:
+        data106=z.read(file106)
+    if data106:
+        palette106[key106+'.webp']=tones106(data106)
+js+='\nconst palette106='+json.dumps(palette106)+';\n'

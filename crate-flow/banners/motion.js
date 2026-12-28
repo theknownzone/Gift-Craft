@@ -4,8 +4,8 @@ function leave106(host,step,turn,commit){
  if(!stage?.animate||reduced91()){commit();return}
  const anim=stage.animate([{opacity:1,translate:"0px"},{opacity:0,translate:(-10*step)+"px"}],
   {duration:125,easing:"ease-in",fill:"forwards"})
- turn.current={step,cancel(){anim.cancel();turn.current=null}}
- anim.onfinish=()=>{if(stage.isConnected&&!host.closest("[inert]"))commit();else turn.current?.cancel()}
+ turn.current={step,cancel(){anim.onfinish=null;anim.cancel();turn.current=null}}
+ anim.onfinish=()=>{if(stage.isConnected&&!document.hidden&&!host.matches(".silk-hidden,.offstage")&&!host.closest("[inert]")&&!host.querySelector("input:focus"))commit();else turn.current?.cancel()}
 }
 function reveal106(host,item,turn){
  const stage=host.querySelector(".showcase__stage")
@@ -30,10 +30,12 @@ function reveal106(host,item,turn){
   layer.style.setProperty("--scene106",image)
   layer.dataset.extend106="yes"
  }
- let timer,observer,anim
+ const clearTint=tint106(host,image)
+ let timer,observer,anim,rows=[]
  const show=()=>{
   observer?.disconnect();clearTimeout(timer)
   stage.style.removeProperty("opacity")
+  rows=entrance106(stage,step)
   if(step&&stage.animate&&!reduced91()){
    anim=stage.animate([{opacity:0,translate:(10*step)+"px"},{opacity:1,translate:"0px"}],
     {duration:245,easing:"cubic-bezier(.2,.7,.3,1)"})
@@ -47,8 +49,26 @@ function reveal106(host,item,turn){
   timer=setTimeout(()=>{const fallback=stage.querySelector(".pack102");if(fallback)fallback.dataset.failed="yes";show()},1300)
  }else show()
  return ()=>{
-  clearTimeout(timer);observer?.disconnect();anim?.cancel()
+  clearTimeout(timer);observer?.disconnect();anim?.cancel();rows.forEach(a=>a.cancel());clearTint()
   stage.style.removeProperty("opacity")
   if(layer){delete layer.dataset.extend106;layer.style.removeProperty("--scene106")}
  }
+}
+
+// Animate row wrappers only. Studio and Moments have their own authored timing.
+function entrance106(stage,step){
+ if(reduced91()||!stage.animate||document.documentElement.dataset.lite86==="yes")return []
+ const rows=stage.querySelectorAll(".copy42 > :is(small,strong,b),.wk95__copy > :is(small,strong,em),.front61 > :is(small,strong,b),.sign58:first-child > :is(span,strong),.words59 > strong:first-child,.hero60 .kicker60")
+ return Array.from(rows).slice(0,3).map((row,i)=>row.animate([
+  {translate:(step||1)*(i===1?7:0)+"px "+(i===1?9:5)+"px",opacity:0},
+  {translate:"0 -1px",opacity:1,offset:.8},
+  {translate:"0 0",opacity:1}
+ ],{duration:i===1?360:285,delay:65+i*72,easing:"cubic-bezier(.2,.65,.25,1)",fill:"backwards"}))
+}
+function tint106(host,image){
+ const file=image.match(/\/([^/"?]+\.(?:webp|jpg))/)?.[1]
+ const shades=palette106[file]
+ const keys=["--edgeL106","--edgeR106","--glow106"]
+ if(shades)keys.forEach((key,i)=>host.style.setProperty(key,shades[i]))
+ return ()=>keys.forEach(key=>host.style.removeProperty(key))
 }

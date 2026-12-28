@@ -13,6 +13,7 @@ function selectStudio94(card,week){
  return {key,amountText,expiryText:left===null?"No expiry":left===0?"Ends today":left===1?"1 day left":left<=999?left+" days left":card.expiry,urgent:left===0};
 }
 function Studio94({info}){
+ const still=useStill106()
  const ref=k.useRef(null);
  k.useLayoutEffect(()=>{
  const host=ref.current,stage=host.closest(".showcase__stage"),button=stage?.querySelector("button.showcase__go");
@@ -20,7 +21,7 @@ function Studio94({info}){
  delete host.nextElementSibling.dataset.failed
  const hero=host.closest(".hero42"),root=host.closest(".cached64")||hero;
  let ended=false,af=0,view=false,paint,prev=0,sec=0,pending=false,slow=0;
- const lite=reduced91();
+ const lite=still;
  const make=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
  const visible=()=>!ended&&view&&!document.hidden&&!root.hasAttribute("inert")&&!hero.classList.contains("silk-hidden");
  const stop=()=>{cancelAnimationFrame(af);af=0;prev=0};
@@ -54,7 +55,7 @@ function Studio94({info}){
  if(images.room){const backdrop=images.room.cloneNode();backdrop.alt="";surface.prepend(backdrop)}
  host.append(surface);
  sec=lite?6.4:0.5;paint(sec);
- host.dataset.ready="yes";stage.setAttribute("data-studio94","yes");
+ delete host.nextElementSibling.dataset.failed;host.dataset.ready="yes";stage.setAttribute("data-studio94","yes");
  if(visible()&&!lite)af=requestAnimationFrame(tick)
  }
  const observer=new IntersectionObserver(([entry])=>{view=entry.isIntersecting;resume()});
@@ -66,7 +67,7 @@ function Studio94({info}){
  observer.observe(host);state.observe(root,{attributes:true,attributeFilter:["inert"]});state.observe(hero,{attributes:true,attributeFilter:["class"]});
  document.addEventListener("visibilitychange",resume);
  return clean
- },[info.key,info.amountText,info.expiryText]);
+ },[info.key,info.amountText,info.expiryText,still]);
  return n.jsx("div",{className:"studio94","aria-hidden":true,ref})
 }
 function StudioSlot94({card,day}){

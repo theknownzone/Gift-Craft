@@ -11,3 +11,7 @@ Run `python crate-flow/prepare_13106.py` to prepare the development builder. It 
 - `install.py` connects these components to Home during APK assembly.
 
 Run `node crate-flow/banners/test.cjs` to check expiry order, duplicates, language and design selection. Verify visual fit on Android with a populated shelf before shipping.
+
+## Rendering budget
+
+The builder samples small colour palettes from local artwork and embeds them in the app. The search overlay falls back to the brand colours when a scene has no image. Only classic and weekly text layers get the staggered entrance. Reduced motion, low frame budget and data saver skip speculative scene loading. The active studio and SVG scenes watch the motion preference and can switch to a still frame without navigating away.

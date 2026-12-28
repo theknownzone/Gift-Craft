@@ -1,5 +1,6 @@
 function sceneSrc102(i){return "/moments/"+(i===6?"rail.jpg":i+".webp")}
 function Moment102({item}){
+ const still=useStill106()
  const ref=k.useRef(null)
  const {moment,info,card}=item
  k.useLayoutEffect(()=>{
@@ -10,11 +11,11 @@ function Moment102({item}){
   Promise.all([import("/moments/index.js"),image.decode()]).then(([mod])=>{
    if(closed)return
    const amount="₹"+(moment===6?String(rs(card.value)):info.amountText)
-   stop=mod.play94(root,mod.movie94(moment,card.brand,amount,info.expiryText.toUpperCase(),src),reduced91())
-   root.dataset.loaded="yes"
+   stop=mod.play94(root,mod.movie94(moment,card.brand,amount,info.expiryText.toUpperCase(),src),still)
+   delete root.nextElementSibling.dataset.failed;root.dataset.loaded="yes"
   }).catch(()=>{if(!closed){root.replaceChildren();root.nextElementSibling.dataset.failed="yes"}})
   return ()=>{closed=true;stop?.()}
- },[moment,card.brand,card.value,info.amountText,info.expiryText])
+ },[moment,card.brand,card.value,info.amountText,info.expiryText,still])
  return n.jsx("div",{className:"moment102",ref,"aria-hidden":true})
 }
 function cover102(item){

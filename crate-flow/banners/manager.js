@@ -53,7 +53,7 @@ function clock106(){
  },close(){stop();worker?.terminate()}}
 }
 function preload106(slide){
- if(!slide||document.hidden||navigator.connection?.saveData)return
+ if(!slide||document.hidden||navigator.connection?.saveData||reduced91()||document.documentElement.dataset.lite86==="yes")return
  let image
  const id=setTimeout(()=>{
   if(document.hidden)return
@@ -64,4 +64,18 @@ function preload106(slide){
   if(src){image=new Image();image.src=src;image.decode().catch(()=>{})}
  },850)
  return ()=>{clearTimeout(id);image=null}
+}
+// Repaint a mounted scene at its resting frame if the user changes motion settings.
+function useStill106(){
+ const [still,setStill]=k.useState(reduced91)
+ k.useEffect(()=>{
+  const media=matchMedia("(prefers-reduced-motion: reduce)")
+  const sync=()=>setStill(reduced91())
+  const observer=new MutationObserver(sync)
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]})
+  media.addEventListener("change",sync)
+  sync()
+  return ()=>{observer.disconnect();media.removeEventListener("change",sync)}
+ },[])
+ return still
 }
