@@ -1,0 +1,51 @@
+/* The last frame advances exactly one tile, so the loop does not jump. */
+html body .app .hero42[data-winter] .flakes83{opacity:.88;contain:strict}
+html body .app .hero42[data-winter] .flakes83:before{
+ inset:-176px -12px 0;background:url("/props/far104.png") 0 0/359px 176px repeat;opacity:.88
+}
+html body .app .hero42[data-winter] .flakes83:after{
+ inset:-218px -16px 0;background:url("/props/near104.png") 0 0/427px 218px repeat
+}
+@keyframes snowFar104{
+ 0%{transform:translate3d(0,0,0)}
+ 28%{transform:translate3d(7px,49.28px,0)}
+ 66%{transform:translate3d(-5px,116.16px,0)}
+ 100%{transform:translate3d(0,176px,0)}
+}
+@keyframes snowNear104{
+ 0%{transform:translate3d(0,0,0)}
+ 16%{transform:translate3d(-9px,34.88px,0)}
+ 55%{transform:translate3d(13px,119.9px,0)}
+ 86%{transform:translate3d(-4px,187.48px,0)}
+ 100%{transform:translate3d(0,218px,0)}
+}
+.snow103 b{background:url("/props/bank104.png") center/100% 100% no-repeat;height:24px}
+.snow103 em{background:url("/props/dust104.png") center/100% 100% no-repeat;height:28px}
+@keyframes roll104{
+ 0%,69%{opacity:0;transform:translate3d(0,0,0)}
+ 73%{opacity:1;transform:translate3d(-1px,2px,0) scaleY(.66)}
+ 78%{opacity:.7;transform:translate3d(2px,13px,0) scaleY(1)}
+ 84%{opacity:.45;transform:translate3d(4px,39px,0)}
+ 90%,100%{opacity:0;transform:translate3d(1px,72px,0)}
+}
+@keyframes spray104{
+ 0%,71%{opacity:0;transform:translate3d(0,-3px,0)}
+ 75%{opacity:.84;transform:translate3d(4px,-6px,0)}
+ 83%{opacity:.61;transform:translate3d(-2px,11px,0)}
+ 92%{opacity:.33;transform:translate3d(-9px,39px,0)}
+ 100%{opacity:0;transform:translate3d(-4px,69px,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) body .app .hero42[data-winter] .flakes83:before{animation:snowFar104 9.3s linear infinite}
+ html:not([data-motion=reduced]) body .app .hero42[data-winter] .flakes83:after{animation:snowNear104 5.1s -2s linear infinite}
+ html:not([data-motion=reduced]) body .hero42[data-winter] .snow103 b{animation:roll104 8s -2.4s linear infinite}
+ html:not([data-motion=reduced]) body .hero42[data-winter] .snow103 em{animation:spray104 8s -2.4s linear infinite}
+}
+html body .app #main .hero42[data-winter] .home-search:focus-within .snow103>*,
+html body .app #main :is(.offstage,.silk-hidden,[inert]) .snow103>*{animation-play-state:paused!important}
+html body .app #main .hero42[data-winter] .snow103>*{transition:none!important}
+html body .app #main .hero42[data-winter] .showcase__stage{will-change:auto!important}
+html[data-lite86] .hero42[data-winter] .snow103 em{display:none}
+html[data-lite86] body .app .hero42[data-winter] .snow103 em{animation:none!important}
+html body .app #main header.hero42[data-winter]:has(.home-search:focus-within) .flakes83:before,
+html body .app #main header.hero42[data-winter]:has(.home-search:focus-within) .flakes83:after{animation-play-state:paused!important}
