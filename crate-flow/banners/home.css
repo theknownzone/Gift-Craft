@@ -85,26 +85,33 @@ html body .app #main header.hero42 .showcase__stage[data-index102] .moment102 sv
 html body .app #main header.hero42[data-cover102] .pack102{visibility:hidden}
 html body .app #main header.hero42[data-cover102] .pack102[data-failed]{visibility:visible}
 html body .app #main header.hero42[data-cover102] .showcase__stage:has(.studio94:not([data-ready]),.moment102:not([data-loaded])):not(:has([data-failed])) .showcase__go{visibility:hidden!important}
-.bm106{margin:12px 0;border:1px solid #ac8b6844;border-radius:20px;background:var(--card);overflow:hidden;text-align:left;font:inherit}
-.bm106 button,.bm106 select{min-height:44px;padding:0 12px;border-radius:13px;color:inherit;font:inherit;font-size:14px;font-weight:600;border:1px solid #a18d773d;background:#ab896212}
-.bm106 button:disabled{opacity:.4}
-.bm106 .bm106head{display:flex;width:100%;align-items:center;gap:12px;padding:14px 16px;text-align:left;background:linear-gradient(115deg,#261a38,#51385f);color:#fff;border:none;border-radius:0;font-size:16px}
-.bm106head img{width:44px;height:44px;object-fit:contain}
-.bm106head span,.bm106body strong{flex:1;min-width:0;overflow-wrap:anywhere}
-.bm106head small{display:block;margin-top:4px;font:400 12px/1.35 system-ui;color:#ffe2bf}
-.bm106body{display:grid;gap:12px;padding:14px;font-size:14px}
-.bm106body article{display:grid;gap:6px;padding:8px;border-radius:16px;background:#9687bb12}
-.bm106body div,.bm106body footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.bm106body article button{min-width:44px}
-.bm106body select{background:var(--card);max-width:100%}
-.bm106body footer button{flex:1 0 42%}
-.bm106body p{font-size:13px;line-height:1.45;opacity:.8;margin:0}
-
 html body .app #main header.hero42[data-slide] .showcase__stage[data-index102][data-art106]{
- height:auto!important;aspect-ratio:3/2!important;max-height:400px!important
+ height:auto!important;aspect-ratio:3/2!important;max-height:440px!important
 }
 html body .app[data-page=home] #main header.hero42.showcase[data-cinema=no][data-slide][data-product] .showcase__stage[data-index102][data-moment106]:not([data-moment106="6"]) button.showcase__go{
  inset:auto auto 2% 5%!important;transform:none!important;translate:none!important;
  width:43%!important;max-width:43%!important;min-width:0!important;height:15%!important;min-height:0!important;
  padding:0 6px!important;font-size:clamp(10px,3.2vw,15px)!important;margin:0!important
+}
+/* Reflect only the decorative top edge into the search area. Preserve text,
+   controls and the original aspect ratio of the scene underneath. */
+html body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]{
+ isolation:isolate;overflow:visible!important
+}
+html body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]::before{
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;
+ z-index:-1!important;pointer-events:none;opacity:1!important;transform:scaleY(-1)!important;
+ width:100%!important;height:100%!important;border-radius:0!important;
+ background:linear-gradient(transparent,#09061585),var(--scene106) center top/100% auto no-repeat!important;
+ mask-image:none!important;-webkit-mask-image:none!important;filter:blur(2px);animation:none!important
+}
+html body .app[data-page=home] #main header.hero42[data-slide] .showcase__stage[data-art106]{
+ margin-inline:auto!important;max-width:660px!important;min-height:0!important
+}
+html body .app[data-page=home][data-sky86] #main header.hero42[data-slide] .counter__find:after,
+html body .app[data-page=home][data-sky86] #main header.hero42[data-slide] .skyWash86{
+ display:none!important
+}
+html body .app[data-page=home][data-sky86] #main header.hero42[data-slide]:has(.showcase__stage[data-art106]):not([data-year87]):not([data-cover102]){
+ background:linear-gradient(180deg,var(--deep),transparent 45%),radial-gradient(ellipse at 50% 78%,var(--mid) 10%,var(--deep) 98%)!important
 }
