@@ -53,7 +53,7 @@ function Daily93({scene,hi,count}){
  ]});
 }
 
-function selectStudio94(card,day){
+function selectStudio94(card,week){
  if(!card||card.status!=="active"||!card.code||card.amountUnknown||!Number.isFinite(card.value)||card.value<=0||card.value>9999999)return null;
  const left=card.noExpiry?null:validExpiry89(card)?qe(card.expiry):NaN;
  if(left!==null&&(!Number.isFinite(left)||left<0))return null;
@@ -61,7 +61,7 @@ function selectStudio94(card,day){
  const choices=new Map([["amazon","amazon"],["amazonpay","amazon"],["amazonin","amazon"],["flipkart","flip"],["myntra","myntra"],["swiggy","feast"],["uber","uber"],["bookmyshow","cinema"],["blinkit","sunrise"],["googleplay","play"],["googleplaystore","play"],["playstore","play"],["starbucks","coffee"],["zepto","zepto"],["zomato","rail"]]);
  let key=choices.get(name);
  if(!key)return null;
- if(day%2)key=key==="flip"?"unbox":key==="amazon"?"parcel":key;
+ if(week%2)key=key==="flip"?"unbox":key==="amazon"?"parcel":key;
  if(ai!=="INR")return null;
  const amountText=rs(card.value).toLocaleString("en-IN",{maximumFractionDigits:2});
  if(amountText.length>10||Math.round(Number(amountText.replace(/,/g,""))*ti)!==card.value)return null;
@@ -101,7 +101,7 @@ function Studio94({info}){
  const img=new Image();img.src="/studio94/"+info.key+"-"+key+".webp";await img.decode();images[key]=img
  }));
  if(ended)return;
- const w=Math.min(navigator.hardwareConcurrency<=4||document.documentElement.dataset.lite86==="yes"?540:720,Math.max(480,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
+ const w=Math.min(navigator.hardwareConcurrency<=4||document.documentElement.dataset.lite86==="yes"?720:1080,Math.max(540,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
  const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.append(canvas);
  const light=host.closest(".app")?.dataset.sky86;
  paint=mod.mount({...info,daypart:light&&light!=="auto"?light:time86()},canvas,images,make,surface);
@@ -124,6 +124,6 @@ function Studio94({info}){
  return n.jsx("div",{className:"studio94","aria-hidden":true,ref})
 }
 function StudioSlot94({card,day}){
- const info=selectStudio94(card,day);
+ const info=selectStudio94(card,Math.floor((day+3)/7));
  return info?n.jsx(Studio94,{info},info.key):null
 }

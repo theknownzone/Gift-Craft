@@ -11,11 +11,15 @@ function useDeck102(cards,day,root,disabled,hi){
    if(seen.has(brand))continue
    seen.add(brand)
    const art=[/coffee|starbucks|barista/,/amazon|flipkart|myntra|ajio/,/zomato|swiggy|domino|kfc/,/movie|bookmyshow|pvr|inox/,/ola|uber|rapido/,/zepto|blinkit|instamart/,/irctc|ixigo|train/].findIndex(re=>re.test(brand))
-   const studio=selectStudio94(card,day)
+   const studio=selectStudio94(card,week)
    const group=studio?animated:regular
    group.push({id:card.id,card,studio,art:art<0?7:art})
   }
-  const result=[null,...animated,...regular.slice(0,6)]
+  const result=[null]
+  if(festive)result.push({id:"weekly",weekly:pickWeekly95(cards,day)})
+  if(animated.length||regular.length)result.push({id:"balance",summary:1})
+  if(cards.some(due102))result.push({id:"due",summary:2})
+  result.push(...animated,...regular.slice(0,6))
   if(result.length===1)result.push({id:"overview",art:[2,1,5,3][week%4]})
   return result
  },[cards,day,festive,week])
@@ -69,7 +73,42 @@ function useDeck102(cards,day,root,disabled,hi){
   onClick:()=>move(step),children:step<0?"‹":"›"},step))
  return {item:slides[index],index,events,controls}
 }
-function Slide102({item,hi}){
+function due102(c){
+ if(c.status!=="active"||!c.code||!(c.value>0)||c.noExpiry||!validExpiry89(c))return false
+ const days=qe(c.expiry)
+ return days>=0&&days<7
+}
+function cover102(item){
+ if(!item)return
+ if(item.summary)return item.summary===1?"linear-gradient(#182e57,#0c132b)":"linear-gradient(#741e47,#350a23)"
+ if(item.weekly)return "linear-gradient("+item.weekly.top+","+item.weekly.bot+")"
+ const key=item.studio?.key
+ if(key==="rail")return "linear-gradient(#49181b,#271015)"
+ const src=key?"/studio94/"+key+"-room.webp":"/props/deck102-"+item.art+".webp"
+ return 'linear-gradient(#0c0816d9,transparent 38%),url("'+src+'") center top/cover no-repeat'
+}
+function Props102({icons}){
+ return n.jsx("div",{className:"props102","aria-hidden":true,children:icons.map((icon,i)=>n.jsx("img",{alt:"",src:"/props/"+icon+".webp"},i))})
+}
+function Week102({info,hi}){
+ return n.jsxs(k.Fragment,{children:[
+  n.jsx(Weekly95,{info,hi}),
+  n.jsx(Props102,{icons:[["hd1","hd2"],["hd5","hd10"],["hd4","hd17"],["hd8","hd7"]][info.theme]})
+ ]})
+}
+function Slide102({item,hi,copy,count}){
+ if(item.weekly)return n.jsx(Week102,{info:item.weekly,hi})
+ if(item.summary){
+  const due=item.summary===2
+  return n.jsxs("div",{className:"summary102","data-due":due,children:[
+   n.jsx(Props102,{icons:due?["hd16","tickets"]:["cash","coins"]}),
+   n.jsxs("div",{className:"pass102",children:[
+    n.jsx("small",{children:copy.tag}),
+    n.jsx("strong",{children:copy.label}),
+    n.jsx("span",{children:due?(hi?count+" वाउचर की अंतिम तारीख":count+(count===1?" card expiring":" cards expiring")):copy.title})
+   ]})
+  ]})
+ }
  const c=item.card
  return n.jsxs(n.Fragment,{children:[
   item.studio?n.jsx(Studio94,{info:item.studio},item.studio.key):null,

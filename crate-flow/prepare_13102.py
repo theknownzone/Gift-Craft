@@ -44,11 +44,14 @@ sub('const j=k.useRef(null)\n k.useEffect(()=>j.current?watch41(j.current):undef
  k.useEffect(()=>j.current?watch41(j.current):undefined,[])
  const deck102=useDeck102(l,S,j,d||feature33,r),item102=deck102.item
 ''','stable weekly deck')
-sub('I=weekly95&&wkInfo95.card?', 'I=item102?(item102.card?{...ae[0],cta:r?"वाउचर देखें":"View voucher",action:()=>v(item102.card.id)}:ae[0]):weekly95&&wkInfo95.card?', 'correct CTA')
-sub('children:[weekly95?n.jsx(Weekly95,','''...deck102.events,"data-index102":deck102.index,children:[item102?n.jsx(Slide102,{item:item102,hi:r},item102.id):weekly95?n.jsx(Weekly95,''','one mounted banner')
+sub('I=weekly95&&wkInfo95.card?', 'I=item102?.summary?ae[item102.summary]:item102?.weekly?.card?{...ae[0],cta:r?"वाउचर देखें":"View voucher",action:()=>v(item102.weekly.card.id)}:item102?(item102.card?{...ae[0],cta:r?"वाउचर देखें":"View voucher",action:()=>v(item102.card.id)}:ae[0]):weekly95&&wkInfo95.card?', 'correct CTA')
+sub('children:[weekly95?n.jsx(Weekly95,','''...deck102.events,"data-index102":deck102.index,children:[item102?n.jsx(Slide102,{item:item102,hi:r,copy:I,count:A.length},item102.id):weekly95?n.jsx(Week102,''','one mounted banner')
 sub('feature33&&cinema33(r,stop33)', 'deck102.controls,feature33&&cinema33(r,stop33)','pager controls')
 sub('"aria-label":z?I.cta','"aria-label":item102?.card?I.cta+" · "+item102.card.brand:z?I.cta','accessible action')
 sub('n.jsx("span",{className:"drift84","aria-hidden":true,children:[0,1,2,3,4].map(i=>n.jsx("i",{},i))}),','','remove falling overlay')
+sub('return {list:[],due:0,total:0,gala:festive?', 'const near=cards.filter(due102);return {list:[],due:near.length,total:near.reduce((sum,c)=>sum+c.value,0),gala:festive?', 'real seven day balance')
+sub('"data-weekly95":weekly95?', '"data-cover102":item102?"yes":undefined,"data-weekly95":weekly95?', 'extend artwork behind search')
+sub('style:{"--paperTone":merch?.paper', 'style:{"--cover102":cover102(item102),"--paperTone":merch?.paper', 'active slide background')
 studio=(here/'banners99.js').read_text()
 js+='\n'+studio[studio.index('function selectStudio94('):]+'\n'
 for asset in (here/'studio94').iterdir():
