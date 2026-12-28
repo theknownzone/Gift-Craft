@@ -1,0 +1,21 @@
+html body .app[data-sky86] #main header.hero42[data-slide]:is([data-year87=yes],[data-weekly95=yes]) .counter__find:after{background:none!important}
+html body .app #main header.hero42 .counter__find:before{display:none!important}
+html body .app #main header.hero42 .showcase__stage[data-index102]{touch-action:pan-y pinch-zoom!important;isolation:isolate;overflow:hidden!important}
+html body .app #main header.hero42 .showcase__stage .step102{position:absolute;top:calc(50% - 22px);width:40px;height:44px;display:grid;place-items:center;z-index:16;color:white;background:radial-gradient(circle,#10121ac7 12px,transparent 13px);font:24px/1 system-ui;box-shadow:none;padding:0;border:0;touch-action:pan-y pinch-zoom}
+.step102[data-dir="-1"]{left:0}.step102[data-dir="1"]{right:0}
+.art102{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;color:white;background:linear-gradient(var(--wk-top,#350910),var(--wk-bot,#210307));pointer-events:none;container-type:inline-size}
+.art102 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.68}
+.art102 div{position:relative;text-align:center;width:calc(100% - 88px);margin-bottom:12%;line-height:1.23;text-shadow:0 1px 8px #000}
+.art102 div:before{content:"";position:absolute;inset:-50px -80px;background:radial-gradient(ellipse,#08070bbd,transparent 72%);z-index:-1}
+.art102 div{isolation:isolate}
+.art102 div>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.art102 small{font:700 11px/1.6 system-ui;letter-spacing:.14em;color:#ffdfa7}
+.art102 strong{font-size:clamp(23px,7cqw,37px)}
+.art102 span{font-size:clamp(16px,5cqw,22px)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .dock__link svg{translate:var(--pull102,0px) 0}
+ html:not([data-motion=reduced]) .art102 div{animation:appear102 .18s ease-out}
+}
+@keyframes appear102{from{opacity:.6;transform:translateY(3px)}}
+html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):before,
+html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):after{display:none!important;content:none!important}
