@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict"),fs=require("node:fs");
+const code=fs.readFileSync(process.argv[2],"utf8");
+const start=code.indexOf("function P4(l)"),end=code.indexOf("function Bv(",start);
+assert(start>=0&&end>start);
+const na=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const plan=new Function("na",code.slice(start,end)+";return Lv")(na);
+const base={status:"active",value:500,expiry:"2027-01-03",code:"PRIVATE"};
+const run=(cards,notifications=true)=>plan(cards,{notifications,reminderDays:[7,3,1,0,1]},new Date(2026,11,27,12));
+assert.deepEqual(run([base],false),{});
+assert.deepEqual(run([base,base]),{"2026-12-27":2,"2026-12-31":2,"2027-01-02":2,"2027-01-03":2});
+for(const patch of [{status:"used"},{status:"archived"},{expiry:"2026-12-26"},{noExpiry:true},{value:0},{expiry:"2027-02-31"}])assert.deepEqual(run([{...base,...patch}]),{});
+assert.deepEqual(run([{...base,expiry:"2026-12-27"}]),{"2026-12-27":1});
+console.log("Expiry dates, grouping and privacy checks passed");

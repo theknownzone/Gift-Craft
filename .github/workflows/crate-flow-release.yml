@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.100 Release
+name: Crate Flow 1.3.101 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.100
+      - crate-flow-v1.3.101
   workflow_dispatch:
 
 permissions:
@@ -43,16 +43,21 @@ jobs:
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
       - name: Prepare banner and navigation builder
-        run: python3 crate-flow/prepare_13100.py
+        run: python3 crate-flow/prepare_13101.py
 
       - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_13100.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_13101.py
 
-      - name: Patch and zipalign 1.3.100 APK
+      - name: Patch and zipalign 1.3.101 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13100.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13100.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13101.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13101.py
+
+      - name: Check packaged expiry scheduling
+        run: |
+          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.101/CardCrate-Core-1.3.101-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
+          TZ=Asia/Kolkata node crate-flow/test_schedule101.cjs "$RUNNER_TEMP/packaged.js"
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -64,8 +69,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.100/CardCrate-Core-1.3.100-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.100.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.101/CardCrate-Core-1.3.101-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.101.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -87,7 +92,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.100
+      - name: Publish GitHub Release v1.3.101
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -96,18 +101,18 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.100
-          - One Home banner. No daily carousel, overlapping merchant scenes or swipe offsets.
-          - New Year through January 5 IST. Weekly themes resume January 6 and change on Mondays IST.
-          - Single tab sound on page change. Magnetic highlight retained.
-          - Categories scroll horizontally without recentering the page. Large categories show 12 cards at a time with Show more.
-          - Retains Quick Access, pinning, backup and expiry reminders.
+          notes = f"""## What's fixed in 1.3.101
+          - Fresh installs can choose voucher expiry reminders and app update alerts separately after the intro. Choose Not now to skip.
+          - Expiry defaults to 7, 3 and 1 day before expiry and on the day. Android receives dates and counts only. Change timing in Settings.
+          - Existing installs keep their preferences. See Settings → Reminders and App updates.
+          - A glowing Update button opens App updates directly when a new release is detected. Downloads and installation stay manual.
+          - Keeps the single weekly banner and tab changes from 1.3.100.
 
-          ### Updating from 1.3.99
-          Same release signer, versionCode 104. Install over the existing app.
+          ### Updating from 1.3.100
+          Same release signer, versionCode 105. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 104`, `versionName 1.3.100`)
+          - Package: `app.mlai.crateflow` (`versionCode 105`, `versionName 1.3.101`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -115,9 +120,9 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          gh release create v1.3.100 "$RUNNER_TEMP/CardCrate-Core-1.3.100.apk" \
+          gh release create v1.3.101 "$RUNNER_TEMP/CardCrate-Core-1.3.101.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.100 · Single weekly banner and navigation fixes" \
+              --title "Card Crate 1.3.101 · First-run alerts and quick update access" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
