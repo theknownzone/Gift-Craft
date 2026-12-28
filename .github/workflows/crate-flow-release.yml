@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.104 Release
+name: Crate Flow 1.3.105 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.104
+      - crate-flow-v1.3.105
   workflow_dispatch:
 
 permissions:
@@ -43,20 +43,20 @@ jobs:
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
       - name: Prepare banner and navigation builder
-        run: python3 crate-flow/prepare_13104.py
+        run: python3 crate-flow/prepare_13105.py
 
       - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_13104.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_13105.py
 
-      - name: Patch and zipalign 1.3.104 APK
+      - name: Patch and zipalign 1.3.105 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13104.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13104.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13105.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13105.py
 
       - name: Check packaged expiry scheduling
         run: |
-          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.104/CardCrate-Core-1.3.104-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
+          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.105/CardCrate-Core-1.3.105-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
           TZ=Asia/Kolkata node crate-flow/test_schedule101.cjs "$RUNNER_TEMP/packaged.js"
 
       - name: Sign and verify APK with permanent release key
@@ -69,8 +69,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.104/CardCrate-Core-1.3.104-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.104.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.105/CardCrate-Core-1.3.105-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.105.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -92,7 +92,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.104
+      - name: Publish GitHub Release v1.3.105
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -101,17 +101,17 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.104
-          - Winter snow settles across the full search bar, then breaks into flakes and fine powder. The foreground and background drift at different speeds.
-          - The search animation pauses during input. Reduced motion keeps static snow. A lighter effect runs on constrained devices.
-          - Automatic banner rotation, manual swipes and one weekly theme changing on Mondays IST. New Year through January 5.
-          - Tab selection follows the active page. Retains first-run alert choices and direct access to App updates.
+          notes = f"""## What's fixed in 1.3.105
+          - Home brings back animated merchant scenes and four-corner artwork for eligible vouchers. Swipe to browse or let banners rotate automatically.
+          - Removed the old seven-day promotional slide. Voucher expiry reminders remain available.
+          - Added distinct offline sounds for tabs, categories, saving vouchers and marking them used. The Sound setting controls playback.
+          - Refined tab press feedback and reduced background transitions. Insights may still pause briefly on first open.
 
-          ### Updating from 1.3.101 or 1.3.102–103 test builds
-          Same release signer, versionCode 108. Install over the existing app.
+          ### Updating from 1.3.104
+          Same release signer, versionCode 109. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 108`, `versionName 1.3.104`)
+          - Package: `app.mlai.crateflow` (`versionCode 109`, `versionName 1.3.105`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -119,9 +119,9 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          gh release create v1.3.104 "$RUNNER_TEMP/CardCrate-Core-1.3.104.apk" \
+          gh release create v1.3.105 "$RUNNER_TEMP/CardCrate-Core-1.3.105.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.104 · Winter snowfall and dashboard refinements" \
+              --title "Card Crate 1.3.105 · Animated brand banners and offline sound effects" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
