@@ -1,0 +1,22 @@
+{
+  "provider": "ElevenLabs",
+  "model": "eleven_text_to_sound_v2",
+  "flow": "0SJVO1iigYSsN75d6dE5",
+  "sampleFormat": "mono PCM16LE 44100 Hz",
+  "generations": {
+    "tab.b64": [
+      "NO7mFanRqhH1liDC2rmD"
+    ],
+    "category.b64": [
+      "zAtpk4x3wv3gBWBlnXyW"
+    ],
+    "save.b64": [
+      "SBloZEjpv8yorNQcwlEK"
+    ],
+    "redeem.b64": [
+      "mEZyjNRvhjnBF8gjD5k3",
+      "zAtpk4x3wv3gBWBlnXyW",
+      "gAwZGFkcszn1XGzvoqI6"
+    ]
+  }
+}

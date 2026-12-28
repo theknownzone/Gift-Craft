@@ -38,33 +38,25 @@ powder104('bank',384,28,121,.45,2.2,True)
 powder104('dust',384,30,126,.32,1.19,True)
 flow_css+='\n'+(Path(__file__).parent/'winter104.css').read_text()+'\n'
 # Navigation tuning
-sub('function B4(l){','''// Tiny local, reusable sounds. Respect the same mute, visibility and voice limits.
-const clickBuffers104=new WeakMap()
-function click104(key){
- const ctx=R4()
- if(!ctx||zo.size>=6)return
- const now=performance.now()
- if(now-(Su.get(key)??-Infinity)<80)return
- Su.set(key,now)
- let bank=clickBuffers104.get(ctx)
- if(!bank){bank={};clickBuffers104.set(ctx,bank)}
- if(!bank[key]){
-  const tab=key==="tab",rate=ctx.sampleRate,duration=tab ? .068 : .042
-  const buf=ctx.createBuffer(1,Math.ceil(rate*duration),rate),samples=buf.getChannelData(0)
-  const tone=tab?710:1080
-  for(let i=0;i<samples.length;i++){
-   const t=i/rate,phase=2*Math.PI*tone*(t+.0012*(1-Math.exp(-t*260)))
-   const edge=Math.min(1,t*1200,(duration-t)*180)
-   samples[i]=edge*(.16*Math.sin(phase)*Math.exp(-t*72)+.055*Math.sin(2.41*phase)*Math.exp(-t*210))
-  }
-  bank[key]=buf
- }
- const src=ctx.createBufferSource()
- src.buffer=bank[key];src.connect(ctx.destination)
- src.onended=()=>{zo.delete(src);src.disconnect()}
- zo.add(src);src.start()
-}
-function B4(l){if(l==="tab"||l==="category104")return click104(l);''','short dock and category clicks')
+# Replace fixed slots in the existing decoded bank. Keep voice and other cues intact.
+import wave, base64
+from io import BytesIO
+bank104='assets/crate-sfx-v4.wav'
+with wave.open(BytesIO(z.read(bank104)),'rb') as src104:
+    assert (src104.getframerate(),src104.getnchannels(),src104.getsampwidth())==(44100,1,2)
+    frames104=bytearray(src104.readframes(src104.getnframes()))
+for key104,start104,size104 in [('tab',28727,3300),('category',32127,2550),('save',41477,7600),('redeem',59417,12348)]:
+    audio104=base64.b64decode((here/'sfx104'/(key104+'.b64')).read_bytes())
+    assert len(audio104)==2*size104 and 2*(start104+size104)<=len(frames104)
+    frames104[2*start104:2*(start104+size104)]=audio104
+buf104=BytesIO()
+with wave.open(buf104,'wb') as dst104:
+    dst104.setparams((1,2,44100,0,'NONE','not compressed'))
+    dst104.writeframes(frames104)
+replacements[bank104]=buf104.getvalue()
+sub('"tab": [28727, 6150]', '"tab":[28727,3300],"category104":[32127,2550]', 'ElevenLabs touch clips')
+sub('"saved33": [41477, 17640], "used33": [59417, 17640]', '"saved33":[41477,7600],"used33":[59417,12348]', 'ElevenLabs voucher confirmations')
+sub('tab:135,copy:130','tab:85,category104:90,copy:130','limit overlapping taps')
 sub('lr("tab")\n more100(12)','lr("category104")\n more100(12)','distinct category feedback')
 # Avoid animating full-screen gradients when changing tabs.
 flow_css+='''
