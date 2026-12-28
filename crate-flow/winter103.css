@@ -1,0 +1,52 @@
+.snow103{display:none}
+html body .app #main header.hero42[data-winter] .home-search .snow103{
+ display:block;position:absolute;inset:-14px -3px -9px;overflow:hidden;
+ mask-image:linear-gradient(#000 0 31%,#0006 43% 64%,#000 76%);
+ pointer-events:none;user-select:none;z-index:9
+}
+.snow103:before,.snow103 i,.snow103 b,.snow103 em,.snow103:after{
+ content:"";position:absolute;display:block;pointer-events:none
+}
+.snow103:before,.snow103 i{
+ inset:0 4px auto;height:20px;background:url("/props/snow84.webp") center / 100% 430% no-repeat;
+ transform-origin:50% 86%
+}
+.snow103:before{transform:scaleY(.38)}
+.snow103:after{left:-4px;top:-5px;width:44px;height:33px;background:url("/props/hat83.webp") center / contain no-repeat}
+.snow103 b,.snow103 em{
+ inset:2px 5px auto;height:22px;opacity:0;
+ background:
+ radial-gradient(circle at 12% 42%,#fff 1.6px,transparent 2.3px),
+ radial-gradient(circle at 42% 16%,#d1e6ff 1px,transparent 1.6px),
+ radial-gradient(circle at 67% 81%,#fff 1.1px,transparent 1.9px),
+ radial-gradient(circle at 85% 33%,#e2f2ff 2px,transparent 2.8px);
+ background-size:69px 22px
+}
+.snow103 em{background-size:47px 18px;background-position:13px 0}
+@keyframes settle103{
+ 0%{transform:scaleY(.28);opacity:.72}
+ 52%,67%{transform:scaleY(1);opacity:1}
+ 72%{transform:translateY(4px) scaleY(1.04);opacity:1}
+ 76%{transform:translateY(13px) scaleY(.64);opacity:0}
+ 77%{transform:scaleY(.15);opacity:0}
+ 100%{transform:scaleY(.28);opacity:.72}
+}
+@keyframes powder103{
+ 0%,70%{opacity:0;transform:translate3d(0,0,0)}
+ 74%{opacity:.94}
+ 79%{opacity:.36}
+ 91%,100%{opacity:0;transform:translate3d(6px,69px,0)}
+}
+@keyframes fine103{
+ 0%,72%{opacity:0;transform:translate3d(0,0,0) scale(.95)}
+ 76%{opacity:.72}
+ 82%{opacity:.22}
+ 98%,100%{opacity:0;transform:translate3d(-7px,67px,0) scale(.78)}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .hero42[data-winter] .snow103 i{animation:settle103 8s -2.4s linear infinite}
+ html:not([data-motion=reduced]) .hero42[data-winter] .snow103 b{animation:powder103 8s -2.4s linear infinite}
+ html:not([data-motion=reduced]) .hero42[data-winter] .snow103 em{animation:fine103 8s -2.4s linear infinite}
+}
+html body .app #main .hero42 .home-search:focus-within .snow103>*{visibility:hidden;animation-play-state:paused}
+html body .app #main :is(.offstage,.silk-hidden,[inert]) .snow103>*{animation-play-state:paused}
