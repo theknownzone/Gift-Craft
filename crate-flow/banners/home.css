@@ -1,0 +1,110 @@
+html body .app[data-sky86] #main header.hero42[data-slide]:is([data-year87=yes],[data-weekly95=yes]) .counter__find:after{background:none!important}
+html body .app #main header.hero42 .counter__find:before{display:none!important}
+html body .app #main header.hero42 .showcase__stage[data-index102]{touch-action:pan-y pinch-zoom!important;isolation:isolate;overflow:hidden!important}
+html body .app #main header.hero42 .showcase__stage .step102{position:absolute;top:calc(50% - 22px);width:40px;height:44px;display:grid;place-items:center;z-index:16;color:white;background:radial-gradient(circle,#10121ac7 12px,transparent 13px);font:24px/1 system-ui;box-shadow:none;padding:0;border:0;touch-action:pan-y pinch-zoom}
+.step102[data-dir="-1"]{left:0}.step102[data-dir="1"]{right:0}
+@keyframes appear102{from{opacity:.6;transform:translateY(3px)}}
+html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):before,
+html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):after{display:none!important;content:none!important}
+.studio94{position:absolute;inset:0;pointer-events:none;z-index:2}
+.screen94{position:absolute;inset:0;overflow:hidden;background:#160d1c}
+.screen94>canvas,.screen94>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] .pack102{visibility:hidden}
+html body .app #main header.hero42.showcase[data-slide][data-product] .showcase__stage[data-studio94=yes] button.showcase__go.showcase__go{
+ position:absolute!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+ background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;
+ z-index:10!important;overflow:hidden!important;color:transparent!important;font-size:0!important;opacity:1!important}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go>*,
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::before,
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::after{display:none!important}
+.screen94>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(5px);transform:scale(1.08)}
+
+/* Match the original Home stage. Keep every slide the same height. */
+html body .app #main header.hero42[data-slide] .showcase__stage[data-index102]{
+ height:clamp(180px,57vw,342px)!important;aspect-ratio:auto!important;width:100%!important
+}
+html body .app[data-page=home][data-sky86] #main header.hero42[data-slide][data-cover102=yes]{
+ background:var(--cover102)!important
+}
+html body .app #main header.hero42[data-cover102] .showcase__stage[data-index102]{
+ background:transparent!important
+}
+html body .app #main header.hero42[data-slide] .counter__find{padding-bottom:6px!important}
+.screen94,.pack102,.wk95{mask-image:linear-gradient(transparent,#000 6%)}
+.props102{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+.props102{z-index:3}
+.props102 img{position:absolute;width:18%;height:32%;object-fit:contain;filter:drop-shadow(0 7px 6px #08031655)}
+.props102 img:first-child{left:1%;top:4%;rotate:-14deg}
+.props102 img:last-child{right:1%;bottom:4%;rotate:13deg}
+.wk95__brand{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .props102 img{animation:float102 3.6s ease-in-out infinite alternate}
+ .props102 img:last-child{animation-delay:-2s}
+ .silk-hidden .props102 img{animation-play-state:paused!important}
+}
+@keyframes float102{from{transform:translateY(-3%) rotate(-4deg)}to{transform:translateY(6%) rotate(5deg)}}
+html body .app #main header.hero42[data-year87] .gala87 .foil87{
+ background:linear-gradient(#210307,transparent 12%),url("/props/year87.webp") center/100% 100% no-repeat
+}
+html body .app #main header.hero42[data-year87] .showcase__stage[data-index102]:not(:has(.pack102,.wk95)){mask-image:linear-gradient(transparent,#000 9%)}
+html body .app #main header.hero42[data-cover102] .counter__find{
+ backdrop-filter:blur(7px)
+}
+html body .app #main header.hero42 .showcase__stage[data-studio94] .step102{top:1%;opacity:.8}
+.pack102,.moment102{position:absolute;inset:0;pointer-events:none;container-type:inline-size;overflow:hidden}
+.pack102{display:grid;place-items:center;background:radial-gradient(ellipse,#12102255,transparent 70%)}
+.copy102{width:58%;text-align:center;color:white;margin-bottom:11%;text-shadow:0 2px 9px #0007;font:700 clamp(12px,3.6cqw,18px)/1.2 system-ui}
+.copy102>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy102 small{font-size:1.3em}
+.copy102 strong{font-size:clamp(25px,9cqw,46px);letter-spacing:-.04em;margin:.12em 0}
+.copy102 span{color:#fff1cf}
+.props102 img:nth-child(2){right:2%;top:5%;rotate:12deg;animation-delay:-1s}
+.props102 img:nth-child(3){left:2%;bottom:4%;rotate:-10deg;animation-delay:-2.5s}
+.props102 img:nth-child(4){animation-delay:-1.6s}
+.pack102 .props102 img{width:22%;height:35%}
+.moment102{margin:auto;max-width:600px;aspect-ratio:3/2;mask-image:linear-gradient(transparent,#000 7%)}
+.moment102 svg{display:block;width:100%;height:100%}
+.moment102[data-loaded]+.pack102{display:none}
+html body .app #main header.hero42 .showcase__stage:has(.moment102) .step102{top:auto;bottom:0;opacity:.78}
+html body .app[data-page=home] #main header.hero42.showcase[data-cinema=no][data-slide][data-product] .showcase__stage[data-index102]:has(.moment102) button.showcase__go{
+ top:auto!important;bottom:2.5%!important
+}
+/* Keep the four animated corners clear on touch devices. */
+@media (pointer:coarse){
+ html body .app #main header.hero42 .showcase__stage .step102:not(:focus-visible){opacity:0;pointer-events:none}
+}
+/* Paint a single scene over the full header and preserve each artboard. */
+html body .app[data-page=home] #main header.hero42[data-cover102] .skyWash86{display:none!important}
+html body .app #main header.hero42 .showcase__stage[data-index102] .screen94{mask-image:none}
+html body .app #main header.hero42 .showcase__stage[data-index102] .screen94 canvas{object-fit:contain}
+html body .app #main header.hero42 .showcase__stage[data-index102] .moment102{
+ inset:0;width:auto;height:100%;max-width:100%;aspect-ratio:3/2;margin:auto;overflow:hidden
+}
+html body .app #main header.hero42 .showcase__stage[data-index102] .moment102 svg{width:100%;height:100%}
+html body .app #main header.hero42[data-cover102] .pack102{visibility:hidden}
+html body .app #main header.hero42[data-cover102] .pack102[data-failed]{visibility:visible}
+html body .app #main header.hero42[data-cover102] .showcase__stage:has(.studio94:not([data-ready]),.moment102:not([data-loaded])):not(:has([data-failed])) .showcase__go{visibility:hidden!important}
+.bm106{margin:12px 0;border:1px solid #ac8b6844;border-radius:20px;background:var(--card);overflow:hidden;text-align:left;font:inherit}
+.bm106 button,.bm106 select{min-height:44px;padding:0 12px;border-radius:13px;color:inherit;font:inherit;font-size:14px;font-weight:600;border:1px solid #a18d773d;background:#ab896212}
+.bm106 button:disabled{opacity:.4}
+.bm106 .bm106head{display:flex;width:100%;align-items:center;gap:12px;padding:14px 16px;text-align:left;background:linear-gradient(115deg,#261a38,#51385f);color:#fff;border:none;border-radius:0;font-size:16px}
+.bm106head img{width:44px;height:44px;object-fit:contain}
+.bm106head span,.bm106body strong{flex:1;min-width:0;overflow-wrap:anywhere}
+.bm106head small{display:block;margin-top:4px;font:400 12px/1.35 system-ui;color:#ffe2bf}
+.bm106body{display:grid;gap:12px;padding:14px;font-size:14px}
+.bm106body article{display:grid;gap:6px;padding:8px;border-radius:16px;background:#9687bb12}
+.bm106body div,.bm106body footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.bm106body article button{min-width:44px}
+.bm106body select{background:var(--card);max-width:100%}
+.bm106body footer button{flex:1 0 42%}
+.bm106body p{font-size:13px;line-height:1.45;opacity:.8;margin:0}
+
+html body .app #main header.hero42[data-slide] .showcase__stage[data-index102][data-art106]{
+ height:auto!important;aspect-ratio:3/2!important;max-height:400px!important
+}
+html body .app[data-page=home] #main header.hero42.showcase[data-cinema=no][data-slide][data-product] .showcase__stage[data-index102][data-moment106]:not([data-moment106="6"]) button.showcase__go{
+ inset:auto auto 2% 5%!important;transform:none!important;translate:none!important;
+ width:43%!important;max-width:43%!important;min-width:0!important;height:15%!important;min-height:0!important;
+ padding:0 6px!important;font-size:clamp(10px,3.2vw,15px)!important;margin:0!important
+}
