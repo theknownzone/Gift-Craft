@@ -3,18 +3,9 @@ html body .app #main header.hero42 .counter__find:before{display:none!important}
 html body .app #main header.hero42 .showcase__stage[data-index102]{touch-action:pan-y pinch-zoom!important;isolation:isolate;overflow:hidden!important}
 html body .app #main header.hero42 .showcase__stage .step102{position:absolute;top:calc(50% - 22px);width:40px;height:44px;display:grid;place-items:center;z-index:16;color:white;background:radial-gradient(circle,#10121ac7 12px,transparent 13px);font:24px/1 system-ui;box-shadow:none;padding:0;border:0;touch-action:pan-y pinch-zoom}
 .step102[data-dir="-1"]{left:0}.step102[data-dir="1"]{right:0}
-.art102{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;color:white;background:linear-gradient(var(--wk-top,#350910),var(--wk-bot,#210307));pointer-events:none;container-type:inline-size}
-.art102 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.68}
-.art102 div{position:relative;text-align:center;width:calc(100% - 88px);margin-bottom:12%;line-height:1.23;text-shadow:0 1px 8px #000}
-.art102 div:before{content:"";position:absolute;inset:-50px -80px;background:radial-gradient(ellipse,#08070bbd,transparent 72%);z-index:-1}
-.art102 div{isolation:isolate}
-.art102 div>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.art102 small{font:700 11px/1.6 system-ui;letter-spacing:.14em;color:#ffdfa7}
-.art102 strong{font-size:clamp(23px,7cqw,37px)}
-.art102 span{font-size:clamp(16px,5cqw,22px)}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduced]) .dock__link svg{translate:var(--pull102,0px) 0}
- html:not([data-motion=reduced]) .art102 div{animation:appear102 .18s ease-out}
+
 }
 @keyframes appear102{from{opacity:.6;transform:translateY(3px)}}
 html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):before,
@@ -22,7 +13,7 @@ html body .app #main header.hero42[data-winter][data-slide] .counter__find .wall
 .studio94{position:absolute;inset:0;pointer-events:none;z-index:2}
 .screen94{position:absolute;inset:0;overflow:hidden;background:#160d1c}
 .screen94>canvas,.screen94>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-html body .app #main header.hero42 .showcase__stage[data-studio94=yes] .art102{visibility:hidden}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] .pack102{visibility:hidden}
 html body .app #main header.hero42.showcase[data-slide][data-product] .showcase__stage[data-studio94=yes] button.showcase__go.showcase__go{
  position:absolute!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
  width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
@@ -44,7 +35,7 @@ html body .app #main header.hero42[data-cover102] .showcase__stage[data-index102
  background:transparent!important
 }
 html body .app #main header.hero42[data-slide] .counter__find{padding-bottom:6px!important}
-.screen94,.art102,.wk95{mask-image:linear-gradient(transparent,#000 6%)}
+.screen94,.pack102,.wk95{mask-image:linear-gradient(transparent,#000 6%)}
 .props102,.summary102{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
 .props102{z-index:3}
 .props102 img{position:absolute;width:18%;height:32%;object-fit:contain;filter:drop-shadow(0 7px 6px #08031655)}
@@ -72,3 +63,21 @@ html body .app #main header.hero42[data-cover102] .counter__find{
  backdrop-filter:blur(7px)
 }
 html body .app #main header.hero42 .showcase__stage[data-studio94] .step102{top:1%;opacity:.8}
+.pack102,.moment102{position:absolute;inset:0;pointer-events:none;container-type:inline-size;overflow:hidden}
+.pack102{display:grid;place-items:center;background:radial-gradient(ellipse,#12102255,transparent 70%)}
+.copy102{width:58%;text-align:center;color:white;margin-bottom:11%;text-shadow:0 2px 9px #0007;font:700 clamp(12px,3.6cqw,18px)/1.2 system-ui}
+.copy102>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy102 small{font-size:1.3em}
+.copy102 strong{font-size:clamp(25px,9cqw,46px);letter-spacing:-.04em;margin:.12em 0}
+.copy102 span{color:#fff1cf}
+.props102 img:nth-child(2){right:2%;top:5%;rotate:12deg;animation-delay:-1s}
+.props102 img:nth-child(3){left:2%;bottom:4%;rotate:-10deg;animation-delay:-2.5s}
+.props102 img:nth-child(4){animation-delay:-1.6s}
+.pack102 .props102 img{width:22%;height:35%}
+.moment102{margin:auto;max-width:600px;aspect-ratio:3/2;mask-image:linear-gradient(transparent,#000 7%)}
+.moment102 svg{display:block;width:100%;height:100%}
+.moment102[data-loaded]+.pack102{display:none}
+html body .app #main header.hero42 .showcase__stage:has(.moment102) .step102{top:auto;bottom:0;opacity:.78}
+html body .app[data-page=home] #main header.hero42.showcase[data-cinema=no][data-slide][data-product] .showcase__stage[data-index102]:has(.moment102) button.showcase__go{
+ top:auto!important;bottom:2.5%!important
+}

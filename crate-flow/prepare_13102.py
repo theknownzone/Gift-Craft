@@ -59,8 +59,11 @@ for asset in (here/'studio94').iterdir():
         new_files['assets/studio94/'+asset.name]=asset.read_bytes()
 js+='\n'+(here/'deck102.js').read_text()+'\n'
 flow_css+='\n'+(here/'deck102.css').read_text()+'\n'
-for i in range(8):
-    new_files[f'assets/props/deck102-{i}.webp']=(here/'daily94'/f'{i}.webp').read_bytes()
+moments=here/'moments'
+module='\n'.join((moments/name).read_text() for name in ('rail.js','scenes.js','view.js'))
+new_files['assets/moments/index.js']=(module+'\nexport {movie94,play94}\n').encode()
+for name in [f'{i}.webp' for i in range(6)]+['rail.jpg']:
+    new_files['assets/moments/'+name]=(moments/name).read_bytes()
 """
 marker='# Remove faint square alpha mats'
 assert src.count(marker)==1
