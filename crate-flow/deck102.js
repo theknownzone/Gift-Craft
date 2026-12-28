@@ -4,12 +4,14 @@ function useDeck102(cards,day,root,disabled,hi){
  const period=week+":"+festive
  const slides=k.useMemo(()=>{
   const seen=new Set(),studio=[],moments=[],packs=[],alternates=[]
-  for(const card of cards){
+  // Keep the closest valid expiry for duplicate brands, as in 1.3.98.
+  const remaining=c=>c.noExpiry||!validExpiry89(c)?Infinity:qe(c.expiry)
+  for(const card of [...cards].sort((a,b)=>remaining(a)-remaining(b))){
    if(card.status!=="active"||!card.code||card.amountUnknown||!Number.isFinite(card.value)||card.value<=0||!card.brand||(!card.noExpiry&&(!validExpiry89(card)||qe(card.expiry)<0)))continue
    const brand=card.brand.trim().toLowerCase()
    if(!brand||seen.has(brand))continue
    seen.add(brand)
-   packs.push({id:"pack:"+card.id,card,pack:pack102(card)})
+   packs.push({id:"pack:"+card.id,card,classic:true})
    const info=selectStudio94(card,week)
    if(!info)continue
    studio.push({id:"studio:"+card.id,card,studio:info})
@@ -21,20 +23,20 @@ function useDeck102(cards,day,root,disabled,hi){
    }
   }
   // Offset the collections so the same brand does not fill adjacent slides.
-  if(packs.length>1)packs.push(packs.shift())
+
   if(moments.length>2)moments.push(...moments.splice(0,2))
-  const result=[null]
+  const result=[...packs,null]
   if(studio.length)result.push(studio.shift())
-  if(packs.length)result.push(packs.shift())
+  result.push({id:'shelf',summary:0})
   if(moments.length)result.push(moments.shift())
   if(festive)result.push({id:"weekly",weekly:pickWeekly95(cards,day)})
   if(seen.size)result.push({id:"balance",summary:1})
-  if(cards.some(due102))result.push({id:"due",summary:2})
-  for(let i=0;i<Math.max(studio.length,packs.length,moments.length);i++){
-   for(const group of [studio,packs,moments])if(group[i])result.push(group[i])
+
+  for(let i=0;i<Math.max(studio.length,moments.length);i++){
+   for(const group of [studio,moments])if(group[i])result.push(group[i])
   }
   result.push(...alternates)
-  if(result.length===1)result.push({id:"overview",pack:pack102(null)})
+
   for(let i=2;i<result.length;i++){
    const id=result[i]?.card?.id
    if(!id||result[i-1]?.card?.id!==id)continue
@@ -44,10 +46,10 @@ function useDeck102(cards,day,root,disabled,hi){
   return result
  },[cards,day,festive,week])
  const [pick,set]=k.useState(null),gesture=k.useRef(null),block=k.useRef(0)
- const index=pick?.period===period?Math.max(0,slides.findIndex(s=>s?.id===pick.id)):0
+ const index=pick?.period===period?Math.max(0,slides.findIndex(s=>(s?.id??"season")===pick.id)):0
  const move=k.useCallback((step,manual=true)=>{
   const next=slides[(index+step+slides.length)%slides.length]
-  set({id:next?.id,period,manual})
+  set({id:next?.id??"season",period,manual})
  },[slides,index,period])
  k.useEffect(()=>{
   if(disabled)return
@@ -93,15 +95,6 @@ function useDeck102(cards,day,root,disabled,hi){
   onClick:()=>move(step),children:step<0?"‹":"›"},step))
  return {item:slides[index],index,events,controls}
 }
-function due102(c){
- if(c.status!=="active"||!c.code||!(c.value>0)||c.noExpiry||!validExpiry89(c))return false
- const days=qe(c.expiry)
- return days>=0&&days<7
-}
-function pack102(card){
- if(/starbucks|barista|coffee/i.test(card?.brand||""))return {items:["hd15","coins","fx18","hd13"],mid:"#256851",deep:"#041e18"}
- return merchantScene(card)||{items:["crate","tickets","coins","wallet"],mid:"#68368e",deep:"#1c102f"}
-}
 function sceneSrc102(i){return "/moments/"+(i===6?"rail.jpg":i+".webp")}
 function Moment102({item}){
  const ref=k.useRef(null)
@@ -122,9 +115,7 @@ function Moment102({item}){
 }
 function cover102(item){
  if(!item)return
- if(item.summary)return item.summary===1?"linear-gradient(#182e57,#0c132b)":"linear-gradient(#741e47,#350a23)"
  if(item.weekly)return "linear-gradient("+item.weekly.top+","+item.weekly.bot+")"
- if(item.pack)return "radial-gradient(ellipse at 50% 42%,"+item.pack.mid+","+item.pack.deep+" 80%)"
  const key=item.studio?.key
  if(key==="rail")return "linear-gradient(#49181b,#271015)"
  const src=key?"/studio94/"+key+"-room.webp":sceneSrc102(item.moment)
@@ -139,25 +130,13 @@ function Week102({info,hi}){
   n.jsx(Props102,{icons:[["hd1","hd15","fx18","hd2"],["hd5","hd6","hd11","hd10"],["hd4","fx21","fx23","hd17"],["hd8","hd9","tickets","hd7"]][info.theme]})
  ]})
 }
-function Slide102({item,hi,copy,count}){
+function Slide102({item,hi}){
  if(item.weekly)return n.jsx(Week102,{info:item.weekly,hi})
- if(item.summary){
-  const due=item.summary===2
-  return n.jsxs("div",{className:"summary102","data-due":due,children:[
-   n.jsx(Props102,{icons:due?["hd16","bell","hd13","tickets"]:["cash","wallet","hd12","coins"]}),
-   n.jsxs("div",{className:"pass102",children:[
-    n.jsx("small",{children:copy.tag}),
-    n.jsx("strong",{children:copy.label}),
-    n.jsx("span",{children:due?(hi?count+" वाउचर की अंतिम तारीख":count+(count===1?" card expiring":" cards expiring")):copy.title})
-   ]})
-  ]})
- }
  const c=item.card
  return n.jsxs(k.Fragment,{children:[
   item.studio?n.jsx(Studio94,{info:item.studio},item.studio.key):null,
   item.moment!=null?n.jsx(Moment102,{item}):null,
   n.jsxs("div",{className:"pack102",children:[
-   item.pack?n.jsx(Props102,{icons:item.pack.items}):null,
    n.jsxs("div",{className:"copy102",children:[
     n.jsx("small",{children:c?c.brand:"CARD CRATE"}),
     n.jsx("strong",{children:c?Ee(c.value):(hi?"आपका शेल्फ़":"Your shelf")}),
