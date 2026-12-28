@@ -37,6 +37,48 @@ powder104('near',427,218,31,.9,2.4)
 powder104('bank',384,28,121,.45,2.2,True)
 powder104('dust',384,30,126,.32,1.19,True)
 flow_css+='\n'+(Path(__file__).parent/'winter104.css').read_text()+'\n'
+# Navigation tuning
+sub('function B4(l){','''// Tiny local, reusable sounds. Respect the same mute, visibility and voice limits.
+const clickBuffers104=new WeakMap()
+function click104(key){
+ const ctx=R4()
+ if(!ctx||zo.size>=6)return
+ const now=performance.now()
+ if(now-(Su.get(key)??-Infinity)<80)return
+ Su.set(key,now)
+ let bank=clickBuffers104.get(ctx)
+ if(!bank){bank={};clickBuffers104.set(ctx,bank)}
+ if(!bank[key]){
+  const tab=key==="tab",rate=ctx.sampleRate,duration=tab ? .068 : .042
+  const buf=ctx.createBuffer(1,Math.ceil(rate*duration),rate),samples=buf.getChannelData(0)
+  const tone=tab?710:1080
+  for(let i=0;i<samples.length;i++){
+   const t=i/rate,phase=2*Math.PI*tone*(t+.0012*(1-Math.exp(-t*260)))
+   const edge=Math.min(1,t*1200,(duration-t)*180)
+   samples[i]=edge*(.16*Math.sin(phase)*Math.exp(-t*72)+.055*Math.sin(2.41*phase)*Math.exp(-t*210))
+  }
+  bank[key]=buf
+ }
+ const src=ctx.createBufferSource()
+ src.buffer=bank[key];src.connect(ctx.destination)
+ src.onended=()=>{zo.delete(src);src.disconnect()}
+ zo.add(src);src.start()
+}
+function B4(l){if(l==="tab"||l==="category104")return click104(l);''','short dock and category clicks')
+sub('lr("tab")\n more100(12)','lr("category104")\n more100(12)','distinct category feedback')
+# Avoid animating full-screen gradients when changing tabs.
+flow_css+='''
+@media(max-width:900px){
+ html:root body .app[data-page]::before,html:root body .app[data-page]::after{transition:none!important}
+ html body .app #main .page--insights>:is(.pulse,.insights__grid,.insights__bottom){
+  content-visibility:auto;contain-intrinsic-block-size:auto 320px
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) body .app .stage .dock .dock__link svg{transition:scale 95ms ease-out!important}
+ html:not([data-motion=reduced]) body .app .stage .dock .dock__link:active svg{scale:.93}
+}
+'''
 """
 marker='# Remove faint square alpha mats'
 assert src.count(marker)==1

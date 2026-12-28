@@ -5,13 +5,12 @@ runpy.run_path(str(root/'prepare_13101.py'))
 src=(root/'build_13101.py').read_text().replace('1.3.101','1.3.102').replace('old_vc + 23','old_vc + 24').replace('82 -> 105','82 -> 106')
 patch=r"""
 here=Path(__file__).parent
-# The selected capsule follows data-page only. A drag gives a small local response.
+# The selected capsule follows data-page only. A drag cancels navigation.
 between(' function preview(t,target){\n  const dock=t.parentElement, runner=', 'function watch41(L)', '''
  function clear(e){
   const t=e.currentTarget
   if(t._press40?.id!==e.pointerId)return
   delete t._press40
-  t.style.removeProperty("--pull102")
  }
  return {
   onPointerDown(e){
@@ -23,7 +22,6 @@ between(' function preview(t,target){\n  const dock=t.parentElement, runner=', '
    if(p?.id!==e.pointerId)return
    const dx=e.clientX-p.x
    if(Math.hypot(dx,e.clientY-p.y)>18)p.cancel=true
-   t.style.setProperty("--pull102",p.cancel?"0px":Math.round(dx*.22)+"px")
   },
   onPointerCancel:clear,onLostPointerCapture:clear,
   onPointerUp(e){

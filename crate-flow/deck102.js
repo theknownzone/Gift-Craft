@@ -5,9 +5,14 @@ function useDeck102(cards,day,root,disabled,hi){
  const slides=k.useMemo(()=>{
   const seen=new Set(),studio=[],moments=[],packs=[],alternates=[]
   // Keep the closest valid expiry for duplicate brands, as in 1.3.98.
-  const remaining=c=>c.noExpiry||!validExpiry89(c)?Infinity:qe(c.expiry)
-  for(const card of [...cards].sort((a,b)=>remaining(a)-remaining(b))){
-   if(card.status!=="active"||!card.code||card.amountUnknown||!Number.isFinite(card.value)||card.value<=0||!card.brand||(!card.noExpiry&&(!validExpiry89(card)||qe(card.expiry)<0)))continue
+  const ranked=[]
+  for(const card of cards){
+   if(card.status!=="active"||!card.code||card.amountUnknown||!Number.isFinite(card.value)||card.value<=0||!card.brand)continue
+   const days=card.noExpiry?Infinity:validExpiry89(card)?qe(card.expiry):-1
+   if(days>=0)ranked.push({card,days})
+  }
+  ranked.sort((a,b)=>a.days-b.days)
+  for(const {card} of ranked){
    const brand=card.brand.trim().toLowerCase()
    if(!brand||seen.has(brand))continue
    seen.add(brand)

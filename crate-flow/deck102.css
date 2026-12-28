@@ -3,10 +3,6 @@ html body .app #main header.hero42 .counter__find:before{display:none!important}
 html body .app #main header.hero42 .showcase__stage[data-index102]{touch-action:pan-y pinch-zoom!important;isolation:isolate;overflow:hidden!important}
 html body .app #main header.hero42 .showcase__stage .step102{position:absolute;top:calc(50% - 22px);width:40px;height:44px;display:grid;place-items:center;z-index:16;color:white;background:radial-gradient(circle,#10121ac7 12px,transparent 13px);font:24px/1 system-ui;box-shadow:none;padding:0;border:0;touch-action:pan-y pinch-zoom}
 .step102[data-dir="-1"]{left:0}.step102[data-dir="1"]{right:0}
-@media(prefers-reduced-motion:no-preference){
- html:not([data-motion=reduced]) .dock__link svg{translate:var(--pull102,0px) 0}
-
-}
 @keyframes appear102{from{opacity:.6;transform:translateY(3px)}}
 html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):before,
 html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):after{display:none!important;content:none!important}
