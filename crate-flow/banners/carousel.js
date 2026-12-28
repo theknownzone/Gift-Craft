@@ -31,7 +31,7 @@ function useDeck102(cards,day,root,disabled,hi){
  const move=k.useCallback((step,manual=true)=>{
   const host=root.current
   if(!host||turn.current||disabled||document.hidden)return
-  if(manual)lr("category104")
+  if(manual)swipe107()
   const pos=index+step
   const next=slides[(pos+slides.length)%slides.length]
   const nextRound=round+(pos<0?-1:pos>=slides.length?1:0)

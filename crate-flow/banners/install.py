@@ -29,3 +29,11 @@ for key106 in ('roof58','bolt61','fresh61','express83','express53','year87','stu
     if data106:
         palette106[key106+'.webp']=tones106(data106)
 js+='\nconst palette106='+json.dumps(palette106)+';\n'
+import base64
+new_files['assets/banners/alps.webp']=base64.b64decode((folder106/'alps.b64').read_bytes())
+js+='\npalette106["alps.webp"]='+json.dumps(tones106(new_files['assets/banners/alps.webp']))+';\n'
+js+='const pcm107="'+''.join((folder106/'swipe.b64').read_text().split())+'";\n'
+js+=(folder106/'pass.js').read_text()+'\n'
+flow_css+='\n'+(folder106/'pass.css').read_text()+'\n'
+anchor107='if(brand&&train52(card))return express52(card,hi,film)'
+sub(anchor107,anchor107+'\n if(brand&&!film){const pack=merchantScene(card);if(pack)return pass107(pack,card.brand,item.title,hi)}','layered merchant passes')
