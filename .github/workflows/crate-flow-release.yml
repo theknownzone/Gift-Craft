@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.95 Release
+name: Crate Flow 1.3.96 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.95
+      - crate-flow-v1.3.96
   workflow_dispatch:
 
 permissions:
@@ -42,14 +42,17 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_1395.py
+      - name: Prepare magnetic dock builder
+        run: python3 crate-flow/prepare_1396.py
 
-      - name: Patch and zipalign 1.3.95 APK
+      - name: Run reminder & archive safety tests
+        run: node crate-flow/test_reminders.cjs crate-flow/build_1396.py
+
+      - name: Patch and zipalign 1.3.96 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1395.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1395.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1396.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1396.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -61,8 +64,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.95/CardCrate-Core-1.3.95-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.95.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.96/CardCrate-Core-1.3.96-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.96.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -84,7 +87,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.95
+      - name: Publish GitHub Release v1.3.96
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -93,33 +96,26 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.95
-          - **Removed conflicting/laggy `v1.3.92–v1.3.94` layers (`~6.2 MB` lighter):** Dropped `studio94` (`3.84 MB` `<canvas>` scenes that jumped stage height `+38px`), `daily93` (upscaled `506×378` images with top `mask-image` blank/fade gaps), `cc91-pull` (`html:has(.cc91-pull)` root selector lag), and the duplicate `rail84` Zomato rail copy.
-          - **True 1-banner-per-week (`Weekly95`):** Single clean slot — during Dec 26 – Jan 5, New Year `2027` is the sole seasonal feature; from Jan 6 onward, `Weekly95` rotates **once every Monday** in IST (`Food & Dining`, `Shopping & Style`, `Daily Essentials`, `Cinema & Treats`) with zero stacking, zero stretching (fixed `222.3px` stage), zero `mask-image` blank gaps, and zero `filter: blur`.
-          - **Seamless adaptive sync:** Topbar, search bar, and hero blend smoothly with unified `--sky86` / `--cap` palettes (including a smoother top seam on New Year `2027`).
-          - **Snappier tabs & categories:** Added `contain: layout style paint` on `.quick-bands`, `contain: layout style` on `.band-list`, and `touch-action: manipulation` on tabs/pills.
-          - **All `v1.3.79–v1.3.90` features & safety checks preserved:** 24-hour auto-archive grace period (`test_reminders.cjs` green), Backup Nudge + Backup Health, Expiry Presets & Morning Delivery, zero-blur `year87` (`4` edge sparkles), `sky86` tint sync, `reveal86()` null guard, `confirm82` / `pwPrompt80`, Insights `Dec spent`, and clean alpha cutouts.
+          notes = f"""## What's fixed in 1.3.96
+          - Magnetic tab highlight follows your finger and returns to the active tab on cancel.
+          - Tab taps no longer toggle a page-wide animation class. Shelf loads smaller batches in the background.
+          - Keeps the weekly banner and respects reduced motion.
 
-          ### Updating from 1.3.79–1.3.94
-          Signed with the **exact same permanent release key** (`versionCode 99` > `98`) — updates **directly inside the app** (Settings → App updates) and installs **in-place without uninstalling**!
+          ### Updating from 1.3.95
+          Same release signer, versionCode 100. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 99`, `versionName 1.3.95`)
-          - Size: `{apk_mb} MB` (down from `46.9 MB` in `v1.3.94`)
+          - Package: `app.mlai.crateflow` (`versionCode 100`, `versionName 1.3.96`)
+          - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
           - Schemes: APK Signature v2 + v3 verified
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          if gh release view v1.3.95 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.3.95 "$RUNNER_TEMP/CardCrate-Core-1.3.95.apk" -R "${{ github.repository }}" --clobber
-            gh release edit v1.3.95 -R "${{ github.repository }}" --latest --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            gh release create v1.3.95 "$RUNNER_TEMP/CardCrate-Core-1.3.95.apk" \
+          gh release create v1.3.96 "$RUNNER_TEMP/CardCrate-Core-1.3.96.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.95 · Clean Weekly Banner & Speed Fix" \
+              --title "Card Crate 1.3.96 · Magnetic tabs and smoother Shelf" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
-          fi
