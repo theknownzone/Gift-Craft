@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.98 Release
+name: Crate Flow 1.3.99 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.98
+      - crate-flow-v1.3.99
   workflow_dispatch:
 
 permissions:
@@ -42,17 +42,17 @@ jobs:
             --clobber
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
-      - name: Prepare magnetic dock builder
-        run: python3 crate-flow/prepare_1398.py
+      - name: Prepare banner and navigation builder
+        run: python3 crate-flow/prepare_1399.py
 
       - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_1398.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_1399.py
 
-      - name: Patch and zipalign 1.3.98 APK
+      - name: Patch and zipalign 1.3.99 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1398.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1398.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_1399.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_1399.py
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -64,8 +64,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.98/CardCrate-Core-1.3.98-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.98.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.99/CardCrate-Core-1.3.99-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.99.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -87,7 +87,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release v1.3.98
+      - name: Publish GitHub Release v1.3.99
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -96,7 +96,10 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.98
+          notes = f"""## What's fixed in 1.3.99
+          - 13 voucher scenes return, including alternating Amazon and Flipkart artwork. Amounts use the app currency conversion.
+          - Local daily artwork rotates in the carousel alongside the New Year or weekly slot. No remote artwork requests.
+          - The active scene loads on demand, pauses offscreen and uses a still frame in reduced motion.
           - Quick Access shows the next expiring voucher within seven days and up to four other pinned vouchers. Demo vouchers are excluded.
           - Hold a voucher cover inside a Shelf folder to pin or unpin.
           - Pull down to refresh local data without moving the full page. Restored balance animation and Used feedback.
@@ -104,11 +107,11 @@ jobs:
           - Tab taps no longer toggle a page-wide animation class. Shelf loads smaller batches in the background.
           - Keeps the weekly banner and respects reduced motion.
 
-          ### Updating from 1.3.95–1.3.97
-          Same release signer, versionCode 102. Install over the existing app.
+          ### Updating from 1.3.95–1.3.98
+          Same release signer, versionCode 103. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 102`, `versionName 1.3.98`)
+          - Package: `app.mlai.crateflow` (`versionCode 103`, `versionName 1.3.99`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -116,9 +119,9 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          gh release create v1.3.98 "$RUNNER_TEMP/CardCrate-Core-1.3.98.apk" \
+          gh release create v1.3.99 "$RUNNER_TEMP/CardCrate-Core-1.3.99.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.98 · Quick Access and magnetic tabs" \
+              --title "Card Crate 1.3.99 · Studio banners and daily rotation" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
