@@ -18,15 +18,19 @@ function swipe107(){
 function pass107(pack,brand,amount,hi){
  const {key,deep,mid,paper,items}=pack
  const trip=key==="trip",beauty=key==="beauty"||key==="style"
+ const comic=/^(croma|nykaa)(?:fashion)?(?:egiftcard|giftcard|voucher|egv)?$/.test(brand.toLowerCase().replace(/[^a-z0-9]/g,""))
  const label=trip?(hi?"अगला सफ़र":"TRAVEL PASS"):beauty?(hi?"खास कलेक्शन":"THE EDIT"):(hi?"गिफ़्ट कार्ड":"GIFT CARD")
  const row=(className,...children)=>n.jsxs("div",{className,children})
  const size=(s,max)=>{
   const weight=Array.from(s).reduce((sum,c)=>sum+(/[il1., ]/.test(c)?.43:/[MW@]|[^\x00-\x7F]/.test(c)?1.07:/[A-Z]/.test(c)?.78:.65),0)
   return Math.min(max,46/Math.max(1,weight))+"cqw"
  }
- return n.jsxs("div",{className:"pass107 "+(trip?"sky107":beauty?"rose107":"alloy107"),
+ return n.jsxs("div",{className:"pass107 "+(comic?"comic107 ":"")+(trip?"sky107":beauty?"rose107":"alloy107"),
   style:{"--deep":deep,"--mid":mid,"--paper":paper,"--brand":size(brand,8),"--cash":size(amount,10)},children:[
-   row("orbit107"),row("fan107"),
+   comic?n.jsxs("div",{className:"campaign42 "+(beauty?"silk":"parcel"),"aria-hidden":true,children:[
+    accent70(beauty?"beauty":"tech"),
+    n.jsx("div",{className:"sprinkle42",children:[0,1,2,3].map(i=>n.jsx("i",{children:i%2?"✦":""},i))})
+   ]}):row("orbit107"),row("fan107"),
    row("ticket107",row("body107",row("label107",trip?"✈  ":"✦  ",label),row("brand107",brand),row("cash107",amount)),
     row("stub107",beauty?row("gem107","✧"):row("bars107"),"CC"),row("shine107")),
    ...items.map((name,i)=>n.jsx("img",{className:"prop107 p"+i,alt:"",draggable:false,src:"/props/"+name+".webp"},name))

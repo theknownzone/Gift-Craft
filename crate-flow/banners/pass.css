@@ -32,3 +32,7 @@
 :is(.silk-hidden,.offstage,[inert]) .pass107 *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.pass107 *{animation:none!important}.shine107{display:none}}
 .gem107{font:6cqw/1.3 serif}.rose107 .brand107{font-family:serif;font-style:italic}
+/* Let the original Home palette show through the campaign artwork. */
+.pass107.comic107{background:transparent}
+.comic107>.campaign42{z-index:-1;inset:0;pointer-events:none}
+.comic107>.campaign42:after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 13deg at 50% 44%,#ffffff12 0deg 11deg,transparent 11deg 24deg)}
