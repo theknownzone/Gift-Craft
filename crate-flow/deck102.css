@@ -19,3 +19,16 @@ html body .app #main header.hero42 .showcase__stage .step102{position:absolute;t
 @keyframes appear102{from{opacity:.6;transform:translateY(3px)}}
 html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):before,
 html body .app #main header.hero42[data-winter][data-slide] .counter__find .wallet-glow:is(form):after{display:none!important;content:none!important}
+.studio94{position:absolute;inset:0;pointer-events:none;z-index:2}
+.screen94{position:absolute;inset:0;overflow:hidden;background:#160d1c}
+.screen94>canvas,.screen94>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] .art102{visibility:hidden}
+html body .app #main header.hero42.showcase[data-slide][data-product] .showcase__stage[data-studio94=yes] button.showcase__go.showcase__go{
+ position:absolute!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+ background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;
+ z-index:10!important;overflow:hidden!important;color:transparent!important;font-size:0!important;opacity:1!important}
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go>*,
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::before,
+html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::after{display:none!important}
+.screen94>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(5px);transform:scale(1.08)}

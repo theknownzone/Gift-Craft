@@ -49,6 +49,11 @@ sub('children:[weekly95?n.jsx(Weekly95,','''...deck102.events,"data-index102":de
 sub('feature33&&cinema33(r,stop33)', 'deck102.controls,feature33&&cinema33(r,stop33)','pager controls')
 sub('"aria-label":z?I.cta','"aria-label":item102?.card?I.cta+" · "+item102.card.brand:z?I.cta','accessible action')
 sub('n.jsx("span",{className:"drift84","aria-hidden":true,children:[0,1,2,3,4].map(i=>n.jsx("i",{},i))}),','','remove falling overlay')
+studio=(here/'banners99.js').read_text()
+js+='\n'+studio[studio.index('function selectStudio94('):]+'\n'
+for asset in (here/'studio94').iterdir():
+    if asset.suffix in ('.webp','.js'):
+        new_files['assets/studio94/'+asset.name]=asset.read_bytes()
 js+='\n'+(here/'deck102.js').read_text()+'\n'
 flow_css+='\n'+(here/'deck102.css').read_text()+'\n'
 for i in range(8):

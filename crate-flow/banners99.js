@@ -74,7 +74,7 @@ function Studio94({info}){
  if(!button)return;
  const hero=host.closest(".hero42"),root=host.closest(".cached64")||hero;
  let ended=false,af=0,view=false,paint,prev=0,sec=0,pending=false,slow=0;
- const lite=document.documentElement.dataset.lite86==="yes"||navigator.connection?.saveData||reduced91()||matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const lite=reduced91();
  const make=(w,h)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
  const visible=()=>!ended&&view&&!document.hidden&&!root.hasAttribute("inert")&&!hero.classList.contains("silk-hidden");
  const stop=()=>{cancelAnimationFrame(af);af=0;prev=0};
@@ -101,11 +101,12 @@ function Studio94({info}){
  const img=new Image();img.src="/studio94/"+info.key+"-"+key+".webp";await img.decode();images[key]=img
  }));
  if(ended)return;
- const w=Math.min(navigator.hardwareConcurrency<=4?540:720,Math.max(480,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
+ const w=Math.min(navigator.hardwareConcurrency<=4||document.documentElement.dataset.lite86==="yes"?540:720,Math.max(480,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
  const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.append(canvas);
  const light=host.closest(".app")?.dataset.sky86;
  paint=mod.mount({...info,daypart:light&&light!=="auto"?light:time86()},canvas,images,make,surface);
- button.append(surface);
+ if(images.room){const backdrop=images.room.cloneNode();backdrop.alt="";surface.prepend(backdrop)}
+ host.append(surface);
  sec=lite?6.4:0.5;paint(sec);
  host.dataset.ready="yes";stage.setAttribute("data-studio94","yes");
  if(visible()&&!lite)af=requestAnimationFrame(tick)
@@ -114,7 +115,7 @@ function Studio94({info}){
  const state=new MutationObserver(resume);
  function clean(){
  ended=true;stop();observer.disconnect();state.disconnect();document.removeEventListener("visibilitychange",resume);
- stage.removeAttribute("data-studio94");delete host.dataset.ready;button.querySelector(".screen94")?.remove();paint=null
+ stage.removeAttribute("data-studio94");delete host.dataset.ready;host.querySelector(".screen94")?.remove();paint=null
  }
  observer.observe(host);state.observe(root,{attributes:true,attributeFilter:["inert"]});state.observe(hero,{attributes:true,attributeFilter:["class"]});
  document.addEventListener("visibilitychange",resume);

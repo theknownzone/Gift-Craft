@@ -3,18 +3,19 @@ function useDeck102(cards,day,root,disabled,hi){
  const festive=day>=Date.UTC(2026,11,26)/86400000&&day<Date.UTC(2027,0,6)/86400000
  const period=week+":"+festive
  const slides=k.useMemo(()=>{
-  const main=festive?null:pickWeekly95(cards,day).card
-  const seen=new Set(main?[main.brand.toLowerCase()]:[])
-  const result=[null]
+  const seen=new Set()
+  const animated=[],regular=[]
   for(const card of cards){
    if(card.status!=="active"||!card.code||!(card.value>0)||!card.brand||(!card.noExpiry&&(!validExpiry89(card)||qe(card.expiry)<0)))continue
    const brand=card.brand.toLowerCase()
    if(seen.has(brand))continue
    seen.add(brand)
    const art=[/coffee|starbucks|barista/,/amazon|flipkart|myntra|ajio/,/zomato|swiggy|domino|kfc/,/movie|bookmyshow|pvr|inox/,/ola|uber|rapido/,/zepto|blinkit|instamart/,/irctc|ixigo|train/].findIndex(re=>re.test(brand))
-   result.push({id:card.id,card,art:art<0?7:art})
-   if(result.length===7)break
+   const studio=selectStudio94(card,day)
+   const group=studio?animated:regular
+   group.push({id:card.id,card,studio,art:art<0?7:art})
   }
+  const result=[null,...animated,...regular.slice(0,6)]
   if(result.length===1)result.push({id:"overview",art:[2,1,5,3][week%4]})
   return result
  },[cards,day,festive,week])
@@ -70,12 +71,15 @@ function useDeck102(cards,day,root,disabled,hi){
 }
 function Slide102({item,hi}){
  const c=item.card
- return n.jsxs("div",{className:"art102",children:[
-  n.jsx("img",{src:"/props/deck102-"+item.art+".webp",alt:"",decoding:"async"}),
-  n.jsxs("div",{children:[
-   n.jsx("small",{children:c?(hi?"मेरा वाउचर":"MY VOUCHER"):"CARD CRATE"}),
-   n.jsx("strong",{children:c?c.brand:(hi?"आपका शेल्फ़":"Your shelf")}),
-   n.jsx("span",{children:c?Ee(c.value):(hi?"वाउचर एक ही जगह":"Your vouchers in one place")})
+ return n.jsxs(n.Fragment,{children:[
+  item.studio?n.jsx(Studio94,{info:item.studio},item.studio.key):null,
+  n.jsxs("div",{className:"art102",children:[
+    n.jsx("img",{src:"/props/deck102-"+item.art+".webp",alt:"",decoding:"async"}),
+    n.jsxs("div",{children:[
+     n.jsx("small",{children:c?(hi?"मेरा वाउचर":"MY VOUCHER"):"CARD CRATE"}),
+     n.jsx("strong",{children:c?c.brand:(hi?"आपका शेल्फ़":"Your shelf")}),
+     n.jsx("span",{children:c?Ee(c.value):(hi?"वाउचर एक ही जगह":"Your vouchers in one place")})
+    ]})
+   ]})
   ]})
- ]})
 }
