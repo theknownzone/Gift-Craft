@@ -62,3 +62,12 @@ for(const [brand,key] of [["Croma","tech"],["Nykaa","beauty"],["MakeMyTrip","tri
  assert.equal(tree.split("₹3,000").length,2)
 }
 console.log("One voucher and four assets per merchant passed")
+for (const [brand,key,style] of [["Croma","tech","alloy107"],["Nykaa","beauty","rose107"]]){
+ const result=scope.pass107({key,items:["a","b","c","d"]},brand,"₹5,000",false)
+ assert.ok(result.className.includes("comic107")&&result.className.includes(style))
+ const face=result.children[0].children[0]
+ assert.equal(face.className,"metal107")
+ assert.equal(face.children[0].className,"shine107")
+ assert.ok(JSON.stringify(face).includes("/brand/"+brand.toLowerCase()+".png"))
+}
+console.log("Comic background selection, metallic face and brand marks passed")

@@ -18,7 +18,7 @@ The builder samples small colour palettes from local artwork and embeds them in 
 
 ## Home decisions for 1.3.107
 
-Keep one visible voucher. Leave the four product illustrations in the side lanes. Use the brand palette for Croma and Nykaa and the mountain scene for travel. Keep search stationary. No adjacent panels, fake barcode, ruled paper, rear ticket, grid or inner outline. The earlier comic grid and stacked card experiments are retired.
+Keep one visible voucher. Leave the four product illustrations in the side lanes. Keep the blue comic burst for Croma, pink halftone burst for Nykaa and the mountain scene for travel. Keep search stationary. No adjacent panels, fake barcode, ruled paper, rear ticket or inner outline. The center surface uses a small brand mark, prominent amount and moving metallic light. Keep the reflection running while visible, respect reduced motion and drop decorative motion first on slow devices.
 
 Keep the automatic manager in Home without adding Settings controls. Weekly content changes on Monday. Manual swipes have sound when enabled. Automatic rotation stays silent. Preserve authored studio and seasonal scenes. Respect reduced motion and the existing lightweight device flag.
 

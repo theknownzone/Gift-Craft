@@ -1,36 +1,49 @@
-/* One surface with dedicated side lanes. All measurements follow stage width. */
-.pass107{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;container-type:inline-size;background:radial-gradient(ellipse at 50% 55%,var(--mid),var(--deep) 78%);color:#102a48;text-align:center;text-transform:none;text-shadow:none;letter-spacing:normal;font:700 14px/1.1 system-ui,sans-serif}
+/* One card. Keep the illustration lanes clear throughout the tilt. */
+.pass107{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none;container-type:inline-size;background:radial-gradient(ellipse at 50% 55%,var(--mid),var(--deep) 78%);color:white;text-align:center;text-transform:none;text-shadow:none;letter-spacing:normal;font:700 14px/1.1 "Gabarito",var(--sans,system-ui),sans-serif;--rim:#ffe7ac;--body:#835014;--low:#4a2906;--high:#d49a37;--foil:#ffedb5}
+.comic107.alloy107{background:#102579 url("/banners/comic.webp") center/cover;--rim:#c5ffff;--body:#105054;--low:#04252f;--high:#279490;--foil:#a5fff1}
+.rose107{--rim:#ffdec1;--body:#84344e;--low:#46132e;--high:#d77a84;--foil:#ffdbac}
+.comic107.rose107{background:repeating-conic-gradient(from 12deg at 49% 41%,#ffbfdb16 0deg 11deg,transparent 12deg 25deg),radial-gradient(ellipse at 50% 48%,#fa648b,#ab2064 55%,#410e3e 95%)}
+.comic107.rose107:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#38062785 1px,transparent 1.4px) 0 0/5px 5px;mask-image:radial-gradient(ellipse,transparent 40%,black 98%)}
 .sky107{background:#103456 url("/banners/alps.webp") center/cover}
-.ticket107{position:absolute;inset:13% 19% 32%;border-radius:4cqw;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#f7fcff,#c4e0f9 64%,#f7faff);box-shadow:0 2cqw 4cqw #07133147;transition:transform .22s ease-out}
-.sky107 .ticket107{background:linear-gradient(125deg,#fffdf5,#ffeac3)}
-.rose107 .ticket107{background:linear-gradient(130deg,#ffebe3,#ffcee2);color:#51182d}
-.body107{width:94%;min-width:0;display:grid;justify-items:center;gap:1.3cqw;grid-template-columns:minmax(0,1fr)}
-.label107{font:800 2.6cqw/1.4 system-ui;letter-spacing:.28cqw;color:inherit;opacity:.8}
-.brand107,.cash107{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:bold var(--brand)/1.15 system-ui;letter-spacing:-.04em}
-.sky107 .brand107{font-style:italic;font-weight:900}
-.rose107 .brand107{font-family:serif;font-style:italic}
-.cash107{font:900 var(--cash)/1.12 system-ui}
-.shine107{position:absolute;inset:-28% auto -28% 0;width:28%;background:linear-gradient(90deg,transparent,#ffffff82,transparent);transform:translateX(-200%) skew(-22deg)}
-.prop107{position:absolute;object-fit:contain;width:14%;height:25%}
-.pass107 .p0,.pass107 .p2{left:2%}
-.pass107 .p1,.pass107 .p3{right:2%}
-.pass107 .p1,.pass107 .p2{top:10%}
-.pass107 .p0,.pass107 .p3{top:52%}
-.sky107 .p1{top:0;height:18%;width:18%}
-@keyframes settle107{from{transform:translateY(6%) scale(.97)}}
-@keyframes reveal107{from{opacity:0;transform:translateY(14%)}}
-@keyframes foil107{to{transform:translateX(480%) skew(-22deg)}}
-@keyframes fly107{from{transform:translate(-365%,-20%) scale(.62)}}
+.ticket107{position:absolute;inset:12.5% 18.5% 31%;perspective:160cqw;transition:transform .32s cubic-bezier(.18,.85,.24,1.1)}
+.metal107{position:absolute;inset:0;isolation:isolate;overflow:hidden;border-radius:3cqw;border:1px solid transparent;background:
+ radial-gradient(ellipse at 53% 52%,#0c00143d,transparent 72%) padding-box,
+ linear-gradient(118deg,var(--high) -16%,var(--body) 21%,var(--low) 51%,var(--body) 74%,var(--high) 100%) padding-box,
+ linear-gradient(130deg,var(--rim),var(--body) 31%,white 59%,var(--high) 77%,var(--rim)) border-box;
+ box-shadow:inset 0 1px 1px #ffffff42,0 .5cqw 0 var(--low),0 2.6cqw 4cqw #02041f70}
+.body107{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-shadow:0 1px 2px #12092040}
+.identity107{position:absolute;top:11%;max-width:93%;display:flex;align-items:center;justify-content:center;gap:1.3cqw}
+.mark107{width:5.5cqw;height:5.5cqw;flex:none;background:center/cover no-repeat;border-radius:50%;box-shadow:0 0 0 1px #fff6}
+.brand107,.cash107{white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;font-size:var(--brand);font-weight:700;line-height:1.18;letter-spacing:-.035em}
+.rose107 .brand107{font:italic bold var(--brand)/1.2 Georgia,serif}
+.cash107{font-size:var(--cash);font-weight:650;letter-spacing:-.035em;transform:translateY(4%)}
+.label107{position:absolute;bottom:11%;font-size:2.35cqw;letter-spacing:.22em;color:var(--rim);font-weight:700}
+.shine107{position:absolute;inset:-50% auto -50% 0;width:78%;background:linear-gradient(90deg,transparent,var(--foil) 40%,transparent 64%,var(--foil) 74%,transparent 94%);opacity:.42;transform:translateX(-150%) skew(-28deg)}
+.prop107{position:absolute;object-fit:contain;width:14%;height:24%}
+.pass107 .p0,.pass107 .p2{left:1.8%}
+.pass107 .p1,.pass107 .p3{right:1.8%}
+.pass107 .p1,.pass107 .p2{top:9%}
+.pass107 .p0,.pass107 .p3{top:53%}
+.sky107 .p1{top:0;height:16%;width:18%}
+@keyframes settle107{from{transform:rotateY(-24deg) scale(.9)}65%{transform:rotateY(4deg) scale(1.012)}}
+@keyframes reveal107{from{opacity:0;transform:translateY(29%)}}
+@keyframes foil107{0%,8%{transform:translateX(-155%) skew(-28deg)}60%,100%{transform:translateX(214%) skew(-28deg)}}
+@keyframes drift107{0%,100%{transform:rotateX(2deg) rotateY(-5deg) translateY(1%)}50%{transform:rotateX(-3deg) rotateY(6deg) translateY(-2%)}}
+@keyframes lift107{from{transform:translateY(-8%) rotate(-5deg)}to{transform:translateY(8%) rotate(5deg)}}
+@keyframes fly107{0%{transform:translate(-390%,0) scale(.65)}56%,72%{transform:translate(0,-5%)}100%{transform:translate(130%,-50%)}}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .body107{animation:settle107 .32s ease-out}
- html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .cash107{animation:reveal107 .26s .09s backwards}
- html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107:not([data-drag107]):not([data-exit107]) .shine107{animation:foil107 .96s .5s ease-in-out}
- html:not([data-lite86=yes]):not([data-motion=reduced]) .sky107 .p1{animation:fly107 3.8s ease-out}
+ html:not([data-motion=reduced]) .pass107 .cash107{animation:reveal107 .38s .09s backwards}
+ html:not([data-motion=reduced]) .pass107 .shine107{animation:foil107 3.35s ease-in-out infinite}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .metal107{animation:settle107 .55s ease-out,drift107 5.2s .55s infinite ease-in-out}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .p0,
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .p1{animation:lift107 2.4s ease-in-out alternate infinite}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .p1{animation-delay:-2.4s}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .sky107 .p1{animation:fly107 7s ease-in-out infinite}
 }
-.pass107:is([data-drag107],[data-exit107]) .ticket107{transform:perspective(650px) translateX(calc(var(--pull107)*4%)) rotateY(calc(var(--pull107)*14deg))}
+.pass107:is([data-drag107],[data-exit107]) .ticket107{transform:perspective(650px) translateX(calc(var(--pull107)*3%)) rotateY(calc(var(--pull107)*15deg))}
 .pass107[data-drag107] .ticket107{transition:none}
-.pass107[data-exit107] .ticket107{transition-duration:.125s}
-.pass107:is([data-drag107],[data-exit107]) .shine107{transform:translateX(calc(125% + var(--pull107)*218%)) skew(-22deg)}
+.pass107[data-exit107] .ticket107{transition-duration:125ms}
+.pass107:is([data-drag107],[data-exit107]) .shine107{animation-play-state:paused!important;transform:translateX(calc(14% + var(--pull107)*158%)) skew(-28deg)!important}
 :is(.silk-hidden,.offstage,[inert]) .pass107 *{animation-play-state:paused!important}
 html body .app #main header.hero42[data-single107] .counter__find[data-extend106]::before{filter:none!important}
 html body .app #main header.hero42[data-single107] .snow103>*,
