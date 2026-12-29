@@ -71,3 +71,16 @@ for (const [brand,key,style] of [["Croma","tech","alloy107"],["Nykaa","beauty","
  assert.ok(JSON.stringify(face).includes("/brand/"+brand.toLowerCase()+".png"))
 }
 console.log("Comic background selection, metallic face and brand marks passed")
+vm.runInNewContext(fs.readFileSync(__dirname+"/greeting.js","utf8"),scope)
+for(const [hour,title,next] of [[0,"night",5],[4,"night",5],[5,"morning",12],[11,"morning",12],[12,"afternoon",17],[16,"afternoon",17],[17,"evening",21],[20,"evening",21],[21,"night",24],[23,"night",24]]){
+ const date=new Date(2026,11,31,hour,59)
+ const copy=scope.greeting108(date,false)
+ assert.equal(copy.title,"Good "+title)
+ assert.equal(copy.next,next)
+ for(const hi of [true,false]){
+  const lines=Array.from({length:7},(_,i)=>scope.greeting108(new Date(2026,11,31+i,hour),hi).line)
+  assert.equal(new Set(lines).size,7)
+  assert.ok(lines.every(x=>x&&(/[ऀ-ॿ]/.test(x)===hi)))
+ }
+}
+console.log("Local time boundaries, language and day changes passed")
