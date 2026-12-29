@@ -50,3 +50,15 @@ for(const dx of [-500,-90,90,500]){
  assert.equal(art.dataset.drag107,undefined)
 }
 console.log("Directional drag, travel limits and cancellation passed")
+vm.runInNewContext(fs.readFileSync(__dirname+"/pass.js","utf8"),scope)
+scope.n={jsx:(tag,p)=>({...p,tag}),jsxs:(tag,p)=>({...p,tag})}
+for(const [brand,key] of [["Croma","tech"],["Nykaa","beauty"],["MakeMyTrip","trip"]]){
+ const pass=scope.pass107({key,items:["a","b","c","d"]},brand,"₹3,000",false)
+ assert.equal(pass.children.length,5)
+ assert.equal(pass.children[0].className,"ticket107")
+ assert.equal(pass.children.filter(x=>x.tag==="img").length,4)
+ const tree=JSON.stringify(pass)
+ assert.doesNotMatch(tree,/fan107|stub107|edge107|orbit107|bars107|sprinkle42/)
+ assert.equal(tree.split("₹3,000").length,2)
+}
+console.log("One voucher and four assets per merchant passed")

@@ -2,7 +2,7 @@
 function leave106(host,step,turn,commit){
  const stage=host.querySelector(".showcase__stage")
  const pass=stage?.querySelector(".pass107")
- if(!stage?.animate||reduced91()){clear107(pass);commit();return}
+ if(!stage?.animate||reduced91()||document.documentElement.dataset.lite86==="yes"){clear107(pass);commit();return}
  if(pass){
   delete pass.dataset.drag107
   pass.dataset.exit107="yes"
@@ -19,6 +19,8 @@ function reveal106(host,item,turn){
  const step=turn.current?.step
  turn.current?.cancel()
  const art=stage.firstElementChild
+ const single=art.classList.contains("pass107")
+ if(single)host.dataset.single107="yes"
  const layer=host.querySelector(".counter__find")
  let image=getComputedStyle(art).backgroundImage
  if(item?.moment!=null)image='url("'+sceneSrc102(item.moment)+'")'
@@ -32,7 +34,7 @@ function reveal106(host,item,turn){
   const bg=art.querySelector("img")
   if(bg&&bg.offsetWidth>=stage.clientWidth*.8&&bg.src.startsWith(location.origin+"/"))image='url("'+bg.src+'")'
  }
- if(layer&&image!=="none"){
+ if(layer&&image!=="none"&&(!single||image.includes("url("))){
   layer.style.setProperty("--scene106",image)
   layer.dataset.extend106="yes"
  }
@@ -43,14 +45,8 @@ function reveal106(host,item,turn){
   stage.style.removeProperty("opacity")
   rows=entrance106(stage,step)
   if(step&&stage.animate&&!reduced91()){
-   const face=stage.querySelector(".ticket107")
-   if(face)rows.push(face.animate([
-    {transform:"perspective(650px) translateX("+step*15+"%) rotateY("+(-step*22)+"deg) scale(.88)"},
-    {transform:"translateX("+(-step*1.6)+"%) rotate(1deg)",offset:.76},
-    {transform:"rotate(2deg)"}
-   ],{duration:365,easing:"cubic-bezier(.16,.68,.24,1)"}))
    anim=stage.animate([{opacity:0,translate:(10*step)+"px"},{opacity:1,translate:"0px"}],
-    {duration:245,easing:"cubic-bezier(.2,.7,.3,1)"})
+    {duration:190,easing:"cubic-bezier(.2,.7,.3,1)"})
   }
  }
  const ready=()=>stage.querySelector("[data-ready=yes],[data-loaded=yes],[data-failed]")
@@ -61,6 +57,7 @@ function reveal106(host,item,turn){
   timer=setTimeout(()=>{const fallback=stage.querySelector(".pack102");if(fallback)fallback.dataset.failed="yes";show()},1300)
  }else show()
  return ()=>{
+  delete host.dataset.single107
   clearTimeout(timer);observer?.disconnect();anim?.cancel();rows.forEach(a=>a.cancel());clearTint()
   stage.style.removeProperty("opacity")
   if(layer){delete layer.dataset.extend106;layer.style.removeProperty("--scene106")}

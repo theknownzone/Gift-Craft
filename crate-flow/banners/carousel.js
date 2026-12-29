@@ -84,7 +84,7 @@ function useDeck102(cards,day,root,disabled,hi){
      try{p.stage.setPointerCapture(p.id)}catch{}
     }
    }
-   if(!p.art||reduced91())return
+   if(!p.art||reduced91()||document.documentElement.dataset.lite86==="yes")return
    p.dx=dx
    if(!p.frame)p.frame=requestAnimationFrame(()=>{p.frame=0;draw107(p)})
   },
