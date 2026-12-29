@@ -107,5 +107,5 @@ function useDeck102(cards,day,root,disabled,hi){
  const controls=[-1,1].map(step=>n.jsx("button",{type:"button",className:"step102","data-dir":step,
   "aria-label":(hi?(step<0?"पिछला बैनर":"अगला बैनर"):(step<0?"Previous banner":"Next banner"))+" · "+(index+1)+"/"+slides.length,
   onClick:()=>move(step),children:step<0?"‹":"›"},step))
- return {item:slides[index],index,events,controls,edges:[slides[(index+slides.length-1)%slides.length],slides[(index+1)%slides.length]]}
+ return {item:slides[index],index,events,controls}
 }

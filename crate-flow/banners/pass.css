@@ -36,19 +36,30 @@
 .pass107.comic107{background:transparent}
 .comic107>.campaign42{z-index:-1;inset:0;pointer-events:none}
 .comic107>.campaign42:after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 13deg at 50% 44%,#ffffff12 0deg 11deg,transparent 11deg 24deg)}
-.edge107{top:21%;width:64%;height:43%;left:18%;border:1px solid #fffa;border-radius:3cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;overflow:hidden;background:linear-gradient(120deg,#fff2,transparent 40%,#ffffff30 60%,transparent 75%),linear-gradient(140deg,var(--edge),var(--ink));box-shadow:0 1.5cqw 4cqw #0005;color:white;text-shadow:0 1px 3px #0008;font-size:5cqw;transform:perspective(650px) translateX(calc(var(--side)*102% + var(--pull107,0)*95%)) rotateY(calc(var(--side)*-24deg + var(--pull107,0)*-15deg)) scale(.91);transition:transform .32s cubic-bezier(.17,.85,.26,1.14)}
-.edge107-0{--side:-1}.edge107-1{--side:1}
-.edgeName107,.edgeValue107{max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.edgeValue107{font-size:6cqw}
 .pass107 .ticket107,.pass107 .fan107,.pass107 .prop107{transition:translate .32s cubic-bezier(.17,.85,.26,1.14),rotate .32s ease-out,scale .32s ease-out}
-.pass107:is([data-drag107],[data-exit107]) :is(.ticket107,.fan107){translate:calc(var(--pull107)*100%) 0!important;rotate:y calc(var(--pull107)*28deg);scale:calc(1 - max(var(--pull107),-1 * var(--pull107))*.09)}
+.pass107:is([data-drag107],[data-exit107]) :is(.ticket107,.fan107){translate:calc(var(--pull107)*10%) 0!important;rotate:y calc(var(--pull107)*17deg);scale:calc(1 - max(var(--pull107),-1 * var(--pull107))*.09)}
 .pass107{perspective:850px}
-.pass107:is([data-drag107],[data-exit107]) .fan107{translate:calc(var(--pull107)*96%) 0!important}
+.pass107:is([data-drag107],[data-exit107]) .fan107{translate:calc(var(--pull107)*7%) 0!important}
 .pass107:is([data-drag107],[data-exit107]) .shine107{animation:none;transform:translateX(calc(115% + var(--pull107)*218%)) skew(-22deg)}
 .pass107:is([data-drag107],[data-exit107]) .prop107{translate:calc(var(--pull107)*24%) 0}
 .pass107:is([data-drag107],[data-exit107]) :is(.p1,.p2){translate:calc(var(--pull107)*-16%) 0}
-.pass107[data-drag107] :is(.edge107,.fan107,.ticket107,.prop107){transition:none}
-.pass107[data-exit107] :is(.edge107,.fan107,.ticket107,.prop107){transition-duration:125ms}
+.pass107[data-drag107] :is(.fan107,.ticket107,.prop107){transition:none}
+.pass107[data-exit107] :is(.fan107,.ticket107,.prop107){transition-duration:125ms}
 @media(prefers-reduced-motion:reduce){.pass107 *{transition:none!important}}
 html[data-motion=reduced] .pass107 *{animation:none!important;transition:none!important}
 html[data-motion=reduced] .pass107 .shine107{display:none}
+
+.pass107:not(.sky107) .body107{width:100%}
+.pass107:not(.sky107) .ticket107{width:62%;left:19%;height:55%;top:13%;border-radius:4cqw;transform:none;box-shadow:0 2cqw 5cqw #090b3555,inset 0 0 0 .65cqw #ffffff50}
+.pass107:not(.sky107) .ticket107:before{content:"";position:absolute;inset:1.2cqw;border:1px solid #ffffffaa;border-radius:3cqw;pointer-events:none}
+.alloy107 .label107{color:#234770}
+.pass107 .prop107{width:14%;height:24%;z-index:-1}
+.pass107 .p0,.pass107 .p2{left:2%}
+.pass107 .p1,.pass107 .p3{right:2%}
+.pass107 .p2,.pass107:not(.sky107) .p1{top:11%}
+.pass107 .p0,.pass107 .p3{top:52%}
+.sky107 .p1{width:19%;top:0;height:19%}
+.pass107:is([data-drag107],[data-exit107]) .prop107{translate:0 calc(var(--pull107)*6%)}
+.pass107:is([data-drag107],[data-exit107]) :is(.p1,.p2){translate:0 calc(var(--pull107)*-6%)}
+.pass107.comic107.alloy107{background:#133881 url("/banners/comic.webp") center/cover}
+.comic107.alloy107>.campaign42:before,.comic107.alloy107>.campaign42:after{display:none}
