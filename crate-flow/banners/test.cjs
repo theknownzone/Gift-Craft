@@ -36,3 +36,17 @@ assert.equal(tokens.size,3)
 clear()
 assert.equal(tokens.size,0)
 console.log("Kinetic timing, motion preferences and gradient cleanup passed")
+const dragTokens=new Map()
+const art={dataset:{},style:{setProperty:(k,v)=>dragTokens.set(k,v),removeProperty:k=>dragTokens.delete(k)}}
+for(const dx of [-500,-90,90,500]){
+ const ref={current:{dx,width:360,art}}
+ scope.draw107(ref.current)
+ const pull=Number(dragTokens.get("--pull107"))
+ assert.equal(Math.sign(pull),Math.sign(dx))
+ assert.ok(Math.abs(pull)<=1)
+ scope.reset107(ref)
+ assert.equal(ref.current,null)
+ assert.equal(dragTokens.size,0)
+ assert.equal(art.dataset.drag107,undefined)
+}
+console.log("Directional drag, travel limits and cancellation passed")

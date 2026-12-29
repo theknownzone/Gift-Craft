@@ -7,7 +7,7 @@ function useDeck102(cards,day,root,disabled,hi){
  const clock=k.useRef(null),turn=k.useRef(null)
  k.useEffect(()=>{
   clock.current=clock106()
-  return ()=>{clock.current.close();turn.current?.cancel()}
+  return ()=>{reset107(gesture);clock.current.close();turn.current?.cancel()}
  },[])
  const slides=k.useMemo(()=>{
   const list=lineup106(cards,day,round,hi)
@@ -20,6 +20,7 @@ function useDeck102(cards,day,root,disabled,hi){
  const index=pick?.period===period?Math.max(0,slides.findIndex(s=>(s?.id??"season")===pick.id)):0
  const item=slides[index]
  k.useLayoutEffect(()=>{
+  reset107(gesture)
   const host=root.current
   if(!host||disabled){turn.current?.cancel();return}
   return reveal106(host,item,turn)
@@ -45,6 +46,7 @@ function useDeck102(cards,day,root,disabled,hi){
   const timer=clock.current
   const sync=()=>{
    timer.stop()
+   if(document.hidden||media.matches||el.closest("[inert]")||el.matches(".silk-hidden,.offstage"))reset107(gesture)
    if(document.hidden||media.matches||document.documentElement.dataset.motion==="reduced"||el.closest("[inert],.main--veiled")||el.matches(".silk-hidden,.offstage"))return
    timer.start(()=>{
     if(gesture.current||el.querySelector("input:focus,button:focus-visible")||document.querySelector("dialog[open],[aria-modal=true]")){sync();return}
@@ -63,16 +65,41 @@ function useDeck102(cards,day,root,disabled,hi){
  },[disabled,move,pick,root,slides,index])
  if(disabled)return {}
  const events={
-  onPointerDown:e=>{block.current=0;gesture.current=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null},
-  onPointerCancel:()=>{gesture.current=null},onPointerLeave:e=>{if(e.pointerType==="mouse")gesture.current=null},
-  onPointerUp:e=>{
-   const p=gesture.current;gesture.current=null
+  onPointerDown:e=>{
+   if(!e.isPrimary||e.button!==0||turn.current)return
+   reset107(gesture)
+   block.current=0
+   const stage=e.currentTarget
+   gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,stage,width:stage.clientWidth,art:stage.querySelector(".pass107")}
+  },
+  onPointerMove:e=>{
+   const p=gesture.current
    if(!p||p.id!==e.pointerId)return
    const dx=e.clientX-p.x,dy=e.clientY-p.y
-   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.6){
-    block.current=performance.now()+400
-    move(dx<0?1:-1)
+   if(!p.locked){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
+    if(Math.abs(dx)<Math.abs(dy)*1.3){reset107(gesture);return}
+    p.locked=true
+    if(p.stage.hasPointerCapture?.(p.id)===false&&p.stage.ownerDocument.defaultView.PointerEvent){
+     try{p.stage.setPointerCapture(p.id)}catch{}
+    }
    }
+   if(!p.art||reduced91())return
+   p.dx=dx
+   if(!p.frame)p.frame=requestAnimationFrame(()=>{p.frame=0;draw107(p)})
+  },
+  onPointerCancel:()=>reset107(gesture),
+  onLostPointerCapture:e=>{if(gesture.current?.id===e.pointerId&&e.target===e.currentTarget)reset107(gesture)},
+  onPointerUp:e=>{
+   const p=gesture.current
+   if(!p||p.id!==e.pointerId)return
+   const dx=e.clientX-p.x,dy=e.clientY-p.y
+   if(p.locked||Math.abs(dx)>40)block.current=performance.now()+400
+   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.6&&!turn.current&&!document.hidden){
+    if(p.frame)cancelAnimationFrame(p.frame)
+    gesture.current=null
+    move(dx<0?1:-1)
+   }else reset107(gesture)
   },
   onClickCapture:e=>{if(e.detail&&performance.now()<block.current){e.preventDefault();e.stopPropagation()}},
   onKeyDown:e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}}
@@ -80,5 +107,5 @@ function useDeck102(cards,day,root,disabled,hi){
  const controls=[-1,1].map(step=>n.jsx("button",{type:"button",className:"step102","data-dir":step,
   "aria-label":(hi?(step<0?"पिछला बैनर":"अगला बैनर"):(step<0?"Previous banner":"Next banner"))+" · "+(index+1)+"/"+slides.length,
   onClick:()=>move(step),children:step<0?"‹":"›"},step))
- return {item:slides[index],index,events,controls}
+ return {item:slides[index],index,events,controls,edges:[slides[(index+slides.length-1)%slides.length],slides[(index+1)%slides.length]]}
 }

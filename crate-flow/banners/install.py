@@ -37,3 +37,6 @@ js+=(folder106/'pass.js').read_text()+'\n'
 flow_css+='\n'+(folder106/'pass.css').read_text()+'\n'
 anchor107='if(brand&&train52(card))return express52(card,hi,film)'
 sub(anchor107,anchor107+'\n if(brand&&!film){const pack=merchantScene(card);if(pack)return pass107(pack,card.brand,item.title,hi)}','layered merchant passes')
+sub('function campaign42(b,item,art,tag,count,hi,film,board,card,day){','function campaign42(b,item,art,tag,count,hi,film,board,card,day,festive107,edges107){','accept adjacent slides')
+sub('board,z,S,festive33),n.jsxs("button",{className:"showcase__go"', 'board,z,S,festive33,deck102.edges),n.jsxs("button",{className:"showcase__go"', 'preview actual neighboring slides')
+sub('pass107(pack,card.brand,item.title,hi)','pass107(pack,card.brand,item.title,hi,edges107)','pass neighbors')

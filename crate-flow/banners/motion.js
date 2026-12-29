@@ -1,10 +1,16 @@
 // Only animate the artboard. Search and the rest of Home never move.
 function leave106(host,step,turn,commit){
  const stage=host.querySelector(".showcase__stage")
- if(!stage?.animate||reduced91()){commit();return}
+ const pass=stage?.querySelector(".pass107")
+ if(!stage?.animate||reduced91()){clear107(pass);commit();return}
+ if(pass){
+  delete pass.dataset.drag107
+  pass.dataset.exit107="yes"
+  pass.style.setProperty("--pull107",String(-step))
+ }
  const anim=stage.animate([{opacity:1,translate:"0px"},{opacity:0,translate:(-10*step)+"px"}],
   {duration:125,easing:"ease-in",fill:"forwards"})
- turn.current={step,cancel(){anim.onfinish=null;anim.cancel();turn.current=null}}
+ turn.current={step,cancel(){anim.onfinish=null;anim.cancel();if(pass){delete pass.dataset.exit107;clear107(pass)}turn.current=null}}
  anim.onfinish=()=>{if(stage.isConnected&&!document.hidden&&!host.matches(".silk-hidden,.offstage")&&!host.closest("[inert]")&&!host.querySelector("input:focus"))commit();else turn.current?.cancel()}
 }
 function reveal106(host,item,turn){
@@ -37,6 +43,12 @@ function reveal106(host,item,turn){
   stage.style.removeProperty("opacity")
   rows=entrance106(stage,step)
   if(step&&stage.animate&&!reduced91()){
+   const face=stage.querySelector(".ticket107")
+   if(face)rows.push(face.animate([
+    {transform:"perspective(650px) translateX("+step*15+"%) rotateY("+(-step*22)+"deg) scale(.88)"},
+    {transform:"translateX("+(-step*1.6)+"%) rotate(1deg)",offset:.76},
+    {transform:"rotate(2deg)"}
+   ],{duration:365,easing:"cubic-bezier(.16,.68,.24,1)"}))
    anim=stage.animate([{opacity:0,translate:(10*step)+"px"},{opacity:1,translate:"0px"}],
     {duration:245,easing:"cubic-bezier(.2,.7,.3,1)"})
   }
@@ -71,4 +83,22 @@ function tint106(host,image){
  const keys=["--edgeL106","--edgeR106","--glow106"]
  if(shades)keys.forEach((key,i)=>host.style.setProperty(key,shades[i]))
  return ()=>keys.forEach(key=>host.style.removeProperty(key))
+}
+
+// The drag never updates React state. Only the artboard receives one write per frame.
+function draw107(p){
+ const x=Math.max(-1,Math.min(1,p.dx/Math.max(1,p.width*.58)))
+ p.art.dataset.drag107="yes"
+ p.art.style.setProperty("--pull107",String(x))
+}
+function clear107(art){
+ if(!art)return
+ delete art.dataset.drag107
+ art.style.removeProperty("--pull107")
+}
+function reset107(ref){
+ const p=ref.current
+ ref.current=null
+ if(p?.frame)cancelAnimationFrame(p.frame)
+ clear107(p?.art)
 }
