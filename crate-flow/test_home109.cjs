@@ -1,0 +1,27 @@
+// Run against the exact WebView bundle extracted from the APK.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const src=fs.readFileSync(process.argv[2],"utf8")
+const start=src.indexOf("function summary83("),end=src.indexOf("function icon84(",start)
+assert.ok(start>0&&end>start)
+const ctx={}
+vm.runInNewContext(src.slice(start,end),ctx)
+const notes=fs.readFileSync(__dirname+"/../.github/workflows/crate-flow-release.yml","utf8").split('notes = f"""')[1].split('"""')[0]
+const lines=Array.from(ctx.summary83({version:"1.3.109",notes},false))
+assert.equal(lines.length,3)
+assert.match(lines[0],/Zomato/)
+assert.match(lines[1],/Update notes/)
+assert.match(lines[2],/Search/)
+assert.ok(lines.every(x=>x.length<=85&&!x.includes(": ")))
+const scene=src.slice(src.indexOf('function Express83('),start)
+ctx.qe=()=>2
+ctx.Ee=()=>"₹500"
+ctx.expiryLabel=()=>"2 days left"
+ctx.n={jsx:(tag,props)=>props,jsxs:(tag,props)=>props}
+vm.runInNewContext(scene,ctx)
+for(const [month,date,celebrate] of [[11,25,true],[11,26,false],[11,29,false],[0,1,false]]){
+ const view=ctx.Express83({card:{value:50000},hi:false,day:Date.UTC(2026,month,date)/86400000})
+ assert.equal(view['data-festive109'],celebrate?'yes':'no')
+ assert.ok(JSON.stringify(view).includes(celebrate?"Christmas Express":"Food Express"))
+ assert.ok(JSON.stringify(view).includes('2 days left'))
+}
+console.log('Packaged update summary, backward-compatible notes and seasonal banners passed')

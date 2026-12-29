@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.108 Release
+name: Crate Flow 1.3.109 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.108
+      - crate-flow-v1.3.109
   workflow_dispatch:
 
 permissions:
@@ -43,24 +43,25 @@ jobs:
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
       - name: Prepare banner and navigation builder
-        run: python3 crate-flow/prepare_13108.py
+        run: python3 crate-flow/prepare_13109.py
 
       - name: Test banner scheduling and motion
         run: node crate-flow/banners/test.cjs
 
       - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_13108.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_13109.py
 
-      - name: Patch and zipalign 1.3.108 APK
+      - name: Patch and zipalign 1.3.109 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13108.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13108.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13109.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13109.py
 
       - name: Check packaged expiry scheduling
         run: |
-          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.108/CardCrate-Core-1.3.108-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
+          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.109/CardCrate-Core-1.3.109-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
           TZ=Asia/Kolkata node crate-flow/test_schedule101.cjs "$RUNNER_TEMP/packaged.js"
+          node crate-flow/test_home109.cjs "$RUNNER_TEMP/packaged.js"
 
       - name: Sign and verify APK with permanent release key
         env:
@@ -72,8 +73,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.108/CardCrate-Core-1.3.108-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.108.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.109/CardCrate-Core-1.3.109-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.109.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -95,7 +96,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish release v1.3.108
+      - name: Publish release v1.3.109
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -104,16 +105,16 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's fixed in 1.3.108
-          - Home has a daily line in English or Hindi. Greetings change at 5 am, noon, 5 pm and 9 pm on your phone.
-          - Metallic brand cards include animated reflections, comic backgrounds for Croma and Nykaa, and a mountain scene for travel.
-          - Swipe feedback follows the sound setting. Automatic changes stay silent. Reduced motion is supported.
+          notes = f"""## What's fixed in 1.3.109
+          - Zomato now shows the full dining scene behind your voucher.
+          - Update notes show real changes instead of technical details.
+          - Search now shows the correct label for a single match.
 
-          ### Updating from 1.3.106
-          Same release signer, versionCode 112. Install over the existing app.
+          ### Updating from 1.3.106 or 1.3.108
+          Same release signer, versionCode 113. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 112`, `versionName 1.3.108`)
+          - Package: `app.mlai.crateflow` (`versionCode 113`, `versionName 1.3.109`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -121,9 +122,9 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          gh release create v1.3.108 "$RUNNER_TEMP/CardCrate-Core-1.3.108.apk" \
+          gh release create v1.3.109 "$RUNNER_TEMP/CardCrate-Core-1.3.109.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.108 · Metallic vouchers and daily greetings" \
+              --title "Card Crate 1.3.109 · Home and update fixes" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"

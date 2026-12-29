@@ -84,3 +84,10 @@ for(const [hour,title,next] of [[0,"night",5],[4,"night",5],[5,"morning",12],[11
  }
 }
 console.log("Local time boundaries, language and day changes passed")
+vm.runInNewContext(fs.readFileSync(__dirname+"/notes109.js","utf8"),scope)
+const news109="Home has a daily line in English or Hindi. Greetings change at 5 am, noon, 5 pm and 9 pm on your phone."
+const meta109="\n### Verification\n- **Size:** 47 MB\n- Schemes: v2 and v3"
+assert.deepEqual(Array.from(scope.highlights109("- "+news109+"\n- Search: faster results\n- Search: faster results"+meta109,false)),[news109,"Search: faster results"])
+assert.deepEqual(Array.from(scope.highlights109("- Size: 45 MB\n- Schemes: v3\n- Fixed tap handling",false)),["Fixed tap handling"])
+assert.match(scope.highlights109(meta109,true)[0],/अपडेट/)
+console.log("Long notes, punctuation, verification metadata and fallback passed")
