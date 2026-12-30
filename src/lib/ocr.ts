@@ -813,7 +813,13 @@ export async function scanScreenshot(
   if (signal?.aborted) { release(slot); throw abortError() }
   const spare = shot.upright ? takeIdleSlot() : null
   let engineReady = afterPrepare
-  let released = false
+  // Let Cancel return immediately, but never terminate a worker while the
+  // library is still converting the image before its postMessage call.
+  let pending: Promise<unknown> | undefined
+  function track<T>(read: Promise<T>) {
+    pending = withinDeadline(read, READ_DEADLINE)
+    return orAbort(pending as Promise<T>, signal)
+  }
   let extra: Slot | null = null
   try {
     onProgress?.('starting', 0.05)
@@ -866,7 +872,7 @@ export async function scanScreenshot(
       const engine = await startEngine()
       engineReady = performance.now()
       onTiming?.({ engine: engineReady - afterPrepare })
-      read = await orAbort(withinDeadline(attempt(engine), READ_DEADLINE), signal)
+      read = await track(attempt(engine))
     } catch (error) {
       if (signal?.aborted) throw error
       // One stuck engine must not cost the file: drop it, and read the page on
@@ -877,7 +883,7 @@ export async function scanScreenshot(
       const engine = await startEngine()
       engineReady = performance.now()
       onTiming?.({ engine: engineReady - afterPrepare })
-      read = await orAbort(withinDeadline(attempt(engine), READ_DEADLINE), signal)
+      read = await track(attempt(engine))
     }
     const { text, confidence, lines } = read
     checkAbort(signal)
@@ -914,7 +920,7 @@ export async function scanScreenshot(
         for (const [i,page] of pages.entries()) await verify(page,i,primary)
       }
     }
-    await orAbort(verifyAll(), signal)
+    await track(verifyAll())
     checkAbort(signal)
     const timings: ScanTimings = {
       decode: shot.decodedAt - startedAt,
@@ -929,15 +935,15 @@ export async function scanScreenshot(
     cache.set(file, result)
     return result
   } finally {
-    if (signal?.aborted) {
-      for (const held of [slot, spare, extra]) if (held?.ready) restartSlot(held)
-    }
-    if (!released) {
-      released = true
-      release(slot)
-      if (spare) release(spare)
-      if (extra && extra !== spare) release(extra)
-    }
+    const held = [...new Set([slot, spare, extra])].filter((s): s is Slot => !!s)
+    const finish = () => held.forEach(release)
+    if (signal?.aborted && pending) {
+      held.forEach(s => { s.report = null })
+      void pending.then(finish, () => {
+        for (const s of held) if (s.ready) restartSlot(s)
+        finish()
+      })
+    } else finish()
   }
 }
 

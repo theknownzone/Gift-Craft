@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { reviewedRows113 } from "../lib/scanGuard.js"
+import { useMemo, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Category, GiftCard } from '../types'
 import { CATEGORIES } from '../types'
@@ -20,6 +21,10 @@ import { CloseIcon, ImageIcon, PlusIcon, ScanIcon } from './Icons'
 const IMAGE_NAME = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i
 
 type Draft = {
+  fromImage113?: boolean
+  notice113?: string
+  confirmed113?: string
+  token113?: string
   key: string
   fileName: string
   status: 'waiting' | 'scanning' | 'ready' | 'error'
@@ -191,7 +196,8 @@ function stateFor(draft: Draft, key: FieldKey): string {
 
 export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, onAdd }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [drafts, setDrafts] = useState<Draft[]>([])
+  const [rawDrafts, setDrafts] = useState<Draft[]>([])
+  const drafts = useMemo(() => reviewedRows113(rawDrafts, existingCodes, normalizeCode), [rawDrafts, existingCodes])
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [, setElapsed] = useState(0)
@@ -250,14 +256,15 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
     const startedAt = performance.now()
     startedRef.current = startedAt
     setNow(startedAt)
-    abortRef.current = new AbortController()
+    const controller = new AbortController()
+    abortRef.current = controller
     const lanes = Math.max(1, Math.min(scanParallelism(), queue.current.length || 1))
     await Promise.all(Array.from({ length: lanes }, () => lane()))
     abortRef.current = null
     running.current = false
     setBusy(false)
     setElapsed(Math.round(performance.now() - startedAt))
-    feedback('success')
+    if (!controller.signal.aborted) feedback('success')
   }
 
   /** Stops the work itself, not just the spinner: the reader is signalled too. */
@@ -353,7 +360,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
           const next = prev.map((draft) =>
             draft.key === item.key
               ? {
-                  ...fillDraft(draft, first, at, existingCodes),
+                  ...fillDraft(draft, first, at, existingCodes), fromImage113: true, confirmed113: undefined,
                   amountCrop: cropFor(first),
                   timings: {
                     prepare: Math.round(result.timings.prepare),
@@ -514,6 +521,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
         return {
           ...(typed ? rest : draft),
           [field]: value,
+          ...(field === 'code' ? {confirmed113: undefined, include: false, duplicate: existingCodes.has(normalizeCode(value))} : {}),
           fieldConf: { ...draft.fieldConf, [field]: 1 },
         }
       }),
@@ -526,7 +534,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
      failed. Each value comes from the real drafts, never from a timer. */
   const foundDrafts = ready.length
   const reviewDrafts = ready.filter(
-    (draft) => !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
+    (draft) => !draft.duplicate && (!!draft.notice113 || scanVerdict(checkScanFields(draft)) !== 'ok'),
   ).length
   const duplicateDrafts = drafts.filter((draft) => draft.duplicate).length
   /* A cancellation is not a failure: it puts the face back on the wallet. */
@@ -552,11 +560,11 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
     else if (foundDrafts > 0) mascotEvent({ type: 'detected', count: foundDrafts })
     if (reviewDrafts > 0) mascotEvent({ type: 'uncertain' })
   }, [reading, cancelled, failedDrafts, duplicateDrafts, foundDrafts, reviewDrafts])
-  const chosen = ready.filter((draft) => draft.include && isComplete(draft))
+  const chosen = ready.filter((draft) => draft.include && !draft.duplicate && !draft.repeat && !draft.notice113 && isComplete(draft))
   /** "Voucher 1/2" on the page, when only one panel made it into the picture. */
   const offscreenGap = drafts.find((draft) => draft.offscreen)?.offscreen
   const needsReview = ready.some(
-    (draft) => !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
+    (draft) => !draft.duplicate && (!!draft.notice113 || scanVerdict(checkScanFields(draft)) !== 'ok'),
   )
   // DONE only after the reader has actually returned a voucher; while it is
   // still reading the board says SCAN, and an empty finish is an error.
@@ -700,7 +708,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                           .map((draft) => draft.fileName.replace(/\s*·\s*voucher\s*\d+$/, '')),
                       ).size
                       const review = drafts.filter(
-                        (draft) => draft.status === 'ready' && !draft.duplicate && scanVerdict(checkScanFields(draft)) !== 'ok',
+                        (draft) => draft.status === 'ready' && !draft.duplicate && (!!draft.notice113 || scanVerdict(checkScanFields(draft)) !== 'ok'),
                       ).length
                       const found = drafts.filter((draft) => draft.status === 'ready').length
                       return `${shots} image${shots === 1 ? '' : 's'} · ${found} voucher${found === 1 ? '' : 's'} found · ${review} need${review === 1 ? 's' : ''} review`
@@ -791,7 +799,7 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                           !draft.duplicate &&
                           !draft.repeat &&
                           `${
-                            scanVerdict(checkScanFields(draft)) === 'ok'
+                            draft.notice113 ? 'Verify code' : scanVerdict(checkScanFields(draft)) === 'ok'
                               ? 'Ready to save'
                               : 'Check the flagged fields'
                           }${draft.timings ? ` · photo ${(draft.timings.prepare / 1000).toFixed(1)}s, reader ${(draft.timings.engine / 1000).toFixed(1)}s, read ${(draft.timings.read / 1000).toFixed(1)}s` : draft.ms > 0 ? ` · ${(draft.ms / 1000).toFixed(1)}s` : ''}${
@@ -953,22 +961,22 @@ export function ScanDialog({ manual,bulk,initialSource, existingCodes, onClose, 
                         className="scan-pick__input"
                         type="checkbox"
                         checked={draft.include}
-                        disabled={draft.duplicate || !isComplete(draft)}
-                        onChange={(event) => patch(draft.key, { include: event.target.checked })}
+                        disabled={draft.duplicate || draft.repeat || !isComplete(draft)}
+                        onChange={(event) => patch(draft.key, { include: event.target.checked, confirmed113: event.target.checked ? draft.token113 : undefined })}
                       />
                       <span className="scan-pick__box" aria-hidden="true">
                         ✓
                       </span>
                       <span className="scan-pick__text">
-                        <strong>Save this card</strong>
+                        <strong>{draft.notice113 ? 'I checked this code · Include' : 'Save this card'}</strong>
                         <span>
-                          {draft.duplicate
+                          {draft.notice113 || (draft.duplicate
                             ? 'Already on your shelf'
                             : !draft.value.trim()
                               ? 'Needs a balance — type it above'
                               : draft.include
                                 ? `Adds ₹${draft.value} to ${draft.category}`
-                                : 'Left out of this import'}
+                                : 'Left out of this import')}
                         </span>
                       </span>
                     </label>
