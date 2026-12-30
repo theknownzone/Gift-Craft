@@ -1,0 +1,47 @@
+name: Publish verified Card Crate 1.3.113
+on:
+  push:
+    branches: [crate-flow-v1.3.113]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK: CardCrate-Core-1.3.113.apk
+      SHA: cd27518948369b18bd75360ce318b2311b27a373c6f3dc2690481def1c44a328
+    steps:
+      - name: Verify signed scanner build
+        run: |
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.112
+          gh run download 52786669585 -n CardCrate-Scanner-1.3.113
+          echo "$SHA  $APK" | sha256sum -c -
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee verify.txt
+          grep -q 'certificate SHA-256 digest: ff39703105a883305c7c2ee2dcdf6c091f91546dfbf9c0146db812c1c024cdc8' verify.txt
+          "$TOOLS/aapt" dump badging "$APK" > info.txt
+          grep -F "package: name='app.mlai.crateflow' versionCode='117' versionName='1.3.113'" info.txt
+      - name: Publish and verify latest release
+        run: |
+          cat >notes.md <<'NOTES'
+          ## What's new in 1.3.113
+          - Check lookalike characters such as O and 0 before saving a scanned code.
+          - Include All skips codes that still need your confirmation.
+          - Cancel a scan and retry without restarting the scanner.
+
+          ### Updating from 1.3.112
+          Install over the existing app. If you installed the signed 1.3.113 test build, you already have this version.
+
+          ### Verification
+          Package app.mlai.crateflow, versionCode 117
+          SHA256 cd27518948369b18bd75360ce318b2311b27a373c6f3dc2690481def1c44a328
+          NOTES
+          gh release create v1.3.113 "$APK" --target "$GITHUB_SHA" --title "Card Crate 1.3.113 · Scanner fixes" --latest --notes-file notes.md
+          gh release view v1.3.113 --json isDraft,isPrerelease,assets,url > release.json
+          jq -e '.isDraft == false and .isPrerelease == false and (.assets[] | select(.name == env.APK and .state == "uploaded" and .size == 48916349))' release.json
+          gh release download v1.3.113 -p "$APK" -D check
+          echo "$SHA  check/$APK" | sha256sum -c -
+          gh release view --json tagName,url
