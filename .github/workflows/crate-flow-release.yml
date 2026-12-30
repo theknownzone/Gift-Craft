@@ -1,9 +1,9 @@
-name: Crate Flow 1.3.111 Release
+name: Crate Flow 1.3.112 Release
 
 on:
   push:
     branches:
-      - crate-flow-v1.3.111
+      - crate-flow-v1.3.112
   workflow_dispatch:
 
 permissions:
@@ -43,23 +43,23 @@ jobs:
           echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
       - name: Prepare banner and navigation builder
-        run: python3 crate-flow/prepare_13111.py
+        run: python3 crate-flow/prepare_13112.py
 
       - name: Test banner scheduling and motion
         run: node crate-flow/banners/test.cjs
 
       - name: Run reminder & archive safety tests
-        run: node crate-flow/test_reminders.cjs crate-flow/build_13111.py
+        run: node crate-flow/test_reminders.cjs crate-flow/build_13112.py
 
-      - name: Patch and zipalign 1.3.111 APK
+      - name: Patch and zipalign 1.3.112 APK
         run: |
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13111.py
-          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13111.py
+          sed -i "s|/opt/android-sdk/build-tools/35.0.0|$BUILD_TOOLS|g" crate-flow/build_13112.py
+          SCRATCH="$RUNNER_TEMP/scratch" ASSETS80="$PWD/crate-flow/assets-1.3.80" python3 crate-flow/build_13112.py
 
       - name: Check packaged expiry scheduling
         run: |
-          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.111/CardCrate-Core-1.3.111-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
+          unzip -p "$RUNNER_TEMP/scratch/apk-1.3.112/CardCrate-Core-1.3.112-aligned.apk" assets/assets/index-Dyx7zvkd.js > "$RUNNER_TEMP/packaged.js"
           TZ=Asia/Kolkata node crate-flow/test_schedule101.cjs "$RUNNER_TEMP/packaged.js"
           node crate-flow/test_home109.cjs "$RUNNER_TEMP/packaged.js"
 
@@ -73,8 +73,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.p12"
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.111/CardCrate-Core-1.3.111-aligned.apk"
-          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.111.apk"
+          ALIGNED="$RUNNER_TEMP/scratch/apk-1.3.112/CardCrate-Core-1.3.112-aligned.apk"
+          SIGNED="$RUNNER_TEMP/CardCrate-Core-1.3.112.apk"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/signing/release.p12" \
             --ks-type PKCS12 \
@@ -96,7 +96,7 @@ jobs:
           echo "apk_mb=$APK_MB" >> "$GITHUB_ENV"
           echo "cert_sha=$CERT_SHA" >> "$GITHUB_ENV"
 
-      - name: Publish release v1.3.111
+      - name: Publish release v1.3.112
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -105,16 +105,16 @@ jobs:
           apk_sha = os.environ["apk_sha"]
           apk_mb = os.environ["apk_mb"]
           cert_sha = os.environ["cert_sha"]
-          notes = f"""## What's new in 1.3.111
-          - Taller banners keep the full picture in view, with sharper snow globe artwork.
-          - Zomato Express adds passing hills, drifting mist and steam from the chai.
-          - Tab, category, swipe and voucher actions sound a little louder.
+          notes = f"""## What's new in 1.3.112
+          - Banner headlines follow your local time, even with a fixed theme.
+          - Zomato Express changes from breakfast to lunch, chai, dinner and night.
+          - Gift cards highlight vouchers that expire today or tomorrow.
 
-          ### Updating from 1.3.110
-          Same release signer, versionCode 115. Install over the existing app.
+          ### Updating from 1.3.111
+          Same release signer, versionCode 116. Install over the existing app.
 
           ### Verification
-          - Package: `app.mlai.crateflow` (`versionCode 115`, `versionName 1.3.111`)
+          - Package: `app.mlai.crateflow` (`versionCode 116`, `versionName 1.3.112`)
           - Size: `{apk_mb} MB`
           - APK SHA256: `{apk_sha}`
           - Signer cert SHA256: `{cert_sha}`
@@ -122,9 +122,20 @@ jobs:
           """
           pathlib.Path(os.environ["RUNNER_TEMP"] + "/notes.md").write_text(textwrap.dedent(notes))
           PY
-          gh release create v1.3.111 "$RUNNER_TEMP/CardCrate-Core-1.3.111.apk" \
+          gh release create v1.3.112 "$RUNNER_TEMP/CardCrate-Core-1.3.112.apk" \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
-              --title "Card Crate 1.3.111 · Express in motion" \
+              --title "Card Crate 1.3.112 · Banners through the day" \
               --latest \
               --notes-file "$RUNNER_TEMP/notes.md"
+          gh release view v1.3.112 -R "${{ github.repository }}" --json isDraft,isPrerelease,assets > "$RUNNER_TEMP/release.json"
+          python3 - <<'PY'
+          import os, json, pathlib
+          release = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"release.json").read_text())
+          assert not release["isDraft"] and not release["isPrerelease"]
+          asset = next(a for a in release["assets"] if a["name"]=="CardCrate-Core-1.3.112.apk")
+          assert asset["state"]=="uploaded" and asset["size"]>0
+          if asset.get("digest"):
+              assert asset["digest"]=="sha256:"+os.environ["apk_sha"]
+          print("Verified release asset",asset["url"],asset["size"])
+          PY
