@@ -1,4 +1,4 @@
-function lineup106(cards,day,round=0,hi=false){
+function lineup106(cards,day,round=0,hi=false,hour=new Date().getHours()){
  const week=Math.floor((day+3)/7),seen=new Set(),list=[]
  const eligible=[]
  for(const card of cards){
@@ -6,7 +6,9 @@ function lineup106(cards,day,round=0,hi=false){
   const days=card.noExpiry?Infinity:validExpiry89(card)?qe(card.expiry):-1
   if(days>=0)eligible.push({card,days})
  }
- eligible.sort((a,b)=>a.days-b.days)
+ const relevant=hour<5||hour>=21?["bookmyshow","swiggy"]:hour<12?["starbucks","blinkit","zepto"]:hour<17?["swiggy","zomato"]:["uber","bookmyshow","swiggy"]
+ const rank=x=>Number(!relevant.includes(x.card.brand.trim().toLowerCase()))
+ eligible.sort((a,b)=>(Math.min(a.days,b.days)<=7?0:rank(a)-rank(b))||a.days-b.days)
  for(const {card} of eligible){
   const name=card.brand.trim().toLowerCase().replace(/[\s_-]+/g,"")
   if(!name||seen.has(name))continue
@@ -24,7 +26,7 @@ function lineup106(cards,day,round=0,hi=false){
   // rotate on subsequent passes, without changing the order of brands.
   const keys=Object.keys(styles)
   const offset=list.length%keys.length
-  const style=keys[((offset+round)%keys.length+keys.length)%keys.length]
+  const style=styles.studio&&info.key==="feast"?"studio":keys[((offset+round)%keys.length+keys.length)%keys.length]
   list.push({id,card,style,...styles[style]})
  }
  return list
@@ -58,11 +60,11 @@ function preload106(slide){
  const id=setTimeout(()=>{
   if(document.hidden)return
   const key=slide.studio?.key
-  if(key)import("/studio94/"+key+".js").catch(()=>{})
+  if(key){assets110(key).catch(()=>{});return}
   if(slide.moment!=null)import("/moments/index.js").catch(()=>{})
   const src=key&&key!=="rail"?"/studio94/"+key+"-room.webp":slide.moment!=null?sceneSrc102(slide.moment):null
   if(src){image=new Image();image.src=src;image.decode().catch(()=>{})}
- },850)
+ },180)
  return ()=>{clearTimeout(id);image=null}
 }
 // Repaint a mounted scene at its resting frame if the user changes motion settings.

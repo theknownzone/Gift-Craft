@@ -41,20 +41,15 @@ function Studio94({info}){
  else if(!af&&paint&&!lite&&sec<7)af=requestAnimationFrame(tick)
  }
  async function load(){
- const mod=await import("/studio94/"+info.key+".js");
- if(ended)return;
- const images={};
- await Promise.all(mod.keys.map(async key=>{
- const img=new Image();img.src="/studio94/"+info.key+"-"+key+".webp";await img.decode();images[key]=img
- }));
- if(ended)return;
+ const {mod,images}=await assets110(info.key)
+ if(ended)return
  const w=Math.min(navigator.hardwareConcurrency<=4||document.documentElement.dataset.lite86==="yes"?720:1080,Math.max(540,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
  const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.append(canvas);
  const light=host.closest(".app")?.dataset.sky86;
  paint=mod.mount({...info,daypart:light&&light!=="auto"?light:time86()},canvas,images,make,surface);
  if(images.room){const backdrop=images.room.cloneNode();backdrop.alt="";surface.prepend(backdrop)}
  host.append(surface);
- sec=lite?6.4:0.5;paint(sec);
+ sec=lite?6.4:info.key==="feast"?0:0.5;paint(sec);
  delete host.nextElementSibling.dataset.failed;host.dataset.ready="yes";stage.setAttribute("data-studio94","yes");
  if(visible()&&!lite)af=requestAnimationFrame(tick)
  }
@@ -64,6 +59,7 @@ function Studio94({info}){
  ended=true;stop();observer.disconnect();state.disconnect();document.removeEventListener("visibilitychange",resume);
  stage.removeAttribute("data-studio94");delete host.dataset.ready;host.querySelector(".screen94")?.remove();paint=null
  }
+ view=host.getBoundingClientRect().top<innerHeight;resume();
  observer.observe(host);state.observe(root,{attributes:true,attributeFilter:["inert"]});state.observe(hero,{attributes:true,attributeFilter:["class"]});
  document.addEventListener("visibilitychange",resume);
  return clean
@@ -73,4 +69,28 @@ function Studio94({info}){
 function StudioSlot94({card,day}){
  const info=selectStudio94(card,Math.floor((day+3)/7));
  return info?n.jsx(Studio94,{info},info.key):null
+}
+
+// Reuse decoded assets only. Each instance owns its canvas, time and voucher.
+const ready110=new Map()
+function assets110(name){
+ let entry=ready110.get(name)
+ if(!entry){
+  entry=import("/studio94/"+name+".js").then(async mod=>{
+   const images={}
+   await Promise.all(mod.keys.map(async key=>{
+    const img=new Image()
+    img.src="/studio94/"+name+"-"+key+".webp"
+    await img.decode()
+    images[key]=img
+   }))
+   return {mod,images}
+  })
+  entry.catch(()=>{if(ready110.get(name)===entry)ready110.delete(name)})
+ }
+ ready110.delete(name)
+ ready110.set(name,entry)
+ const limit=navigator.deviceMemory<=4||document.documentElement.dataset.lite86==="yes"?2:3
+ while(ready110.size>limit)ready110.delete(ready110.keys().next().value)
+ return entry
 }

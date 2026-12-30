@@ -82,9 +82,7 @@ html body .app #main header.hero42 .showcase__stage[data-index102] .moment102{
  inset:0;width:auto;height:100%;max-width:100%;aspect-ratio:3/2;margin:auto;overflow:hidden
 }
 html body .app #main header.hero42 .showcase__stage[data-index102] .moment102 svg{width:100%;height:100%}
-html body .app #main header.hero42[data-cover102] .pack102{visibility:hidden}
 html body .app #main header.hero42[data-cover102] .pack102[data-failed]{visibility:visible}
-html body .app #main header.hero42[data-cover102] .showcase__stage:has(.studio94:not([data-ready]),.moment102:not([data-loaded])):not(:has([data-failed])) .showcase__go{visibility:hidden!important}
 html body .app #main header.hero42[data-slide] .showcase__stage[data-index102][data-art106]{
  height:auto!important;aspect-ratio:3/2!important;max-height:440px!important
 }
@@ -92,18 +90,6 @@ html body .app[data-page=home] #main header.hero42.showcase[data-cinema=no][data
  inset:auto auto 2% 5%!important;transform:none!important;translate:none!important;
  width:43%!important;max-width:43%!important;min-width:0!important;height:15%!important;min-height:0!important;
  padding:0 6px!important;font-size:clamp(10px,3.2vw,15px)!important;margin:0!important
-}
-/* Reflect only the decorative top edge into the search area. Preserve text,
-   controls and the original aspect ratio of the scene underneath. */
-html body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]{
- isolation:isolate;overflow:visible!important
-}
-html body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]::before{
- content:""!important;display:block!important;position:absolute!important;inset:0!important;
- z-index:-1!important;pointer-events:none;opacity:1!important;transform:scaleY(-1)!important;
- width:100%!important;height:100%!important;border-radius:0!important;
- background:linear-gradient(transparent,#09061585),var(--scene106) center top/100% auto no-repeat!important;
- mask-image:none!important;-webkit-mask-image:none!important;filter:blur(2px);animation:none!important
 }
 html body .app[data-page=home] #main header.hero42[data-slide] .showcase__stage[data-art106]{
  margin-inline:auto!important;max-width:660px!important;min-height:0!important
@@ -115,25 +101,6 @@ html body .app[data-page=home][data-sky86] #main header.hero42[data-slide] .skyW
 html body .app[data-page=home][data-sky86] #main header.hero42[data-slide]:has(.showcase__stage[data-art106]):not([data-year87]):not([data-cover102]){
  background:linear-gradient(180deg,var(--deep),transparent 45%),radial-gradient(ellipse at 50% 78%,var(--mid) 10%,var(--deep) 98%)!important
 }
-/* Artwork colours stay behind the search control, never over the ticket. */
-html body .app[data-page=home] #main header.hero42[data-slide] .counter__find{
- --left106:var(--edgeL106,var(--deep));
- --right106:var(--edgeR106,var(--mid));
- --shade106:#090b1c55;
- background:linear-gradient(165deg,var(--left106),transparent 80%),linear-gradient(0deg,transparent,var(--right106))!important
-}
-html[data-theme=dark] body .app[data-page=home] #main header.hero42[data-slide] .counter__find{--shade106:#06081988}
-html body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]::before{
- background:linear-gradient(transparent,var(--shade106)),var(--scene106) center top/100% auto no-repeat!important;
- opacity:.83!important
-}
-html body .app[data-page=home][data-sky86] #main header.hero42[data-slide] .counter__find::after{
- content:""!important;display:block!important;position:absolute!important;inset:0!important;
- height:100%!important;width:100%!important;z-index:-1!important;pointer-events:none;
- background:radial-gradient(ellipse at 75% 0,var(--glow106,var(--mid)),transparent 65%)!important;
- opacity:.32!important
-}
-html[data-lite86=yes] body .app[data-page=home] #main header.hero42[data-slide] .counter__find[data-extend106]::before{filter:none!important}
 @media(prefers-reduced-motion:reduce){
  .app #main .showcase__stage[data-art106] .props102 img{animation:none!important}
 }

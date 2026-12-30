@@ -19,6 +19,7 @@ function Moment102({item}){
  return n.jsx("div",{className:"moment102",ref,"aria-hidden":true})
 }
 function cover102(item){
+ if(item?.reel)return "linear-gradient("+item.tones[0]+","+item.tones[1]+")"
  if(!item)return
  if(item.weekly)return "linear-gradient("+item.weekly.top+","+item.weekly.bot+")"
  const key=item.studio?.key
@@ -36,11 +37,12 @@ function Week102({info,hi}){
  ]})
 }
 function Slide102({item,hi}){
+ if(item.reel)return reel110(item,hi)
  if(item.weekly)return n.jsx(Week102,{info:item.weekly,hi})
  const c=item.card
  return n.jsxs(k.Fragment,{children:[
   item.studio?n.jsx(Studio94,{info:item.studio},item.studio.key):null,
-  item.moment!=null?n.jsx(Moment102,{item}):null,
+  item.moment!=null?n.jsx(Moment102,{item},item.id):null,
   n.jsxs("div",{className:"pack102",children:[
    n.jsxs("div",{className:"copy102",children:[
     n.jsx("small",{children:c?c.brand:"CARD CRATE"}),

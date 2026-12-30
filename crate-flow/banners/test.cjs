@@ -12,7 +12,7 @@ for(let r=-3;r<=5;r++){
  for(const x of list)assert.equal([x.classic,x.studio,x.moment!=null].filter(Boolean).length,1)
  assert.equal(list[1].style,"classic")
 }
-assert.deepEqual(line(0).map(x=>x.style),["classic","classic","moments"])
+assert.deepEqual(line(0).map(x=>x.style),["classic","classic","studio"])
 assert.deepEqual(line(1,true).map(x=>x.style),["classic","classic","classic"])
 assert.equal(scope.lineup106([],20815).length,0)
 assert.equal(new Set([0,1,2].map(r=>line(r)[0].style)).size,3)
@@ -91,3 +91,45 @@ assert.deepEqual(Array.from(scope.highlights109("- "+news109+"\n- Search: faster
 assert.deepEqual(Array.from(scope.highlights109("- Size: 45 MB\n- Schemes: v3\n- Fixed tap handling",false)),["Fixed tap handling"])
 assert.match(scope.highlights109(meta109,true)[0],/अपडेट/)
 console.log("Long notes, punctuation, verification metadata and fallback passed")
+const later=[card(7,"Starbucks",19),card(8,"Swiggy",21),card(9,"Uber",18),card(10,"Zomato",1)]
+for(const [hour,pick] of [[6,7],[13,8],[18,9],[23,8]]){
+ const deck=scope.lineup106(later,20815,0,false,hour)
+ assert.equal(deck[0].card.id,10)
+ assert.equal(deck[1].card.id,pick)
+ assert.equal(deck.find(x=>x.card.id===8).studio.key,"feast")
+}
+scope.getComputedStyle=()=>({backgroundImage:"linear-gradient(red,blue)"})
+const host={style:{removeProperty(){}},dataset:{},querySelector:sel=>sel===".showcase__stage"?{firstElementChild:{classList:{contains:()=>false}}}:null}
+const ref={current:null}
+for(let i=0;i<3;i++){
+ let moved=false
+ scope.leave106(host,1,ref,()=>moved=true)
+ assert.ok(moved)
+ scope.reveal106(host,{studio:{key:"feast"}},ref)()
+ assert.equal(ref.current,null)
+}
+console.log("Time-aware ranking, Swiggy, instant moves and reduced motion cleanup passed")
+const weeklyClear=tintForTest()
+function tintForTest(){
+ const clear=scope.tint106({style:{setProperty:(k,v)=>tokens.set(k,v),removeProperty:k=>tokens.delete(k)}},"none",["#173","#163","#183"])
+ assert.equal(tokens.get("--edgeL106"),"#173")
+ return clear
+}
+weeklyClear()
+assert.equal(tokens.size,0)
+vm.runInNewContext(fs.readFileSync(__dirname+"/reels110.js","utf8"),scope)
+for(const count of [0,1,3]){
+ const deck=line(0).slice(0,count)
+ const first=deck[0],eligible=new Set(deck.map(x=>x.card))
+ scope.addReels110(deck,-1)
+ if(count)assert.equal(deck[0],first)
+ assert.equal(deck.filter(x=>x.reel==="globe").length,1)
+ assert.equal(deck.filter(x=>x.reel==="holly").length,Number(count>0))
+ assert.equal(deck.filter(x=>x.reel==="gold").length,Number(count>1))
+ for(const x of deck.filter(x=>x.reel&&x.card))assert.ok(eligible.has(x.card))
+}
+console.log("New campaigns preserve priority and use eligible cards only")
+for(const [x,y,t,expected] of [[3,1,15,false],[27,1,40,true],[27,1,160,false],[50,66,45,false],[-80,4,700,true],[70,0,0,true],[0,0,23,false]]){
+ assert.equal(scope.commit110(x,y,t,360),expected)
+}
+console.log("Tap, quick flick, slow drag and vertical gesture tests passed")

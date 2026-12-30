@@ -6,11 +6,11 @@ assert.ok(start>0&&end>start)
 const ctx={}
 vm.runInNewContext(src.slice(start,end),ctx)
 const notes=fs.readFileSync(__dirname+"/../.github/workflows/crate-flow-release.yml","utf8").split('notes = f"""')[1].split('"""')[0]
-const lines=Array.from(ctx.summary83({version:"1.3.109",notes},false))
+const lines=Array.from(ctx.summary83({version:"1.3.110",notes},false))
 assert.equal(lines.length,3)
-assert.match(lines[0],/Zomato/)
-assert.match(lines[1],/Update notes/)
-assert.match(lines[2],/Search/)
+assert.match(lines[0],/Home has compact/)
+assert.match(lines[1],/Story playback/)
+assert.match(lines[2],/Tabs switch/)
 assert.ok(lines.every(x=>x.length<=85&&!x.includes(": ")))
 const scene=src.slice(src.indexOf('function Express83('),start)
 ctx.qe=()=>2

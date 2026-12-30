@@ -9,14 +9,30 @@ function useDeck102(cards,day,root,disabled,hi){
   clock.current=clock106()
   return ()=>{reset107(gesture);clock.current.close();turn.current?.cancel()}
  },[])
+ const [hour,setHour]=k.useState(()=>new Date().getHours())
+ k.useEffect(()=>{
+  let alarm
+  function refresh(){
+   clearTimeout(alarm)
+   if(document.hidden)return
+   const now=new Date(),next=new Date(now)
+   setHour(now.getHours())
+   next.setHours(greeting108(now,false).next,0,0,100)
+   alarm=setTimeout(refresh,Math.max(100,next-now))
+  }
+  refresh()
+  document.addEventListener("visibilitychange",refresh)
+  return ()=>{clearTimeout(alarm);document.removeEventListener("visibilitychange",refresh)}
+ },[])
  const slides=k.useMemo(()=>{
-  const list=lineup106(cards,day,round,hi)
-  if(festive)list.push(null)
+  const list=lineup106(cards,day,round,hi,hour)
+  addReels110(list,round)
+  if(festive&&list.length)list.push(null)
   list.push({id:"shelf",summary:0})
   if(list.some(x=>x?.card))list.push({id:"balance",summary:1})
   list.push({id:"weekly",weekly:pickWeekly95([],day)})
   return list
- },[cards,day,festive,round,hi])
+ },[cards,day,festive,round,hi,hour])
  const index=pick?.period===period?Math.max(0,slides.findIndex(s=>(s?.id??"season")===pick.id)):0
  const item=slides[index]
  k.useLayoutEffect(()=>{
@@ -27,12 +43,17 @@ function useDeck102(cards,day,root,disabled,hi){
  },[index,round,disabled,item?.style,item?.id,root])
  k.useEffect(()=>{
   if(disabled)return
-  return preload106(slides[index+1])
+  const ahead=preload106(slides[(index+1)%slides.length])
+  const back=navigator.deviceMemory<=4?null:preload106(slides[(index+slides.length-1)%slides.length])
+  return ()=>{ahead?.();back?.()}
  },[slides,index,disabled])
  const move=k.useCallback((step,manual=true)=>{
   const host=root.current
   if(!host||turn.current||disabled||document.hidden)return
-  if(manual)swipe107()
+  if(manual){
+   try{Mv("swipe")}catch{}
+   try{swipe107()}catch{}
+  }
   const pos=index+step
   const next=slides[(pos+slides.length)%slides.length]
   const nextRound=round+(pos<0?-1:pos>=slides.length?1:0)
@@ -70,7 +91,7 @@ function useDeck102(cards,day,root,disabled,hi){
    reset107(gesture)
    block.current=0
    const stage=e.currentTarget
-   gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,stage,width:stage.clientWidth,art:stage.querySelector(".pass107")}
+   gesture.current={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,stage,width:stage.clientWidth,art:stage.querySelector(".pass107")||stage.firstElementChild}
   },
   onPointerMove:e=>{
    const p=gesture.current
@@ -80,7 +101,7 @@ function useDeck102(cards,day,root,disabled,hi){
     if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
     if(Math.abs(dx)<Math.abs(dy)*1.3){reset107(gesture);return}
     p.locked=true
-    if(p.stage.hasPointerCapture?.(p.id)===false&&p.stage.ownerDocument.defaultView.PointerEvent){
+    if(p.stage.setPointerCapture){
      try{p.stage.setPointerCapture(p.id)}catch{}
     }
    }
@@ -95,9 +116,9 @@ function useDeck102(cards,day,root,disabled,hi){
    if(!p||p.id!==e.pointerId)return
    const dx=e.clientX-p.x,dy=e.clientY-p.y
    if(p.locked||Math.abs(dx)>40)block.current=performance.now()+400
-   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.6&&!turn.current&&!document.hidden){
-    if(p.frame)cancelAnimationFrame(p.frame)
-    gesture.current=null
+   if(commit110(dx,dy,e.timeStamp-p.started,p.width)&&!turn.current&&!document.hidden){
+    block.current=performance.now()+400
+    reset107(gesture)
     move(dx<0?1:-1)
    }else reset107(gesture)
   },

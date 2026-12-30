@@ -15,7 +15,10 @@ from io import BytesIO
 def tones106(raw):
     with Image.open(BytesIO(raw)) as pic:
         tiny=pic.convert('RGB').resize((4,4),Image.Resampling.BOX)
-        return ['#%02x%02x%02x'%tiny.getpixel(pt) for pt in [(0,0),(3,0),(2,2)]]
+        # Sample only the top of the artwork, once at build time.
+        band=pic.convert("RGB").crop((0,0,pic.width,max(1,pic.height//9))).resize((9,1),Image.Resampling.BOX)
+        wash="linear-gradient(90deg,"+",".join("#%02x%02x%02x"%band.getpixel((x,0)) for x in range(9))+")"
+        return ['#%02x%02x%02x'%tiny.getpixel(pt) for pt in [(0,0),(3,0),(2,2)]]+[wash]
 palette106={}
 for folder in ('studio94','moments'):
     for pic106 in (here/folder).iterdir():
