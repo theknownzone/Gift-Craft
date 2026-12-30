@@ -1,0 +1,28 @@
+.journey111{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.journey111 i{position:absolute;display:block}
+@media(prefers-reduced-motion:no-preference){
+html:not([data-motion=reduced]) .journey111 .chai111,
+html:not([data-motion=reduced]) .journey111 .meal111{
+ left:80%;bottom:28%;width:11%;height:26%;opacity:0;
+ background:radial-gradient(ellipse 24% 40% at 55% 74%,#fff1d699,transparent),radial-gradient(ellipse 28% 45% at 39% 34%,#fff8ec85,transparent);
+ transform-origin:50% 100%;animation:plume111 2.8s ease-out infinite -1s}
+html:not([data-motion=reduced]) .journey111 .meal111{left:8%;bottom:27%;width:16%;animation-duration:3.55s;animation-delay:-2.3s}
+.train79[data-festive109=yes] .journey111 i.chai111{left:73%;bottom:36%}
+.train79[data-festive109=yes] .meal111{display:none}
+html:not([data-motion=reduced]):not([data-lite86=yes]) .journey111 .view111{
+ inset:0;clip-path:inset(5.3% 4.6% 38.5% round 8% 8% 0 0);
+ mask-image:linear-gradient(transparent 5%,black 16%,black 45%,transparent 61%)}
+html:not([data-motion=reduced]):not([data-lite86=yes]) .view111:before{content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse 47% 60% at 50% 34%,#091327ed,transparent),url('/moments/rail.jpg') center/cover;
+ animation:hills111 12s linear infinite alternate}
+html:not([data-motion=reduced]):not([data-lite86=yes]) .train79[data-festive109=yes] .view111:before{background:radial-gradient(ellipse 43% 58% at 50% 34%,#03101fb3,transparent),url('/props/express83.webp') center bottom/100% auto}
+.train79[data-festive109=yes] .journey111 i.view111{clip-path:inset(0 7% 42%);mask-image:linear-gradient(black 35%,transparent 56%)}
+html:not([data-motion=reduced]):not([data-lite86=yes]) .mist111{
+ left:16%;width:64%;height:18%;top:40%;
+ background:radial-gradient(ellipse at 24% 46%,#fff3db57,transparent 35%),radial-gradient(ellipse at 76% 64%,#cbeaff54,transparent 25%);
+ animation:fog111 7.5s linear infinite}
+:is(.silk-hidden,[inert],.offstage,html.nav69) .journey111 i,:is(.silk-hidden,[inert],.offstage,html.nav69) .view111:before{animation-play-state:paused!important}
+}
+@keyframes hills111{from{transform:translateX(4%) scale(1.105)}to{transform:translateX(-4%) scale(1.105)}}
+@keyframes fog111{0%{opacity:0;transform:translateX(23%)}20%,72%{opacity:.86}100%{opacity:0;transform:translateX(-23%)}}
+@keyframes plume111{0%{opacity:0;transform:scale(.34,.2)}28%{opacity:.8;transform:translate(-5%,-6%) skewX(-7deg) scale(.65,.65)}63%{opacity:.52;transform:translate(6%,-23%) skewX(8deg)}100%{opacity:0;transform:translate(-14%,-53%) scale(1.38,1.22)}}

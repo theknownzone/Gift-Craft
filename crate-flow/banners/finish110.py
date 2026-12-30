@@ -45,3 +45,28 @@ new_files['assets/banners/globe110.webp']=base64.b64decode((here/'banners/globe1
 js+='\n'+(here/'banners/reels110.js').read_text()+'\n'
 flow_css+='\n'+(here/'banners/reels110.css').read_text()+'\n'
 sub('"data-art106":deck102.item!==undefined','"data-reel110":item102?.reel,"data-art106":deck102.item!==undefined','campaign action placement')
+# 111. Keep the copy and controls pinned to the carriage.
+sub('n.jsx("div",{className:"fx79 steam79","aria-hidden":true})','''n.jsxs("div",{className:"journey111","aria-hidden":true,children:[
+ n.jsx("i",{className:"view111"}),n.jsx("i",{className:"mist111"}),
+ n.jsx("i",{className:"chai111"}),n.jsx("i",{className:"meal111"})]})''','train window and fresh chai')
+flow_css+='\n'+(here/'banners/express111.css').read_text()
+sub('tab:.74,category104:.85,copy:.67,zip:0,swipe:.42,glide:.15,saved33:.69,used33:.69','tab:.91,category104:1.04,copy:.82,zip:0,swipe:.51,glide:.18,saved33:.85,used33:.85','lift UI cues')
+sub('guide50:.20})[l]??.38','guide50:.20})[l]??.46','lift small interactions')
+# A kinetic scroll can consume Chrome's synthesized click after swiping the carousel.
+sub('"data-kind":(Te=Z==null?void 0:Z.key)!=null?Te:"All",onClick:E=>{','''"data-kind":(Te=Z==null?void 0:Z.key)!=null?Te:"All",
+ onTouchStart:e=>{
+  const b=e.currentTarget,t=e.touches[0]
+  b.tap111=e.touches.length===1?[t.identifier,t.clientX,t.clientY,performance.now()]:null
+ },
+ onTouchMove:e=>{
+  const b=e.currentTarget,a=b.tap111,t=e.touches[0]
+  if(a&&(e.touches.length!==1||Math.hypot(t.clientX-a[1],t.clientY-a[2])>9))b.tap111=null
+ },
+ onTouchCancel:e=>{e.currentTarget.tap111=null},
+ onTouchEnd:e=>{
+  const b=e.currentTarget,a=b.tap111,t=e.changedTouches[0];b.tap111=null
+  if(a&&!e.touches.length&&t.identifier===a[0]&&performance.now()-a[3]<500&&Math.hypot(t.clientX-a[1],t.clientY-a[2])<=9){
+   b.click()
+  }
+ },
+ onClick:E=>{''','select category on clean taps even when synthetic click is dropped')

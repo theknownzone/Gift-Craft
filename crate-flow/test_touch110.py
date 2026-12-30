@@ -66,8 +66,8 @@ for i in [1,2,1,0]:
 wait(350)
 print(t.evaluate("[buzz,sounds]"))
 assert t.evaluate("buzz.length===4&&sounds.length===4")
-assert stage.evaluate("el=>el.offsetHeight")<200
-tap("Dining");go("Shelf");go("Home")
+assert stage.evaluate("el=>Math.abs(el.offsetHeight-el.offsetWidth*2/3)<=1")
+tap("Dining");assert btn("Dining").get_attribute("aria-pressed")=="true" and t.evaluate("sounds.length===5");go("Shelf");go("Home")
 events=t.evaluate("sounds")
 assert len(events)>=7 and all(event[0]=='running' for event in events),events
 assert any(len(event)>3 and abs(event[3]-6150/44100)<.0001 for event in events)

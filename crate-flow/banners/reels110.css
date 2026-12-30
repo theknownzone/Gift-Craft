@@ -6,7 +6,7 @@ html:root body .app[data-page] .stage nav.dock .dock__link :is(svg,span){
 }
 .reel110{position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:inline-size;pointer-events:none;color:white;text-align:center}
 .globe110{background:linear-gradient(#062761,#148be6 60%,#dcf4ff 88%)}
-.ice110{position:absolute;inset:0;background:url(/banners/globe110.webp) no-repeat center/auto 100%;mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent)}
+.ice110{position:absolute;inset:0;background:url(/banners/globe110.webp) no-repeat center/100% 100%}
 .glint110{position:absolute;width:37%;height:74%;top:22%;left:31.5%;border-radius:50%;background:linear-gradient(115deg,transparent 37%,#fff6 48%,transparent 57%) 100% 0/350% 100% no-repeat}
 .stars110{position:absolute;inset:0;z-index:3}
 .stars110 i{position:absolute;left:calc(4% + var(--i)*3%);top:calc(13% + var(--i)*15%);width:2.4cqw;aspect-ratio:1;background:#fffad3;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
@@ -66,7 +66,7 @@ html body .app[data-page=home] #main header.hero42.showcase[data-slide][data-pro
 .holly110 .lights110{top:2%}
 .holly110 .box110{top:124%}
 /* Keep the glass and flakes aligned to the source artwork at any aspect ratio. */
-.orb110{position:absolute;top:22%;height:76%;aspect-ratio:1;left:50%;translate:-50%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 7px #b8efff85}
+.orb110{position:absolute;top:22%;height:68%;aspect-ratio:1;left:49%;translate:-50%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 7px #b8efff85}
 .orb110 .glint110{inset:-10% -45%;width:auto;height:auto;border-radius:0;background:linear-gradient(109deg,transparent 39%,#e8fdff70 47%,transparent 51%,#fff3 54%,transparent 59%);transform:translateX(-82%)}
 .rim110{position:absolute;inset:1%;border-radius:50%;border:1.5px solid transparent;border-top-color:#fff9;border-right-color:#a2dfff40}
 .rim110:before{content:"";position:absolute;top:9%;left:16%;width:8%;height:2.8%;background:white;box-shadow:0 0 7px white;border-radius:100%;rotate:-36deg}
@@ -107,7 +107,7 @@ html body .app[data-page=home] #main header.hero42.showcase[data-slide][data-pro
 @keyframes foil110{0%{transform:translate3d(32%,5%,0) rotateY(-40deg) rotateZ(5deg);opacity:.25}15%{transform:translate3d(-2%,0,0) rotateY(8deg);opacity:1}24%{transform:none}53%{transform:rotateX(7deg) rotateY(-9deg)}79%{transform:rotateY(7deg)}100%{transform:none}}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduced]):not([data-lite86=yes]) .reel110 :is(.stars110,.lights110) i{animation:twinkle110 .94s calc(var(--i)*-.32s) ease-in-out 8 alternate}
- html:not([data-motion=reduced]):not([data-lite86=yes]) .globe110 .ice110{animation:lift110 .62s ease-out}
+ html:not([data-motion=reduced]):not([data-lite86=yes]) .globe110 .arc111{animation:lift110 .62s ease-out}
  html:not([data-motion=reduced]):not([data-lite86=yes]) .globe110 .flakes110 i{animation:snow110 4.2s var(--phase) linear 2}
  html:not([data-motion=reduced]):not([data-lite86=yes]) .globe110 .flurry110 i{animation:swirl110 3.1s var(--phase) linear 3}
  html:not([data-motion=reduced]):not([data-lite86=yes]) .globe110 .rim110{animation:spin110 3s ease-in-out alternate 2}
@@ -156,3 +156,20 @@ html body .app[data-page=home] #main header.hero42.showcase[data-slide][data-pro
  html:not([data-motion=reduced]):not([data-lite86=yes]) .showcase__stage>:first-child{transition:translate 230ms cubic-bezier(.16,.78,.24,1)}
  html:not([data-motion=reduced]):not([data-lite86=yes]) .showcase__stage>[data-drag107]:first-child{translate:calc(var(--pull107)*16%) 0;transition:none!important}
 }
+.arc111{position:absolute;inset:0;width:100%;height:100%;fill:#fffbec;font:600 21px Georgia,serif;letter-spacing:.45px;filter:drop-shadow(0 1px 1px #002563)}
+/* Full 3:2 stage keeps each composition inside its artwork. */
+html body .app[data-page=home] #main header.hero42.showcase[data-slide] .showcase__stage[data-index102] .moment102{width:100%!important;max-width:100%!important;height:100%!important;mask-image:none!important}
+html body .app[data-page=home] #main header.hero42.showcase .showcase__stage[data-index102] .screen94 canvas{width:100%!important;height:100%!important;mask-image:none!important}
+.screen94[data-scene111]::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+.screen94[data-scene111=cinema]::after{background:conic-gradient(from 226deg at 84% 8%,transparent 0deg,#ffdf9866 13deg,transparent 32deg)}
+.screen94[data-scene111=sunrise]::after{background:radial-gradient(ellipse at 84% 8%,#fffacaa3,transparent 27%)}
+.screen94[data-scene111=coffee]::after{background:linear-gradient(125deg,transparent 46%,#fff1cd40 55%,transparent 70%)}
+@keyframes projector111{0%,100%{opacity:.04;transform:rotate(-4deg)}45%{opacity:.65;transform:rotate(4deg)}}
+@keyframes drift111{from{translate:0 2%;rotate:-2deg}to{translate:0 -6%;rotate:3deg}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .screen94:is([data-scene111=cinema],[data-scene111=sunrise],[data-scene111=coffee])::after{transform-origin:84% 8%;animation:projector111 3s ease-in-out 2}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 :is(.p2,.p3){animation:drift111 2.2s ease-in-out alternate 3}
+ html:not([data-lite86=yes]):not([data-motion=reduced]) .pass107 .p3{animation-delay:-1.2s}
+}
+.silk-hidden .screen94::after,.offstage .screen94::after,[inert] .screen94::after{animation-play-state:paused!important}
+.moment102 svg text[font-family="sans-serif"]{font-family:"Noto Sans Devanagari",sans-serif}

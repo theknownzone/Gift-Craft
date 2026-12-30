@@ -30,7 +30,7 @@ function Studio94({info}){
  if(document.documentElement.classList.contains("nav69")){prev=0;af=requestAnimationFrame(tick);return}
  if(prev&&now-prev<(slow>5?47:30)){af=requestAnimationFrame(tick);return}
  if(prev&&now-prev>45)slow++;
- if(prev)sec=Math.min(7,sec+Math.min(90,now-prev)/640);
+ if(prev)sec=Math.min(7,sec+Math.min(110,now-prev)/(sec<2.8?690:965));
  prev=now;
  try{paint(sec)}catch{host.nextElementSibling.dataset.failed="yes";clean();return}
  if(sec<7)af=requestAnimationFrame(tick)
@@ -43,11 +43,13 @@ function Studio94({info}){
  async function load(){
  const {mod,images}=await assets110(info.key)
  if(ended)return
- const w=Math.min(navigator.hardwareConcurrency<=4||document.documentElement.dataset.lite86==="yes"?720:1080,Math.max(540,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3));
- const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.append(canvas);
+ // Draw at physical screen density. Cap the moving surface independently of the source.
+ const limited=document.documentElement.dataset.lite86==="yes"||navigator.deviceMemory<=2
+ const w=Math.min(limited?1080:1920, Math.max(720,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3))
+ const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.dataset.scene111=info.key;surface.append(canvas);
  const light=host.closest(".app")?.dataset.sky86;
  paint=mod.mount({...info,daypart:light&&light!=="auto"?light:time86()},canvas,images,make,surface);
- if(images.room){const backdrop=images.room.cloneNode();backdrop.alt="";surface.prepend(backdrop)}
+
  host.append(surface);
  sec=lite?6.4:info.key==="feast"?0:0.5;paint(sec);
  delete host.nextElementSibling.dataset.failed;host.dataset.ready="yes";stage.setAttribute("data-studio94","yes");

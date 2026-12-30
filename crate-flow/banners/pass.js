@@ -6,7 +6,7 @@ function swipe107(){
   const bytes=atob(pcm107)
   clickBuffer107=ctx.createBuffer(1,bytes.length/2,22050)
   const data=clickBuffer107.getChannelData(0)
-  for(let i=0;i<data.length;i++)data[i]=((bytes.charCodeAt(2*i)|bytes.charCodeAt(2*i+1)<<8)<<16>>16)/32768
+  for(let i=0;i<data.length;i++)data[i]=((bytes.charCodeAt(2*i)|bytes.charCodeAt(2*i+1)<<8)<<16>>16)*1.12/32768
  }
  const source=ctx.createBufferSource()
  source.buffer=clickBuffer107

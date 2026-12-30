@@ -1,5 +1,5 @@
 html body .app[data-page=home] #main header.hero42.showcase[data-slide] .showcase__stage[data-index102][data-art106]{
- height:clamp(166px,51vw,342px)!important;min-height:0!important;aspect-ratio:auto!important}
+ height:auto!important;min-height:0!important;aspect-ratio:3/2!important}
 .showcase__stage>[data-drag107]:not(.pass107){translate:calc(9% * var(--pull107)) 0}
 html body .app #main .page--home .quick-bands button{height:66px!important;min-height:0!important;padding:3px 0!important;gap:2px!important}
 html body .app #main .page--home .quick-bands button span{height:42px!important;width:49px!important}
@@ -8,9 +8,6 @@ html body .app #main .page--home .hello36{display:flex;flex-wrap:wrap;align-item
 html body .app #main .page--home .hello36 time{order:1;font-size:10px;padding:6px 8px;margin:0}
 html body .app #main .page--home .hello36 h2{font-size:20px;margin:0}
 html body .app #main .page--home .hello36 .daily108{order:2;width:100%;margin:0}
-/* Fade the canvas edges into the room extension without cropping the artwork. */
-html body .app #main header.hero42 .showcase__stage[data-index102] .screen94:has(>img)>canvas{
- width:auto;max-width:100%;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 /* Blend a static, sampled horizon across the join. The search hit area stays fixed. */
 html body .app[data-page=home][data-sky86] #main header.hero42[data-slide] .counter__find{
  isolation:isolate;overflow:visible!important;backdrop-filter:none!important;

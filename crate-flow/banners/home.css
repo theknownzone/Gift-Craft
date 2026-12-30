@@ -18,7 +18,6 @@ html body .app #main header.hero42.showcase[data-slide][data-product] .showcase_
 html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go>*,
 html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::before,
 html body .app #main header.hero42 .showcase__stage[data-studio94=yes] button.showcase__go::after{display:none!important}
-.screen94>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(5px);transform:scale(1.08)}
 
 /* Match the original Home stage. Keep every slide the same height. */
 html body .app #main header.hero42[data-slide] .showcase__stage[data-index102]{
@@ -79,7 +78,7 @@ html body .app[data-page=home] #main header.hero42[data-cover102] .skyWash86{dis
 html body .app #main header.hero42 .showcase__stage[data-index102] .screen94{mask-image:none}
 html body .app #main header.hero42 .showcase__stage[data-index102] .screen94 canvas{object-fit:contain}
 html body .app #main header.hero42 .showcase__stage[data-index102] .moment102{
- inset:0;width:auto;height:100%;max-width:100%;aspect-ratio:3/2;margin:auto;overflow:hidden
+ inset:0;width:100%;height:100%;max-width:none;aspect-ratio:3/2;margin:0;mask-image:none;overflow:hidden
 }
 html body .app #main header.hero42 .showcase__stage[data-index102] .moment102 svg{width:100%;height:100%}
 html body .app #main header.hero42[data-cover102] .pack102[data-failed]{visibility:visible}

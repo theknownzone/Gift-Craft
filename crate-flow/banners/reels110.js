@@ -25,7 +25,10 @@ function reel110(item,hi){
    "--arc":(i%2?1:-1)*(18+i*19%30)+"cqw","--rise":-(12+i*7%19)+"cqw"
   }},i))})
  if(item.reel==="globe")return div(cls,el("div","ice110"),
-  div("orb110",parcel("plum110"),parcel("ruby110"),particles("flurry110",14),div("glint110"),div("rim110")),
+  n.jsx("svg",{className:"arc111",viewBox:"0 0 540 360",children:[
+   n.jsx("defs",{children:n.jsx("path",{id:"wishArc111",d:"M96 190 A172 172 0 0 1 434 190"})}),
+   n.jsx("text",{textAnchor:"middle",children:n.jsx("textPath",{href:"#wishArc111",startOffset:"50%",children:hi?"बड़े सपने, छोटी कीमत":"Bigger Dreams. Smaller Bills."})})
+  ]}),div("orb110",parcel("plum110"),parcel("ruby110"),particles("flurry110",14),div("glint110"),div("rim110")),
   div("fire110"),div("fire110 far110"),particles("flakes110",10),spark)
  const cash=Ee(item.card.value)
  const name=item.card.brand.trim()
