@@ -47,8 +47,7 @@ function Studio94({info}){
  const limited=document.documentElement.dataset.lite86==="yes"||navigator.deviceMemory<=2
  const w=Math.min(limited?1080:1920, Math.max(720,Math.ceil(stage.clientWidth*devicePixelRatio/3)*3))
  const canvas=make(w,w*2/3),surface=document.createElement("div");surface.className="screen94";surface.dataset.scene111=info.key;surface.append(canvas);
- const light=host.closest(".app")?.dataset.sky86;
- paint=mod.mount({...info,daypart:light&&light!=="auto"?light:time86()},canvas,images,make,surface);
+ paint=mod.mount({...info,daypart:info.daypart||story112(info.key,new Date().getHours(),0,0).daypart,lettering:lettering112(info.copy)},canvas,images,make,surface);
 
  host.append(surface);
  sec=lite?6.4:info.key==="feast"?0:0.5;paint(sec);
@@ -65,7 +64,7 @@ function Studio94({info}){
  observer.observe(host);state.observe(root,{attributes:true,attributeFilter:["inert"]});state.observe(hero,{attributes:true,attributeFilter:["class"]});
  document.addEventListener("visibilitychange",resume);
  return clean
- },[info.key,info.amountText,info.expiryText,still]);
+ },[info.key,info.amountText,info.expiryText,info.daypart,info.midnight,JSON.stringify(info.copy),still]);
  return n.jsx("div",{className:"studio94","aria-hidden":true,ref})
 }
 function StudioSlot94({card,day}){
@@ -95,4 +94,32 @@ function assets110(name){
  const limit=navigator.deviceMemory<=4||document.documentElement.dataset.lite86==="yes"?2:3
  while(ready110.size>limit)ready110.delete(ready110.keys().next().value)
  return entry
+}
+
+// Only replace the painted word inside its existing reveal, tilt and colour layers.
+function lettering112(copy={}){
+ const measured=new Map()
+ return (ctx,brand,key,x,y,color)=>{
+  const word=copy[key]
+  if(!word)return false
+  const serif=brand!=="uber"&&brand!=="zepto"
+  const compact=brand==="feast"
+  const width=compact?228:brand==="zepto"?389:brand==="uber"?418:415
+  const height=compact?68:brand==="zepto"?80:93
+  ctx.save()
+  ctx.font=serif?'italic bold 112px Georgia, serif':'900 112px Gabarito, sans-serif'
+  ctx.textAlign="center";ctx.textBaseline="alphabetic"
+  const text=brand==="zepto"?word.toUpperCase():word
+  let metrics=measured.get(text)
+  if(!metrics){
+   const m=ctx.measureText(text),w=m.actualBoundingBoxLeft+m.actualBoundingBoxRight||m.width
+   const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||105
+   const sy=Math.min(height/h,width/w*1.42,1.2)
+   metrics=[Math.min(width/w,sy*1.16),sy,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2||0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2||34]
+   measured.set(text,metrics)
+  }
+  ctx.translate(x,y);ctx.scale(metrics[0],metrics[1]);ctx.fillStyle=color
+  ctx.fillText(text,metrics[2],metrics[3]);ctx.restore()
+  return true
+ }
 }

@@ -49,7 +49,7 @@ def heroShot(key):
 check('Load demo vault' in buttons(),'fresh start')
 tap('Load demo vault');tap('Add demos');wait(520)
 heroShot('zday')
-check('FOOD EXPRESS' in body() and '₹500' in hero.inner_text(),'Zomato day and value')
+check('BREAKFAST EXPRESS' in body() and '₹500' in hero.inner_text(),'Zomato day and value')
 check('rail.jpg' in t.locator('.train79').evaluate('x=>getComputedStyle(x).backgroundImage'),'Zomato scene')
 tap('View voucher · Zomato');check('Mark as used' in buttons() and 'Zomato' in body(),'banner opens matching voucher')
 tap('Reveal →');check('Hide' in buttons(),'manual reveal');tap('Hide');tap('Close details')

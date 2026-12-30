@@ -15,12 +15,13 @@ function swipe107(){
  source.onended=()=>zo.delete(source)
  source.start()
 }
-function pass107(pack,brand,amount,hi){
+function pass107(pack,brand,amount,hi,card){
  const {key,deep,mid,paper,items}=pack
  const trip=key==="trip",beauty=key==="beauty"||key==="style"
  const comic=/^(croma|nykaa)(?:fashion)?(?:egiftcard|giftcard|voucher|egv)?$/.test(brand.toLowerCase().replace(/[^a-z0-9]/g,""))
  const icon=({croma:"croma",nykaa:"nykaa",makemytrip:"mmt"})[brand.toLowerCase().replace(/[^a-z0-9]/g,"").replace(/(egiftcard|giftcard|voucher|egv)$/,"")]
- const label=trip?(hi?"अगला सफ़र":"TRAVEL PASS"):(hi?"गिफ़्ट कार्ड":"GIFT CARD")
+ const phrase=trip?["WHERE TO NEXT?","अगला सफ़र कहाँ?"]:icon==="nykaa"?["YOUR BEAUTY EDIT","आपकी पसंद"]:icon==="croma"?["YOUR NEXT UPGRADE","अगला अपग्रेड"]:["GIFT CARD","गिफ़्ट कार्ड"]
+ const label=ending112(card,hi)||phrase[hi?1:0]
  const row=(className,...children)=>n.jsxs("div",{className,children})
  const size=(s,max)=>{
   const weight=Array.from(s).reduce((sum,c)=>sum+(/[il1., ]/.test(c)?.43:/[MW@]|[^\x00-\x7F]/.test(c)?1.07:/[A-Z]/.test(c)?.78:.65),0)

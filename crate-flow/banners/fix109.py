@@ -1,11 +1,12 @@
 # Keep the asset on the scene itself so the header's adaptive fill cannot cover it.
+sub('train52(card)&&!card.rail84&&holiday83(day)','train52(card)&&!card.rail84','keep the travel scene outside Christmas')
 sub('n.jsx(Express83,{card,hi},card.id)','n.jsx(Express83,{card,hi,day},card.id)','day for seasonal artwork')
 sub('function Express83({card,hi}){', '''function Express83({card,hi,day}){
  const localDay=new Date(day*86400000)
- const festive=localDay.getUTCMonth()===11&&localDay.getUTCDate()<=25
+ const festive=localDay.getUTCMonth()===11&&localDay.getUTCDate()>=15&&localDay.getUTCDate()<=25
 ''','end Christmas artwork after December 25')
 sub('className:"scene79 train79"','className:"scene79 train79","data-festive109":festive?"yes":"no"','active train scene')
-sub('hi?"क्रिसमस एक्सप्रेस":"Christmas Express"','festive?(hi?"क्रिसमस एक्सप्रेस":"Christmas Express"):(hi?"फ़ूड एक्सप्रेस":"Food Express")','seasonal train title')
+sub('hi?"क्रिसमस एक्सप्रेस":"Christmas Express"','festive?(hi?"क्रिसमस एक्सप्रेस":"Christmas Express"):express112(new Date().getHours(),hi)','seasonal train title')
 sub('children:`${L.length} ${o("home.searchCount")}`','children:L.length===1&&d!=="hi"?"1 match":`${L.length} ${o("home.searchCount")}`','singular search result')
 start109=js.index(' const lines=(release.notes||',js.index('function summary83('))
 end109=js.index('function icon84(',start109)

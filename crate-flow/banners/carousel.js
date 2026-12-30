@@ -17,16 +17,17 @@ function useDeck102(cards,day,root,disabled,hi){
    if(document.hidden)return
    const now=new Date(),next=new Date(now)
    setHour(now.getHours())
-   next.setHours(greeting108(now,false).next,0,0,100)
+   next.setHours(now.getHours()+1,0,0,100)
    alarm=setTimeout(refresh,Math.max(100,next-now))
   }
   refresh()
+  window.addEventListener("focus",refresh)
   document.addEventListener("visibilitychange",refresh)
-  return ()=>{clearTimeout(alarm);document.removeEventListener("visibilitychange",refresh)}
+  return ()=>{clearTimeout(alarm);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}
  },[])
  const slides=k.useMemo(()=>{
   const list=lineup106(cards,day,round,hi,hour)
-  addReels110(list,round)
+  addReels110(list,round,day)
   if(festive&&list.length)list.push(null)
   list.push({id:"shelf",summary:0})
   if(list.some(x=>x?.card))list.push({id:"balance",summary:1})

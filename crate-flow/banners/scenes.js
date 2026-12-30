@@ -11,11 +11,11 @@ function Moment102({item}){
   Promise.all([import("/moments/index.js"),image.decode()]).then(([mod])=>{
    if(closed)return
    const amount="₹"+(moment===6?String(rs(card.value)):info.amountText)
-   stop=mod.play94(root,mod.movie94(moment,card.brand,amount,info.expiryText.toUpperCase(),src),still)
+   stop=mod.play94(root,mod.movie94(moment,card.brand,amount,info.expiryText.toUpperCase(),src,info.words),still)
    delete root.nextElementSibling.dataset.failed;root.dataset.loaded="yes"
   }).catch(()=>{if(!closed){root.replaceChildren();root.nextElementSibling.dataset.failed="yes"}})
   return ()=>{closed=true;stop?.()}
- },[moment,card.brand,card.value,info.amountText,info.expiryText,still])
+ },[moment,card.brand,card.value,info.amountText,info.expiryText,info.words?.join("/"),still])
  return n.jsx("div",{className:"moment102",ref,"aria-hidden":true})
 }
 function cover102(item){

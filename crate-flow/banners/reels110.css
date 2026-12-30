@@ -173,3 +173,5 @@ html body .app[data-page=home] #main header.hero42.showcase .showcase__stage[dat
 }
 .silk-hidden .screen94::after,.offstage .screen94::after,[inert] .screen94::after{animation-play-state:paused!important}
 .moment102 svg text[font-family="sans-serif"]{font-family:"Noto Sans Devanagari",sans-serif}
+.deal110 .end112{font:700 3.5cqw/1.18 Gabarito,sans-serif;color:white;background:#082a22d9;padding:.6cqw 2cqw;border-radius:6cqw}
+.label107{white-space:nowrap;max-width:100%;letter-spacing:.12em}

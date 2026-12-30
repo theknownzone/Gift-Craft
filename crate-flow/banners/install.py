@@ -39,6 +39,6 @@ js+='const pcm107="'+''.join((folder106/'swipe.b64').read_text().split())+'";\n'
 js+=(folder106/'pass.js').read_text()+'\n'
 flow_css+='\n'+(folder106/'pass.css').read_text()+'\n'
 anchor107='if(brand&&train52(card))return express52(card,hi,film)'
-sub(anchor107,anchor107+'\n if(brand&&!film){const pack=merchantScene(card);if(pack)return pass107(pack,card.brand,item.title,hi)}','layered merchant passes')
+sub(anchor107,anchor107+'\n if(brand&&!film){const pack=merchantScene(card);if(pack)return pass107(pack,card.brand,item.title,hi,card)}','layered merchant passes')
 new_files['assets/banners/comic.webp']=base64.b64decode((folder106/'comic.b64').read_bytes())
 js+='\npalette106["comic.webp"]='+json.dumps(tones106(new_files['assets/banners/comic.webp']))+';\n'

@@ -17,11 +17,13 @@ ctx.qe=()=>2
 ctx.Ee=()=>"₹500"
 ctx.expiryLabel=()=>"2 days left"
 ctx.n={jsx:(tag,props)=>props,jsxs:(tag,props)=>props}
-vm.runInNewContext(scene,ctx)
+const helper=src.slice(src.indexOf("function slot112("),src.indexOf("function story112("))
+vm.runInNewContext(helper+scene,ctx)
+ctx.Date=class extends Date{getHours(){return 9}}
 for(const [month,date,celebrate] of [[11,25,true],[11,26,false],[11,29,false],[0,1,false]]){
  const view=ctx.Express83({card:{value:50000},hi:false,day:Date.UTC(2026,month,date)/86400000})
  assert.equal(view['data-festive109'],celebrate?'yes':'no')
- assert.ok(JSON.stringify(view).includes(celebrate?"Christmas Express":"Food Express"))
+ assert.ok(JSON.stringify(view).includes(celebrate?"Christmas Express":"Breakfast Express"))
  assert.ok(JSON.stringify(view).includes('2 days left'))
 }
 console.log('Packaged update summary, backward-compatible notes and seasonal banners passed')

@@ -121,7 +121,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+"/reels110.js","utf8"),scope)
 for(const count of [0,1,3]){
  const deck=line(0).slice(0,count)
  const first=deck[0],eligible=new Set(deck.map(x=>x.card))
- scope.addReels110(deck,-1)
+ scope.addReels110(deck,-1,Date.UTC(2026,11,29)/86400000)
  if(count)assert.equal(deck[0],first)
  assert.equal(deck.filter(x=>x.reel==="globe").length,1)
  assert.equal(deck.filter(x=>x.reel==="holly").length,Number(count>0))
@@ -133,3 +133,32 @@ for(const [x,y,t,expected] of [[3,1,15,false],[27,1,40,true],[27,1,160,false],[5
  assert.equal(scope.commit110(x,y,t,360),expected)
 }
 console.log("Tap, quick flick, slow drag and vertical gesture tests passed")
+const starts=[0,1,5,10,12,15,18,21],expected=["Night","Night","Breakfast","Brunch","Lunch","Chai","Dinner","Night"]
+starts.forEach((h,i)=>assert.equal(scope.express112(h,false),expected[i]+" Express"))
+for(const h of Array.from({length:24},(_,i)=>i)){
+ assert.match(scope.express112(h,true),/[ऀ-ॿ]/)
+ for(let round=-2;round<=3;round++){
+  for(const key of ["cinema","coffee","uber","feast","zepto"]){
+   const story=scope.story112(key,h,20815,round)
+   const text=JSON.stringify([story.copy,story.words])
+   assert.equal(story.midnight,h===0)
+   if(h!==0)assert.doesNotMatch(text,/midnight/i)
+   if(h<12||h>=18)assert.doesNotMatch(text,/matinee/i)
+   if(h<10||h>=12)assert.doesNotMatch(text,/brunch/i)
+   if(key!=="feast")assert.equal(story.words.length,2)
+  }
+ }
+}
+for(const [m,d,on] of [[11,14,false],[11,15,true],[0,5,true],[0,6,false],[6,4,false]]){
+ const list=line(0)
+ scope.addReels110(list,0,Date.UTC(2026,m,d)/86400000)
+ assert.equal(list.some(x=>x.reel==="holly"),on)
+}
+for(const [days,label] of [[0,"Ends today"],[1,"Ends tomorrow"],[2,""]]){
+ const c=card(1,"Nykaa",days)
+ assert.equal(scope.ending112(c,false),label)
+ assert.equal(scope.ending112({...c,noExpiry:true},false),"")
+ const pass=scope.pass107({key:"beauty",items:[]},"Nykaa","₹500",false,c)
+ assert.ok(JSON.stringify(pass).includes(label||"YOUR BEAUTY EDIT"))
+}
+console.log("Local headlines, expiry overrides, languages and seasonal cutoffs passed")
