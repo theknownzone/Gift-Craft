@@ -1,0 +1,48 @@
+name: Publish verified Card Crate 1.3.119
+on:
+  push:
+    branches: [crate-flow-v1.3.119]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK: CardCrate-Core-1.3.119.apk
+      SHA: bf27fdb9ef452be7690d33d84ebdc3ba32edb7df740aef0e8b3d47548abe9cd9
+    steps:
+      - name: Verify signed Performance build
+        run: |
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.117
+          gh run download 53001438699 -n CardCrate-Performance-1.3.119
+          echo "$SHA  $APK" | sha256sum -c -
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee verify.txt
+          grep -q 'certificate SHA-256 digest: ff39703105a883305c7c2ee2dcdf6c091f91546dfbf9c0146db812c1c024cdc8' verify.txt
+          "$TOOLS/aapt" dump badging "$APK" > info.txt
+          grep -F "package: name='app.mlai.crateflow' versionCode='123' versionName='1.3.119'" info.txt
+      - name: Publish and verify latest release
+        run: |
+          cat >notes.md <<'NOTES'
+          ## What's new in 1.3.119
+          - Switch tabs with less repeated layout work.
+          - Prepare screenshots in the background on supported devices while scanning.
+          - Keep a single banner visible during rotation and when returning to Home.
+
+          ### Updating from 1.3.117
+          Install over the existing app. If you installed the signed 1.3.119 test build, you already have this version.
+
+          ### Verification
+          Package app.mlai.crateflow, versionCode 123
+          SHA256 bf27fdb9ef452be7690d33d84ebdc3ba32edb7df740aef0e8b3d47548abe9cd9
+          NOTES
+          gh release create v1.3.119 "$APK" --target "$GITHUB_SHA" --title "Card Crate 1.3.119 · Navigation and screenshot scanning" --latest --notes-file notes.md
+          gh release view v1.3.119 --json isDraft,isPrerelease,assets,url > release.json
+          jq -e '.isDraft == false and .isPrerelease == false and (.assets[] | select(.name == env.APK and .state == "uploaded" and .size > 0))' release.json
+          gh release download v1.3.119 -p "$APK" -D check
+          echo "$SHA  check/$APK" | sha256sum -c -
+          gh release view --json tagName,url
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.119
