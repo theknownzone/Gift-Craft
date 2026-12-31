@@ -12,5 +12,6 @@ for bad in ['125.500','-125','1,25','2e3','12.3.4','0','9999999999999999999']:
 amount.fill('₹1,250.50')
 check(amount.input_value()=='1250.50' and '4 selected' in body(),'grouped paste')
 tap('Save 4 cards');wait(500)
-t.reload();wait(1800);go('Shelf');check('₹1,250.50' in body(),'exact paise after reload')
+# Amazon includes the second ₹3,750 fixture. Its first listed card varies with scan order.
+t.reload();wait(1800);go('Shelf');check('₹5,000.50' in body(),'exact combined paise after reload')
 exec(post)
