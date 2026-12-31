@@ -24,9 +24,14 @@ t.evaluate("window.shared=null;Object.defineProperty(navigator,'share',{value:as
 tap('Share summary')
 check(t.evaluate("window.shared.includes('2026')&&!window.shared.includes('PIN')"),'share summary')
 tap('Close recap')
-stage.locator('[data-dir="1"]').tap();wait(570)
+cdp=t.context.new_cdp_session(t)
+def swipe(direction):
+ for dx in [0,30,80,135,185,None]:
+  cdp.send("Input.dispatchTouchEvent",{"type":"touchStart" if dx==0 else "touchEnd" if dx==None else "touchMove","touchPoints":[] if dx==None else [{"x":180+(90-dx)*direction,"y":205}]})
+ wait(570)
+swipe(1)
 check(not t.locator('.night117').count() and t.locator('.side117').count()==1,'merchant slide')
-stage.locator('[data-dir="-1"]').tap();wait(550)
+swipe(-1)
 check(t.locator('.night117').count()==1,'back to new year')
 t.emulate_media(reduced_motion='reduce');wait(250)
 check(t.locator('.night117').evaluate("e=>e.getAnimations({subtree:true}).length===0"),'reduce motion')
