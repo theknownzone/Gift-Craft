@@ -1,0 +1,36 @@
+span.money114.money114{
+  display:block;position:relative;min-width:0;width:100%;flex:1 1 auto;
+  color:var(--ink);font-family:var(--display);font-size:21px;font-weight:800;
+  --accent114:#b54b17;
+}
+[data-theme=dark] span.money114.money114{--accent114:#ffb660}
+.money114.money114 input{text-align:center;width:100%;min-width:0;box-sizing:border-box;margin:0}
+.money114.money114-full input{height:64px;text-align:center;font-size:21px}
+.money114.money114-show:not(.money114-over) input{
+  -webkit-text-fill-color:transparent!important;caret-color:transparent!important;text-shadow:none!important
+}
+.money114-show:not(.money114-over) input::placeholder{opacity:0}
+span.money114.money114-full{font-size:32px}
+.money114 .money114-row{
+  pointer-events:none;user-select:none;position:absolute;top:50%;left:50%;width:max-content;
+  display:flex;align-items:baseline;line-height:1.1;font:inherit;white-space:nowrap;direction:ltr;
+  font-variant-numeric:tabular-nums;transform:translate(-50%,-50%)
+}
+.money114.money114-over .money114-row{visibility:hidden}
+.money114-row i{font:inherit;display:block;font-style:normal}
+.money114-row .money114-coin{
+  align-self:center;display:grid;place-items:center;font-size:.68em;line-height:1;
+  min-width:1.46em;padding:0 .12em;height:1.46em;box-sizing:border-box;border-radius:50px;
+  background:linear-gradient(145deg,#fff4ac 5%,#ffcb5e 43%,#ff9233 88%);
+  color:#692707;box-shadow:inset 0 1px 1px #fff9c9,0 2px 0 #b85816,0 3px 5px #ac4e1533;
+  margin:0 .35em .08em 0
+}
+.money114-row .money114-frac{font-size:.7em}
+.money114-row .money114-unit{font:750 .46em var(--sans,system-ui);letter-spacing:.055em;color:var(--accent114);margin-left:.38em}
+.money114-row .money114-zero{opacity:.44}
+.money114-row .money114-caret{align-self:center;width:2px;border-radius:4px;height:1em;margin-left:2px}
+.money114:focus-within .money114-caret{background:var(--accent114);animation:blink114 1.1s steps(2,end) infinite}
+@keyframes blink114{50%{opacity:.18}}
+[data-motion=reduced] .money114 .money114-caret,[data-lite86=yes] .money114 .money114-caret{animation:none}
+@media(prefers-reduced-motion:reduce){.money114 .money114-caret{animation:none}}
+.planner__field:has(.money114){height:66px}
