@@ -1,0 +1,44 @@
+name: Publish verified Card Crate 1.3.126
+on:
+  push:
+    branches: [crate-flow-v1.3.126]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK: CardCrate-Core-1.3.126.apk
+      SHA: 8a1969655b361d9fff207d522314858b92bbdb30ce8e1b02e78860a797212a9b
+    steps:
+      - name: Verify QA build and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/53120506929" | jq -e '.conclusion=="success" and .head_sha=="2423c8f19586afd63350be820ca7ecdbd9b48cb2"'
+          gh run download 53120506929 -n CardCrate-Performance-1.3.126
+          echo "$SHA  $APK" | sha256sum -c -
+          latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          echo "Current release $latest"
+          [[ "$latest" == v1.3.124 || "$latest" == v1.3.125 ]]
+          cat >notes.md <<EOF
+          ## What's new in 1.3.126
+          - Voucher Arcade shows your usable voucher total with animated digits and coins.
+          - The floating search bar glows in colours matched to each banner.
+          - Louder tap and swipe sounds make interactions easier to hear.
+
+          ### Verification
+          SHA-256 `$SHA`
+          EOF
+          gh release create v1.3.126 "$APK" --title "Card Crate v1.3.126" --target "$GITHUB_SHA" --latest --notes-file notes.md
+      - name: Check latest public release and downloaded APK
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases/latest" > latest.json
+          jq -e '.tag_name=="v1.3.126" and .draft==false and .prerelease==false' latest.json
+          jq -r '.html_url,.assets[].browser_download_url' latest.json
+          gh release download v1.3.126 -p "$APK" -D verify
+          echo "$SHA  verify/$APK" | sha256sum -c -
+
