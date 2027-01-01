@@ -4,6 +4,9 @@ def install(js,css):
         nonlocal js
         assert js.count(a)==1,(a,js.count(a))
         js=js.replace(a,b)
+    # 122 used developer notes with backticks, filtered by highlights109.
+    edit('if(v==="1.3.82")','''if(v==="1.3.122")return hi?["ज़ोमैटो की तस्वीर से ऐप का आकार घटा","सर्च बार का धुंधलापन कम हुआ","बैनर पर ब्रांड के नाम के लिए ज़्यादा जगह"]:["Smaller download for the same Zomato artwork","Less blur around search","More space for brand names on banners"]
+ if(v==="1.3.82")''')
     edit('const clearTint=tint106(host,image,fallback)',r'''const clearTint=tint106(host,image,fallback)
  // Only reuse scenery, never a product cutout, amount, or logo.
  const scene=image.match(/url\(["']?((?:https?:\/\/[^/]+)?\/(?:studio94|moments|props|banners|passes107)\/[\w/-]+\.(?:webp|jpg))["']?\)/)?.[1]
