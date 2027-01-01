@@ -26,9 +26,9 @@ html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main
  isolation:isolate!important
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find::after{
- content:""!important;display:block!important;position:absolute!important;inset:0!important;
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;height:100%!important;width:100%!important;
  pointer-events:none!important;z-index:-1!important;transform:none!important;
- background:var(--edge127)!important;mask-image:linear-gradient(transparent 48%,black 100%)!important
+ background:var(--edge127)!important;mask-image:linear-gradient(transparent 64%,black 100%)!important
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .showcase__stage[data-index102]{
  mask-image:linear-gradient(transparent,black min(14px,5%))!important
@@ -43,4 +43,23 @@ html body .app #main .hero42 .sky107 .prop107.p1{top:6%;height:16%;width:14%;rig
 @keyframes fly127{0%,100%{transform:translateY(8%) rotate(-4deg)}50%{transform:translate(-4%,-10%) rotate(5deg)}}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduced]) body .app #main .hero42 .sky107 .p1{animation:fly127 3.4s ease-in-out infinite}
+}
+/* Clearance includes the widest rotated frame, not just the resting icon. */
+html body .app #main .hero42 .props102 img{width:14%;height:23%}
+html body .app #main .hero42 .props102 img:is(:first-child,:nth-child(3)){left:3%}
+html body .app #main .hero42 .props102 img:is(:nth-child(2),:last-child){right:3%}
+html body .app #main .hero42 .props102 img:nth-child(-n+2){top:7%}
+html body .app #main .hero42 .props102 img:nth-child(n+3){bottom:7%}
+html body .app #main .hero42 .pass107 .identity107{width:96%;left:2%;min-width:0}
+html body .app #main .hero42 .pass107 .brand107{max-width:100%!important;min-width:0}
+html body .app #main header.hero42[data-surface125] form.home-search.wallet-glow .wg-filter{
+ top:50%!important;transform:translateY(-50%)!important;bottom:auto!important
+}
+html body .app #main .hero42 .unveil110{left:6%;top:47%;width:10%;height:13%;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) .hero42 .holly110 .box110,
+ html:not([data-motion=reduced]) .hero42 .holly110 .surprise110>.lid110{animation-delay:-1.08s;animation-duration:1.55s}
+ html:not([data-motion=reduced]) .hero42 .holly110 .burst110 i{animation-delay:calc(var(--i)*.013s)}
+ html:not([data-motion=reduced]) .hero42 .holly110 .deal110 :is(.merchant110,.amount110),
+ html:not([data-motion=reduced]) .hero42 .gold110 .amount110{animation-delay:-.14s;animation-duration:.38s}
 }

@@ -21,6 +21,23 @@ for width in (320,412,360):
    !a||a.width===0||a.left>=r.left-1&&a.right<=r.right+1&&a.bottom<=r.bottom+1,
    [...s.querySelectorAll(".journey111 .chai111,.journey111 .meal111")].map(e=>getComputedStyle(e).animationName)]
   }""")
+  if width==360:
+   if info[6]:
+    assert info[6][0]=='plume111'
+    cloud=stage.locator('.chai111').first
+    before=cloud.evaluate('e=>getComputedStyle(e).transform')
+    wait(140)
+    assert before!=cloud.evaluate('e=>getComputedStyle(e).transform')
+   if stage.locator('.screen94 canvas,.moment102 canvas').count():
+    moving=stage.locator('.screen94 canvas,.moment102 canvas').first.evaluate("""async c=>{
+     const a=c.toDataURL()
+     await new Promise(r=>setTimeout(r,260))
+     return a!==c.toDataURL()
+    }""")
+    print("Motion",info[3],moving)
+    assert moving,info
+  assert stage.evaluate("""s=>[...s.querySelectorAll('.brand107')].every(e=>e.scrollWidth<=e.clientWidth+1)"""),info
+  if width==412:t.screenshot(path=f'/tmp/arc-b{i:02}.jpg',clip={'x':0,'y':0,'width':width,'height':405})
   print("FIT",width,i,info)
   if width==360: t.screenshot(path=f'/tmp/arc-{i:02}.jpg',clip={'x':0,'y':0,'width':width,'height':365})
   assert info[0]>=0 and info[1]>=44 and info[2]=="none" and info[4] and info[5],info
