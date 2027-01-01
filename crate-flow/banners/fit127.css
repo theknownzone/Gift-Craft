@@ -63,3 +63,16 @@ html body .app #main .hero42 .unveil110{left:6%;top:47%;width:10%;height:13%;z-i
  html:not([data-motion=reduced]) .hero42 .holly110 .deal110 :is(.merchant110,.amount110),
  html:not([data-motion=reduced]) .hero42 .gold110 .amount110{animation-delay:-.14s;animation-duration:.38s}
 }
+html body .app[data-page=home] #main header.hero42.showcase .showcase__stage[data-index102] .screen94[data-scene111=rail] canvas{
+ top:40%!important;left:0!important;width:100%!important;height:43.333%!important;object-fit:fill!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127=neon]{
+ --texture127:radial-gradient(ellipse at 90% 65%,#92207688,transparent 56%);
+ --size127:100% 132px
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125]{
+ background:linear-gradient(#0b0c1699,#0b0c1699),var(--edge127)!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find::after{
+ background:linear-gradient(#0b0c1699,#0b0c1699),var(--edge127)!important
+}
