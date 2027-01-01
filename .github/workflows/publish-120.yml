@@ -1,0 +1,48 @@
+name: Publish verified Card Crate 1.3.120
+on:
+  push:
+    branches: [crate-flow-v1.3.120]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK: CardCrate-Core-1.3.120.apk
+      SHA: 5eed6f81e9ca0fb162f1728271e369610fe74da0f8776af9dccb419b2ceb8b96
+    steps:
+      - name: Verify signed Performance build
+        run: |
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.119
+          gh run download 53077181568 -n CardCrate-Performance-1.3.120
+          echo "$SHA  $APK" | sha256sum -c -
+          TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee verify.txt
+          grep -q 'certificate SHA-256 digest: ff39703105a883305c7c2ee2dcdf6c091f91546dfbf9c0146db812c1c024cdc8' verify.txt
+          "$TOOLS/aapt" dump badging "$APK" > info.txt
+          grep -F "package: name='app.mlai.crateflow' versionCode='124' versionName='1.3.120'" info.txt
+      - name: Publish and verify latest release
+        run: |
+          cat >notes.md <<'NOTES'
+          ## What's new in 1.3.120
+          - Open expiring or expired vouchers from Home, then return Home to clear that temporary filter. Filters chosen directly on Shelf stay in place.
+          - Use Back to close the New Year recap or clear a Home search.
+          - Restore motion on Swiggy, Amazon, Blinkit and BookMyShow banners. Zepto and Zomato headlines now animate on entry.
+
+          ### Updating from 1.3.119
+          Install over the existing app. If you installed the signed 1.3.120 test build, you already have this version.
+
+          ### Verification
+          Package app.mlai.crateflow, versionCode 124
+          SHA256 5eed6f81e9ca0fb162f1728271e369610fe74da0f8776af9dccb419b2ceb8b96
+          NOTES
+          gh release create v1.3.120 "$APK" --target "$GITHUB_SHA" --title "Card Crate 1.3.120 · Shelf filters and banner motion" --latest --notes-file notes.md
+          gh release view v1.3.120 --json isDraft,isPrerelease,assets,url > release.json
+          jq -e '.isDraft == false and .isPrerelease == false and (.assets[] | select(.name == env.APK and .state == "uploaded" and .size > 0))' release.json
+          gh release download v1.3.120 -p "$APK" -D check
+          echo "$SHA  check/$APK" | sha256sum -c -
+          gh release view --json tagName,url
+          test "$(gh release view --json tagName -q .tagName)" = v1.3.120
