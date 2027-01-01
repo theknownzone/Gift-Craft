@@ -18,7 +18,7 @@ html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-
  background:linear-gradient(transparent 0%,var(--night128) 100%),var(--photo128) center top/100% 540% no-repeat,var(--edge128)!important
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .showcase__stage[data-index102]{
- mask-image:none!important
+ mask-image:linear-gradient(transparent,black min(12px,4.6%))!important
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=blue]{
  --plane128:url(/banners/comic.webp) center/100% 100% no-repeat #102579
@@ -40,4 +40,25 @@ html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127]:is([d
  html:not([data-motion=reduced]) .hero42[data-fresh128] .fresh61 .set61::after{
  content:"";position:absolute;pointer-events:none;left:-8%;top:5%;width:38%;aspect-ratio:940/361;background:url(/studio94/sunrise-leaf.webp) center/contain no-repeat;animation:leaf128 2.6s ease-in-out both}
  html:not([data-motion=reduced]) .hero42[data-fresh128] .fresh61 .set61::after{left:19%;top:18%;width:4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 24%,white 5%,#eefaff33 20%,#19570655 58%,#ffffffba);box-shadow:inset 0 -1px 2px #ffffe9;animation:dew128 2.6s ease-in both}
+}
+/* Continue the top of the scene behind the toolbar, meeting the native tint at y=0. */
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128]{
+ --span128:calc(var(--bar127) + var(--find128));
+ --dusk128:linear-gradient(transparent,color-mix(in srgb,var(--night128) 82%,transparent) 56%,var(--night128));
+ --deep128:calc(var(--span128) * 6);
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] .topbar{
+ position:relative!important;isolation:isolate!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] .topbar::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:scaleY(-1);
+ background:var(--dusk128) center bottom/100% var(--span128) no-repeat,var(--photo128) center calc(-1 * var(--find128))/100% var(--deep128) no-repeat,var(--edge128)
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find::after{
+ background:var(--dusk128) center top/100% var(--span128) no-repeat,var(--photo128) center top/100% var(--deep128) no-repeat,var(--edge128)!important
+}
+/* The canvas can pan separately from its source photo. Blend the first
+   few rows into the same source used behind search, before the wordmark. */
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125]{
+ background:var(--photo128) center calc(var(--find128) - 1px)/100% var(--deep128) no-repeat,var(--edge128)!important
 }
