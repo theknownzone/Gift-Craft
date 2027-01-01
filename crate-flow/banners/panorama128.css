@@ -51,7 +51,7 @@ html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-
  position:relative!important;isolation:isolate!important
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] .topbar::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:scaleY(-1);
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none;transform:scaleY(-1)!important;
  background:var(--dusk128) center bottom/100% var(--span128) no-repeat,var(--photo128) center calc(-1 * var(--find128))/100% var(--deep128) no-repeat,var(--edge128)
 }
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find::after{
@@ -61,4 +61,19 @@ html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-
    few rows into the same source used behind search, before the wordmark. */
 html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125]{
  background:var(--photo128) center calc(var(--find128) - 1px)/100% var(--deep128) no-repeat,var(--edge128)!important
+}
+/* parcel.js projects the room at 1.136 scale about (540,348).
+   Run the unused 61 source pixels above that framing up behind the form. */
+html body .app[data-page=home][data-plane128=photo]:has(.screen94[data-scene111=parcel]){
+ --parcel128:calc(var(--span128) * 13.42)
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo]:has(.screen94[data-scene111=parcel]) .topbar{
+ background:linear-gradient(var(--night128),color-mix(in srgb,var(--night128) 80%,transparent) 46%,transparent) center top/100% var(--span128) no-repeat,var(--photo128) center top/113.6% var(--parcel128) no-repeat,var(--night128)!important
+}
+html body .app[data-page=home][data-plane128=photo]:has(.screen94[data-scene111=parcel]) .topbar::before{visibility:hidden!important}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125]:has(.screen94[data-scene111=parcel]){
+ background:var(--photo128) center calc(-1 * var(--bar127))/113.6% var(--parcel128) no-repeat,var(--night128)!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127][data-plane128=photo] #main header.hero42.showcase[data-slide][data-art123][data-surface125]:has(.screen94[data-scene111=parcel]) .counter__find::after{
+ background:linear-gradient(var(--night128),color-mix(in srgb,var(--night128) 80%,transparent) 46%,transparent) center bottom/100% var(--span128) no-repeat!important;transform:none!important
 }
