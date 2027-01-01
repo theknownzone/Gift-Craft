@@ -40,7 +40,7 @@ jobs:
             -p "CardCrate-Core-1.3.78.apk" \
             -D "$RUNNER_TEMP/scratch/apk-1.3.78" \
             --clobber
-          echo "77af61c4232fb10301272054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
+          echo "77af61c4232fb10301262054afb325523898267b41fc0503d2261fd3509fc37a  $RUNNER_TEMP/scratch/apk-1.3.78/CardCrate-Core-1.3.78.apk" | sha256sum -c -
 
       - name: Prepare banner and navigation builder
         run: python3 crate-flow/prepare_13127.py
