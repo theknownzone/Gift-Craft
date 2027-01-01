@@ -1,0 +1,15 @@
+/* Render the active dashboard sections in the same layout as scroll restore.
+   Leave hidden caches and long voucher lists virtualized. */
+html body .app[data-page] #main .cached64:not([inert]) .page >
+:is(.cc-focus,.insights__grid,.insights__bottom,.pulse,.weekPanel,.cc-ending) {
+  content-visibility:visible!important;
+  contain-intrinsic-size:none!important;
+}
+html body .app[data-page] #main {
+  overflow-anchor:none;
+  scroll-behavior:auto;
+}
+/* No travelling highlight through unrelated tabs during a burst of taps. */
+html:root body .app[data-page] .stage nav.dock .runner {
+  transition:none!important;
+}
