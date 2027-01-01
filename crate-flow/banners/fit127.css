@@ -1,0 +1,46 @@
+/* One scene across the toolbar and the search region. Keep the authored 3:2 frame intact. */
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127]{
+ --bar127:56px;
+ --film127:linear-gradient(#080b1bd4,#090e2180 65%,#090e2160);
+ --texture127:var(--art127);
+ --size127:160% auto;
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127=sky]{
+ --texture127:radial-gradient(circle at 15% 30%,#fff9 .75px,transparent 1.4px);
+ --size127:49px 41px
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127=comic]{
+ --texture127:radial-gradient(circle,#1507304a 1px,transparent 1.2px);--size127:5px 5px
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] .topbar{
+ height:var(--bar127)!important;min-height:var(--bar127)!important;box-sizing:border-box!important;
+ padding-block:6px!important;box-shadow:none!important;border:none!important;
+ background:var(--film127) top/100% 132px no-repeat,var(--texture127) center top/var(--size127),var(--edge127)!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125]{
+ background:var(--edge127)!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find{
+ padding-block:5px 9px!important;box-sizing:border-box!important;max-width:none!important;
+ background:var(--film127) center calc(-1 * var(--bar127))/100% 132px no-repeat,var(--texture127) center calc(-1 * var(--bar127))/var(--size127),var(--edge127)!important;
+ isolation:isolate!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find::after{
+ content:""!important;display:block!important;position:absolute!important;inset:0!important;
+ pointer-events:none!important;z-index:-1!important;transform:none!important;
+ background:var(--edge127)!important;mask-image:linear-gradient(transparent 48%,black 100%)!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .showcase__stage[data-index102]{
+ mask-image:linear-gradient(transparent,black min(14px,5%))!important
+}
+html body .app[data-page=home][data-sky86][data-glass124=yes][data-fit127] #main header.hero42.showcase[data-slide][data-art123][data-surface125] .counter__find form.home-search.wallet-glow{
+ height:clamp(46px,13vw,52px)!important;min-height:46px!important;max-width:640px;margin:auto;
+ background:linear-gradient(120deg,#141827d9,#101424a3)!important;
+ box-shadow:inset 0 1px #ffffff21,0 0 9px color-mix(in srgb,var(--halo126) 25%,transparent)!important
+}
+html body .app #main .hero42 .pass107 .prop107{width:13.5%;height:21%;object-fit:contain}
+html body .app #main .hero42 .sky107 .prop107.p1{top:6%;height:16%;width:14%;right:2%}
+@keyframes fly127{0%,100%{transform:translateY(8%) rotate(-4deg)}50%{transform:translate(-4%,-10%) rotate(5deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) body .app #main .hero42 .sky107 .p1{animation:fly127 3.4s ease-in-out infinite}
+}
