@@ -11,6 +11,24 @@ export function reviewedRows113(rows, existing, normalize) {
   }
   for (const code of existing) add(normalize(code))
   for (const row of rows) if (row.status === 'ready') add(normalize(row.code))
+  // OCR can split a glyph into two. Only compare one-character gaps
+  // involving a visible scan row, never change a voucher's stored value.
+  const gaps = new Set()
+  const scans = new Set(rows.filter(r => r.status === 'ready' && r.fromImage113)
+    .map(r => visualKey113(normalize(r.code))).filter(key => key.length >= 8))
+  if (scans.size) {
+    const lengths = new Set([...scans].map(key => key.length + 1))
+    for (const long of index.keys()) {
+      if (!scans.has(long) && !lengths.has(long.length)) continue
+      for (let i=0; i<long.length; i++) {
+        const short = long.slice(0,i) + long.slice(i+1)
+        if (index.has(short) && (scans.has(short) || scans.has(long))) {
+          gaps.add(short)
+          gaps.add(long)
+        }
+      }
+    }
+  }
   const seen = new Set()
   return rows.map(row => {
     if (row.status !== 'ready') return row
@@ -18,7 +36,8 @@ export function reviewedRows113(rows, existing, normalize) {
     const duplicate = !!code && existing.has(code)
     const repeat = !!code && !duplicate && seen.has(code)
     seen.add(code)
-    const similar = code.length >= 8 && index.get(visualKey113(code)) === null
+    const shape = visualKey113(code)
+    const similar = code.length >= 8 && (index.get(shape) === null || gaps.has(shape))
     let note = ''
     if (similar) note = 'Similar to another voucher. Check both codes before saving.'
     else if (row.fromImage113 && code.length >= 8) {

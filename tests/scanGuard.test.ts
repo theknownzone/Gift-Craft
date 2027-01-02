@@ -37,3 +37,16 @@ test('normal numeric vouchers keep leading zeros and low confidence requires rev
  assert.ok(!review([{...a,fieldConf:{code:.4}}])[0].include)
  assert.ok(review([{...row('ZMT9XK72BC34'),fromImage113:false}])[0].include)
 })
+test('an OCR insertion or omission warns without replacing or discarding a code',()=>{
+ for(const [a,b] of [['AQ9B02ILS5Z8','AQ9BO02ILS5Z8'],['0012345678','001245678']]){
+  for(const [x,y] of [[a,b],[b,a]]){
+   const [r]=review([row(x)],[y])
+   assert.match(r.notice113,/Similar to another/)
+   assert.equal(r.code,x)
+   assert.ok(!r.include&&!r.duplicate)
+   assert.ok(review([{...r,include:true,confirmed113:r.token113}],[y])[0].include)
+  }
+  assert.ok(review([row(a),row(b)]).every(r=>!r.include))
+ }
+ assert.ok(review([row('0012345678')],['987654321'])[0].include)
+})
